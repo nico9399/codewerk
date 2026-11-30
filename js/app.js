@@ -38,7 +38,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // ---------- Speicher ----------
-  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [], exams: {}, focus: "mathe" });
+  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [], exams: {}, focus: "mathe", log: {}, mods: {}, dl: [], sessions: [], cards: {}, ownCards: [] });
   let S;
   function load() {
     try { const raw = localStorage.getItem(STORE_KEY); S = raw ? Object.assign(fresh(), JSON.parse(raw)) : fresh(); }
@@ -191,8 +191,9 @@
     if (f) f.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
+  let sub = null;
   function setTab(t) {
-    tab = t; session = null;
+    tab = t; session = null; sub = null; studyEdit = null;
     document.body.classList.remove("in-session");
     $tab.hidden = false;
     $tab.querySelectorAll("button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("active", on); b.setAttribute("aria-current", on ? "page" : "false"); });
@@ -200,7 +201,8 @@
   }
   function render() {
     if (session) return renderSession();
-    ({ home: viewHome, path: viewPath, practice: viewPractice, more: viewMore }[tab] || viewHome)();
+    if (sub) return sub();
+    ({ home: viewHome, path: viewPath, practice: viewPractice, study: viewStudy, more: viewMore }[tab] || viewHome)();
   }
 
   const top = (title, sub) => `<header class="top"><div class="brand"><div class="mark" aria-hidden="true">{ }</div><h1>${title}</h1></div>${sub || ""}</header>`;
@@ -282,6 +284,7 @@
     show(`${top("Üben")}
       <div class="stack">
         <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
+        ${(() => { const cs = cardStats(); return `<button class="card row" data-act="cards">${icon("book", "tint")}<span class="grow"><b>Karteikarten</b><span class="muted small block">${cs.due.length} fällig · ${cs.newLeft ? Math.min(cs.newLeft, cs.fresh0.length) + " neue heute" : "Neue Karten morgen wieder"} · ${cs.known}/${cs.cards.length} sicher</span></span>${icon("chev", "chev")}</button><button class="link" data-act="cardsManage">Eigene Karten verwalten</button>`; })()}
         <button class="card row" data-act="mistakes" ${S.mist.length ? "" : "disabled"}>${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${S.mist.length ? `${S.mist.length} ${S.mist.length === 1 ? "Aufgabe" : "Aufgaben"}. Richtig gelöst verschwinden sie.` : "Keine offenen Fehler"}</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placementResult" ${S.place && S.place.res ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Ergebnis Einstufungstest</b><span class="muted small block">${S.place && S.place.date ? "Vom " + new Date(S.place.date).toLocaleDateString("de-DE") : "Noch nicht gemacht"}</span></span>${icon("chev", "chev")}</button>
       </div>
@@ -293,6 +296,8 @@
   function viewMore() {
     show(`${top("Mehr")}
       <div class="stack">
+        <button class="card row" data-act="stats">${icon("mix", "tint")}<span class="grow"><b>Statistik</b><span class="muted small block">Antworten, Lernzeit, Serien, Fortschritt</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="glossar">${icon("book", "tint")}<span class="grow"><b>Glossar</b><span class="muted small block">${(window.CW_GLOSSAR || []).length} Fachbegriffe mit Suche</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placement">${icon("target", "tint")}<span class="grow"><b>Einstufungstest ${S.place && S.place.res ? "wiederholen" : "machen"}</b><span class="muted small block">28 Aufgaben, neue Zahlen</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="export">${icon("save", "tint")}<span class="grow"><b>Sicherung speichern</b><span class="muted small block">Lernstand als Datei sichern</span></span></button>
         <label class="card row" for="importFile">${icon("load", "tint")}<span class="grow"><b>Sicherung laden</b><span class="muted small block">Lernstand aus Datei wiederherstellen</span></span></label>
@@ -309,7 +314,7 @@
       <div class="card prose small">
         <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen, mit KI-Meisterkurs.</p>
         <p>Dein Lernstand bleibt nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
-        <p class="muted">Version 0.4 · Mathe, KI, BWL/WI, C#, Datenbanken</p>
+        <p class="muted">Version 1.0 · Alle Bereiche, Studienbegleiter, Karteikarten</p>
       </div>`);
     document.getElementById("importFile").addEventListener("change", importFile);
   }
@@ -388,6 +393,7 @@
 
   function renderSession() {
     const s = session;
+    if (s.kind === "cards") return renderCard();
     const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span></header>`;
     if (s.phase === "intro") {
       return show(`${head("Start", 0)}<section class="card prose"><h2 class="ptitle">Einstufungstest Mathe</h2>
@@ -590,6 +596,241 @@
       <div class="stack">${nl ? `<button class="btn" data-act="lesson" data-id="${nl.id}">Empfohlen: ${nl.title}</button>` : ""}<button class="btn ghost" data-act="quitNow">Zum Start</button></div>`, ".ptitle");
   }
 
+  // ---------- Studienbegleiter ----------
+  const STUDY = window.CW_STUDY;
+  const isoAdd = (iso, days) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + days); return today(d); };
+  const fmtDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  function semesterNow() {
+    const s = new Date(STUDY.start + "T00:00:00"), n = new Date(today() + "T00:00:00");
+    if (n < s) return 0;
+    const months = (n.getFullYear() - s.getFullYear()) * 12 + (n.getMonth() - s.getMonth());
+    return Math.floor(months / 6) + 1;
+  }
+  function semName(k) {
+    const y = 2027 + Math.floor((k - 1) / 2);
+    return k % 2 === 1 ? `SoSe ${y}` : `WiSe ${y}/${String(y + 1).slice(2)}`;
+  }
+  const modState = (id) => (S.mods && S.mods[id]) || { st: "geplant" };
+  const modName = (m0) => (m0.editable && modState(m0.id).name) || m0.name;
+  function ectsDone() { return STUDY.modules.filter((x) => modState(x.id).st === "bestanden").reduce((a, x) => a + x.ects, 0); }
+  function ectsRegistered() { return STUDY.modules.filter((x) => modState(x.id).st === "angemeldet").reduce((a, x) => a + x.ects, 0); }
+  function gradeAvg() {
+    const g = STUDY.modules.map((x) => [x, parseFloat(String(modState(x.id).note || "").replace(",", "."))]).filter(([x, n]) => modState(x.id).st === "bestanden" && n >= 1 && n <= 4);
+    const w = g.reduce((a, [x]) => a + x.ects, 0);
+    return w ? g.reduce((a, [x, n]) => a + x.ects * n, 0) / w : null;
+  }
+  function weekStart(d = new Date()) { const x = new Date(today(d) + "T00:00:00"); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return today(x); }
+  function minutesByDay() {
+    const ws = weekStart(), out = Array(7).fill(0);
+    (S.sessions || []).forEach((s0) => { if (s0.d >= ws) { const idx = Math.round((new Date(s0.d + "T00:00:00") - new Date(ws + "T00:00:00")) / 864e5); if (idx >= 0 && idx < 7) out[idx] += s0.min; } });
+    return out;
+  }
+  function ampel() {
+    const k = semesterNow(), done = ectsDone(), reg = ectsRegistered();
+    if (k === 0) return { cls: "", icon: "info", title: "Startet mit dem Studium", text: `Probestudium (laut deinen Unterlagen): 40 ECTS in höchstens 4 Semestern oder 60 ECTS in höchstens 6 Semestern. Ziel: mindestens 1 Modul pro Semester.` };
+    const soll = Math.min(40, 10 * k);
+    if (done >= 40) return { cls: "good", icon: "check", title: "Probestudium geschafft", text: `${done} ECTS bestanden. Die 40-ECTS-Hürde ist erreicht.` };
+    if (done + reg >= soll) return { cls: "good", icon: "check", title: "Im Plan", text: `Semester ${k}: Soll bis Semesterende ${soll} ECTS. Bestanden ${done}, angemeldet ${reg}.` };
+    if (done + reg >= soll - 10) return { cls: "warm", icon: "info", title: "Knapp", text: `Semester ${k}: Soll ${soll} ECTS, bestanden ${done}, angemeldet ${reg}. Ohne Puffer: Melde dich für mindestens eine weitere Klausur an.` };
+    return { cls: "bad", icon: "x", title: "Rückstand", text: `Semester ${k}: Soll ${soll} ECTS, aber nur ${done} bestanden und ${reg} angemeldet. Prüfe den Weg über 60 ECTS in 6 Semestern und sprich mit der Studienberatung.` };
+  }
+  function allDeadlines() {
+    return STUDY.deadlines.map((d, i) => Object.assign({ id: "fix" + i, fixed: true }, d)).concat((S.dl || []).map((d) => Object.assign({ fixed: false }, d))).sort((a, b) => a.date.localeCompare(b.date));
+  }
+  let studyTimer = null;
+  function timerText() {
+    if (!S.timer) return "00:00";
+    const sec = Math.max(0, Math.floor((Date.now() - S.timer.start) / 1000));
+    const show = S.timer.pomo ? Math.max(0, 25 * 60 - sec) : sec;
+    return `${String(Math.floor(show / 60)).padStart(2, "0")}:${String(show % 60).padStart(2, "0")}`;
+  }
+  function tickTimer() {
+    clearInterval(studyTimer);
+    if (!S.timer) return;
+    studyTimer = setInterval(() => {
+      const el = document.getElementById("timerTxt");
+      if (!el) { clearInterval(studyTimer); return; }
+      el.textContent = timerText();
+      if (S.timer && S.timer.pomo && !S.timer.done && Date.now() - S.timer.start >= 25 * 60000) { S.timer.done = true; save(); toast("25 Minuten geschafft. Zeit für 5 Minuten Pause!"); }
+    }, 1000);
+  }
+  function stopTimer() {
+    if (!S.timer) return;
+    const min = Math.round((Date.now() - S.timer.start) / 60000);
+    if (min >= 1) { S.sessions = S.sessions || []; S.sessions.push({ d: today(), min, area: S.timer.area }); if (S.sessions.length > 1500) S.sessions = S.sessions.slice(-1500); markDay(); }
+    S.timer = null; save();
+    toast(min >= 1 ? `${min} Minuten Lernzeit gespeichert.` : "Unter 1 Minute, nicht gespeichert.");
+  }
+  let studyEdit = null;
+  function viewStudy() {
+    if (studyEdit) return viewModuleEdit(studyEdit);
+    const k = semesterNow(), d0 = daysUntil(STUDY.start);
+    const done = ectsDone(), avg = gradeAvg(), a = ampel();
+    const goal = S.weekGoal || 10, mins = minutesByDay(), weekMin = mins.reduce((x, y) => x + y, 0);
+    const plan = S.weekPlan || [60, 60, 60, 60, 60, 120, 0];
+    const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], todayIdx = (new Date().getDay() + 6) % 7;
+    const dls = allDeadlines(), upcoming = dls.filter((x) => (x.to || x.date) >= today()), past = dls.filter((x) => (x.to || x.date) < today());
+    const semGroups = [1, 2, 3, 4, 5, 6].map((sem) => {
+      const ms = STUDY.modules.filter((x) => x.sem === sem);
+      return `<h3 class="semh">${sem}. Semester <span class="muted small">· ${semName(sem)}</span></h3><ul class="lessons modlist">${ms.map((x) => {
+        const st = modState(x.id); const lab = STUDY.statuses.find((s0) => s0[0] === st.st)[1];
+        const cls = st.st === "bestanden" ? "good" : st.st === "angemeldet" ? "acc" : st.st === "geplant" ? "" : "warm";
+        return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span></span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
+      }).join("")}</ul>`;
+    }).join("");
+    show(`${top("Studium")}
+      <section class="card stat-row"><div><span class="big">${k === 0 ? d0 : k}</span><span class="muted small block">${k === 0 ? "Tage bis Studienstart" : "Semester · " + semName(k)}</span></div><div><span class="big">${done}</span><span class="muted small block">von ${STUDY.totalEcts} ECTS</span></div><div><span class="big">${avg ? num(avg, 1) : "–"}</span><span class="muted small block">Notenschnitt</span></div></section>
+      ${bar(done / STUDY.totalEcts, "ECTS-Fortschritt")}
+      <section class="card ampel ${a.cls}" role="status"><div class="ampel-h">${icon(a.icon)}<b>Probestudium: ${a.title}</b></div><p class="small">${a.text}</p></section>
+
+      <h2 class="sec">Lernzeit diese Woche</h2>
+      <section class="card">
+        <div class="timer"><span id="timerTxt" class="timer-t" aria-live="off">${timerText()}</span>
+          ${S.timer ? `<button class="btn small" data-act="timerStop">Stopp und speichern</button>` : `<div class="row2 tight"><button class="btn small" data-act="timerStart" data-id="free">Timer starten</button><button class="btn small ghost" data-act="timerStart" data-id="pomo">25-Min-Block</button></div>`}
+        </div>
+        ${S.timer ? `<p class="small muted">${S.timer.pomo ? "Pomodoro läuft: 25 Minuten konzentriert, dann Pause." : "Timer läuft."} Gestartet ${new Date(S.timer.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr.</p>` : ""}
+        <p class="small"><b>${Math.floor(weekMin / 60)} h ${weekMin % 60} min</b> von ${goal} h Wochenziel</p>${bar(Math.min(1, weekMin / (goal * 60)), "Wochenziel")}
+        <div class="week" role="list">${days.map((dn, i) => `<div class="wday${i === todayIdx ? " today" : ""}" role="listitem" aria-label="${dn}: ${mins[i]} von ${plan[i]} Minuten"><span class="wbar"><i style="height:${plan[i] ? Math.min(100, mins[i] / plan[i] * 100) : mins[i] ? 100 : 0}%"></i></span><b>${dn}</b><button class="wplan" data-act="planDay" data-id="${i}" aria-label="Plan für ${dn} ändern">${plan[i]}′</button></div>`).join("")}</div>
+        <p class="small muted">Tippe auf die Minuten unter einem Tag, um deinen Wochenplan zu ändern. Balken = tatsächlich gelernt (Timer).</p>
+        <button class="link" data-act="weekGoal">Wochenziel ändern (${goal} h)</button>
+      </section>
+
+      <h2 class="sec">Fristen</h2>
+      <ul class="card reslist dl">${upcoming.map((x) => { const dd = daysUntil(x.date); const run = x.to && dd <= 0; return `<li><span class="grow"><b>${esc(x.title)}</b><span class="muted small block">${fmtDate(x.date)}${x.to ? " – " + fmtDate(x.to) : ""}${x.fixed ? "" : " · eigene"}</span></span><span class="tag ${run ? "acc" : dd <= 14 ? "warm" : ""}">${run ? "läuft" : dd === 0 ? "heute" : "in " + dd + " T."}</span>${x.fixed ? "" : `<button class="iconbtn sm" data-act="dlDel" data-id="${x.id}" aria-label="Frist löschen">${icon("trash")}</button>`}</li>`; }).join("") || `<li class="muted">Keine anstehenden Fristen</li>`}</ul>
+      <form class="card dlform" id="dlForm"><label class="small" for="dlTitle">Eigene Frist hinzufügen</label><input id="dlTitle" type="text" placeholder="z. B. Einsendearbeit 1 Mathe" required><div class="row2 tight"><label for="dlDate" class="sr-only">Datum</label><input id="dlDate" type="date" required><button class="btn small" type="submit">Hinzufügen</button></div></form>
+      ${past.length ? `<details class="pastdl"><summary class="small">Vergangene Fristen (${past.length})</summary><ul class="reslist">${past.map((x) => `<li class="muted"><span class="grow">${esc(x.title)}</span><span class="small">${fmtDate(x.to || x.date)}</span></li>`).join("")}</ul></details>` : ""}
+      <p class="muted small">Fristen aus deinen Unterlagen (Stand 30.11.2026). Prüfe sie vor dem Handeln auf der FernUni-Website.</p>
+
+      <h2 class="sec">Module (Vollzeit-Studienplan)</h2>
+      <p class="muted small">Plan laut FernUni-Website, Stand 30.11.2026. Tippe ein Modul an, um Status und Note einzutragen.</p>
+      ${semGroups}`);
+    const f = document.getElementById("dlForm");
+    if (f) f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = document.getElementById("dlTitle").value.trim(), dt = document.getElementById("dlDate").value;
+      if (!t || !dt) return;
+      S.dl = S.dl || []; S.dl.push({ id: "own" + Date.now(), date: dt, title: t }); save(); toast("Frist hinzugefügt."); viewStudy();
+    });
+    tickTimer();
+  }
+  function viewModuleEdit(id) {
+    const x = STUDY.modules.find((m0) => m0.id === id), st = modState(id);
+    show(`<header class="shead"><button class="iconbtn" data-act="modBack" aria-label="Zurück">${icon("back")}</button><div class="grow"></div></header>
+      <h2 class="ptitle">${esc(modName(x))}</h2><p class="muted">${/^\d/.test(x.id) ? "Modul " + x.id + " · " : ""}${x.ects} ECTS · ${x.sem}. Semester laut Plan</p>
+      <form id="modForm" class="stack">
+        ${x.editable ? `<div><label class="flabel" for="modName">Name des Wahlpflichtmoduls</label><input id="modName" class="tinput" type="text" value="${esc(st.name || "")}" placeholder="z. B. IT-Governance"></div>` : ""}
+        <fieldset class="opts"><legend class="flabel">Status</legend>${STUDY.statuses.map(([v, l]) => `<label class="opt radio"><input type="radio" name="st" value="${v}" ${st.st === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
+        <div><label class="flabel" for="modNote">Note (wenn bestanden)</label><input id="modNote" class="tinput" type="text" inputmode="decimal" value="${esc(st.note || "")}" placeholder="z. B. 2,3"></div>
+        <button class="btn" type="submit">Speichern</button>
+      </form>`, ".ptitle");
+    document.getElementById("modForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nst = { st: (document.querySelector('input[name="st"]:checked') || {}).value || "geplant" };
+      const note = document.getElementById("modNote").value.trim(); if (note) nst.note = note;
+      const nm = document.getElementById("modName"); if (nm && nm.value.trim()) nst.name = nm.value.trim();
+      S.mods = S.mods || {}; S.mods[id] = nst; save(); studyEdit = null; toast("Gespeichert."); viewStudy();
+    });
+  }
+
+  // ---------- Karteikarten ----------
+  const SRS = [1, 1, 3, 7, 14, 30, 60];
+  function allCards() {
+    const g = (window.CW_GLOSSAR || []).map(([area, f, b]) => ({ key: "g:" + f, f, b, area }));
+    const own = (S.ownCards || []).map((c) => ({ key: "o:" + c.id, f: c.f, b: c.b, area: "eigene" }));
+    return own.concat(g);
+  }
+  function cardStats() {
+    const cards = allCards(), t = today(); S.cards = S.cards || {};
+    const due = cards.filter((c) => S.cards[c.key] && S.cards[c.key].due <= t);
+    const fresh0 = cards.filter((c) => !S.cards[c.key]);
+    const newLeft = Math.max(0, 10 - (S.newDay && S.newDay.d === t ? S.newDay.n : 0));
+    const known = cards.filter((c) => S.cards[c.key] && S.cards[c.key].box >= 3).length;
+    return { cards, due, fresh0, newLeft, known };
+  }
+  function startCards() {
+    const cs = cardStats();
+    const items = shuffle(cs.due).slice(0, 30).concat(cs.fresh0.slice(0, cs.newLeft));
+    if (!items.length) return toast("Heute ist nichts mehr fällig. Morgen geht's weiter!");
+    session = { kind: "cards", title: "Karteikarten", items, i: 0, flipped: false, right: 0, phase: "card" };
+    document.body.classList.add("in-session"); $tab.hidden = true; renderSession();
+  }
+  function renderCard() {
+    const s = session;
+    if (s.phase === "end") {
+      return show(`<section class="endcard"><div class="score" aria-hidden="true"><span>${s.right}</span><small>/${s.items.length}</small></div><h2 class="ptitle" tabindex="-1">Karten fertig</h2><p>${s.right} gewusst. Was du nicht wusstest, kommt morgen wieder.</p></section><button class="btn ghost" data-act="quitNow">Fertig</button>`, ".ptitle");
+    }
+    const c = s.items[s.i];
+    const areaName = c.area === "eigene" ? "Eigene Karte" : (areaById(c.area) || {}).short || "";
+    show(`<header class="shead"><button class="iconbtn" data-act="quitNow" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(s.i / s.items.length, "Fortschritt Karten")}</div><span class="muted small">${s.i + 1}/${s.items.length}</span></header>
+      <section class="card flash${s.flipped ? " flipped" : ""}"><p class="eyebrow dark">${esc(areaName)}${S.cards && S.cards[c.key] ? "" : " · neu"}</p><h2 class="fq" tabindex="-1">${esc(c.f)}</h2>${s.flipped ? `<p class="fb2">${esc(c.b)}</p>` : `<p class="muted small">Überlege dir die Antwort, dann umdrehen.</p>`}</section>
+      ${s.flipped ? `<div class="row2"><button class="btn ghost" data-act="cardNo">Nicht gewusst</button><button class="btn good" data-act="cardYes">Gewusst</button></div>` : `<button class="btn" data-act="cardFlip">Umdrehen</button>`}`, ".fq");
+  }
+  function gradeCard(ok) {
+    const s = session, c = s.items[s.i], t = today(); S.cards = S.cards || {};
+    const isNew = !S.cards[c.key];
+    const st = S.cards[c.key] || { box: 0 };
+    st.box = ok ? Math.min(SRS.length - 1, st.box + 1) : 0;
+    st.due = isoAdd(t, ok ? SRS[st.box] : 1);
+    S.cards[c.key] = st;
+    if (isNew) { if (!S.newDay || S.newDay.d !== t) S.newDay = { d: t, n: 0 }; S.newDay.n++; }
+    if (ok) s.right++;
+    logAnswer(ok); markDay(); save();
+    s.flipped = false;
+    if (s.i < s.items.length - 1) s.i++; else s.phase = "end";
+    renderCard();
+  }
+  function viewCardsManage() {
+    const own = S.ownCards || [];
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Eigene Karteikarten</h2></header>
+      <form id="cardForm" class="card stack"><label class="flabel" for="cf">Vorderseite (Frage oder Begriff)</label><input id="cf" class="tinput" type="text" required><label class="flabel" for="cb">Rückseite (Antwort)</label><textarea id="cb" class="tinput" rows="3" required></textarea><button class="btn" type="submit">Karte hinzufügen</button></form>
+      <h2 class="sec">${own.length} eigene ${own.length === 1 ? "Karte" : "Karten"}</h2>
+      <ul class="card reslist">${own.map((c) => `<li><span class="grow"><b>${esc(c.f)}</b><span class="muted small block">${esc(c.b)}</span></span><button class="iconbtn sm" data-act="cardDel" data-id="${c.id}" aria-label="Karte löschen">${icon("trash")}</button></li>`).join("") || `<li class="muted">Noch keine. Tipp: Lass dir von Claude aus einem Studienheft-Kapitel Karten vorschlagen und trag die wichtigsten hier ein.</li>`}</ul>`);
+    document.getElementById("cardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = document.getElementById("cf").value.trim(), b = document.getElementById("cb").value.trim();
+      if (!f || !b) return;
+      S.ownCards = S.ownCards || []; S.ownCards.unshift({ id: String(Date.now()), f, b }); save(); toast("Karte gespeichert."); viewCardsManage();
+    });
+  }
+
+  // ---------- Glossar ----------
+  let glossQ = "", glossArea = "";
+  function viewGlossar() {
+    const list = (window.CW_GLOSSAR || []).filter(([a, f, b]) => (!glossArea || a === glossArea) && (!glossQ || (f + " " + b).toLowerCase().includes(glossQ.toLowerCase())));
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Glossar</h2></header>
+      <label for="gq" class="sr-only">Begriff suchen</label><input id="gq" class="tinput search" type="search" placeholder="Begriff suchen …" value="${esc(glossQ)}">
+      <div class="areas"><button class="achip${!glossArea ? " on" : ""}" data-act="glossArea" data-id="">Alle</button>${AREAS.map((a) => `<button class="achip${glossArea === a.id ? " on" : ""}" data-act="glossArea" data-id="${a.id}">${a.short}</button>`).join("")}</div>
+      <p class="muted small">${list.length} Begriffe. Alle Begriffe sind auch Karteikarten.</p>
+      <dl class="card gloss" id="glossList">${list.map(([a, f, b]) => `<dt>${esc(f)} <span class="tag">${(areaById(a) || {}).short || ""}</span></dt><dd>${esc(b)}</dd>`).join("") || "<dt>Nichts gefunden</dt>"}</dl>`);
+    const q = document.getElementById("gq");
+    q.addEventListener("input", () => { glossQ = q.value; const pos = q.selectionStart; viewGlossar(); const q2 = document.getElementById("gq"); q2.focus(); q2.setSelectionRange(pos, pos); });
+  }
+
+  // ---------- Statistik ----------
+  function viewStats() {
+    const log = S.log || {}; const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(today(d)); }
+    const maxN = Math.max(1, ...days.map((d) => (log[d] || {}).n || 0));
+    const tot = Object.values(log).reduce((a, x) => ({ n: a.n + x.n, ok: a.ok + x.ok }), { n: 0, ok: 0 });
+    const mins = (S.sessions || []).reduce((a, x) => a + x.min, 0);
+    const best = (() => { const ds = [...new Set(S.days)].sort(); let b = 0, c = 0, prev = null; for (const d of ds) { c = prev && isoAdd(prev, 1) === d ? c + 1 : 1; b = Math.max(b, c); prev = d; } return b; })();
+    const exams = Object.values(S.exams || {}).filter((x) => x.passed).length;
+    const cs = cardStats();
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Statistik</h2></header>
+      <section class="grid2">
+        <div class="card stat"><span class="big">${streak()}</span><span class="muted small">Tage Serie (Rekord ${best})</span></div>
+        <div class="card stat"><span class="big">${tot.n ? Math.round(tot.ok / tot.n * 100) : 0} %</span><span class="muted small">richtig von ${tot.n} Antworten</span></div>
+        <div class="card stat"><span class="big">${Math.floor(mins / 60)} h</span><span class="muted small">Lernzeit mit Timer (${mins % 60} min)</span></div>
+        <div class="card stat"><span class="big">${exams}</span><span class="muted small">Prüfungen bestanden</span></div>
+      </section>
+      <h2 class="sec">Antworten der letzten 14 Tage</h2>
+      <section class="card"><div class="chart" role="img" aria-label="Antworten pro Tag in den letzten 14 Tagen">${days.map((d) => { const x = log[d] || { n: 0, ok: 0 }; return `<div class="cbar" title="${fmtDate(d)}: ${x.n} Antworten, ${x.ok} richtig"><span class="cb-all" style="height:${x.n / maxN * 100}%"><i style="height:${x.n ? x.ok / x.n * 100 : 0}%"></i></span><small>${new Date(d + "T00:00:00").getDate()}.</small></div>`; }).join("")}</div>
+      <p class="small muted"><span class="lg ok"></span> richtig <span class="lg all"></span> gesamt</p></section>
+      <h2 class="sec">Fortschritt je Bereich</h2>
+      <section class="card stack">${AREAS.map((a) => { const n = allLessons(a.id).length, d = doneCount(a.id); return `<div><p class="small"><b>${a.title}</b> · ${d}/${n} Lektionen</p>${bar(d / n, a.title)}</div>`; }).join("")}</section>
+      <h2 class="sec">Karteikarten</h2>
+      <section class="card"><p class="small">${cs.known} von ${cs.cards.length} Karten sicher (ab Stufe 3) · ${cs.due.length} heute fällig</p>${bar(cs.known / cs.cards.length, "Karteikarten sicher")}</section>`);
+  }
+
   // ---------- Ereignisse ----------
   document.addEventListener("click", (e) => {
     const k = e.target.closest("[data-key]");
@@ -640,6 +881,23 @@
         endSession(); break;
       case "quitNow": endSession(); break;
       case "export": exportData(); break;
+      case "timerStart": S.timer = { start: Date.now(), area: S.focus, pomo: id === "pomo" }; save(); viewStudy(); break;
+      case "timerStop": stopTimer(); viewStudy(); break;
+      case "weekGoal": { const v = prompt("Wochenziel in Stunden:", S.weekGoal || 10); const n = parse(v); if (n > 0 && n <= 80) { S.weekGoal = n; save(); viewStudy(); } break; }
+      case "planDay": { const plan = S.weekPlan || [60, 60, 60, 60, 60, 120, 0]; const v = prompt("Geplante Lernminuten für diesen Tag:", plan[+id]); const n = parse(v); if (n >= 0 && n <= 720) { plan[+id] = Math.round(n); S.weekPlan = plan; save(); viewStudy(); } break; }
+      case "dlDel": if (confirm("Diese Frist löschen?")) { S.dl = (S.dl || []).filter((x) => x.id !== id); save(); viewStudy(); } break;
+      case "modEdit": studyEdit = id; viewStudy(); break;
+      case "modBack": studyEdit = null; viewStudy(); break;
+      case "cards": startCards(); break;
+      case "cardsManage": sub = viewCardsManage; render(); break;
+      case "cardFlip": session.flipped = true; renderCard(); break;
+      case "cardYes": gradeCard(true); break;
+      case "cardNo": gradeCard(false); break;
+      case "cardDel": if (confirm("Karte löschen?")) { S.ownCards = (S.ownCards || []).filter((c) => c.id !== id); save(); viewCardsManage(); } break;
+      case "glossar": sub = viewGlossar; render(); break;
+      case "glossArea": glossArea = id; viewGlossar(); break;
+      case "stats": sub = viewStats; render(); break;
+      case "subBack": sub = null; render(); break;
       case "reset":
         if (confirm("Wirklich den gesamten Lernstand löschen? Das kann nicht rückgängig gemacht werden.")) { S = fresh(); save(); toast("Lernstand gelöscht."); render(); }
         break;
@@ -648,7 +906,7 @@
   $tab.addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
 
   load();
-  S.exams = S.exams || {}; S.focus = S.focus || "mathe";
+  S = Object.assign(fresh(), S);
   setTab("home");
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   window.__cw = { get S() { return S; }, makeEx, check, MATHE, AREAS };
