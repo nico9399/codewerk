@@ -1,0 +1,483 @@
+// Codewerk – Bereich Mathe
+// Aufgabentypen: num (Zahl), frac (Bruch, z. B. 3/4), mc (Auswahl; a = Index der richtigen Antwort)
+// Generatoren erzeugen bei jedem Aufruf neue Zahlen.
+(function () {
+  const { R, RNZ, pick, gcd, lcm, simp, F, FS, ftxt, m, num, eur, sup, lin, poly } = window.U;
+
+  // Zufälliger echter Bruch (gekürzt), Nenner aus Liste
+  const rf = (dens = [2, 3, 4, 5, 6, 8, 9, 10, 12]) => {
+    const d = pick(dens);
+    let n = R(1, d - 1);
+    while (gcd(n, d) !== 1) n = R(1, d - 1);
+    return [n, d];
+  };
+
+  const G = {
+    // ---------- Brüche ----------
+    fracSimplify() {
+      const [a, b] = rf([2, 3, 4, 5, 6, 7, 8, 9]);
+      const k = R(2, 9);
+      const g = gcd(a * k, b * k);
+      return { t: "frac", simplest: true, q: `Kürze vollständig: ${F(a * k, b * k)}`, a: [a, b],
+        sol: `Größter gemeinsamer Teiler von ${a * k} und ${b * k} ist ${g}.<br>${F(a * k, b * k)} = ${F(a * k + " : " + g, b * k + " : " + g)} = ${F(a, b)}` };
+    },
+    fracExtend() {
+      const [a, b] = rf([2, 3, 4, 5, 6, 8]);
+      const k = R(2, 8);
+      return { t: "num", q: `Erweitere ${F(a, b)} auf den Nenner ${b * k}. Wie lautet der neue Zähler?`, a: a * k,
+        sol: `${b * k} : ${b} = ${k}, also mit ${k} erweitern: ${F(a + " · " + k, b + " · " + k)} = ${F(a * k, b * k)}` };
+    },
+    fracToDec() {
+      const [n, d] = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [7, 8], [1, 10], [7, 10], [3, 20], [9, 20], [1, 25], [7, 50]]);
+      return { t: "num", q: `Schreibe ${F(n, d)} als Dezimalzahl.`, a: n / d, tol: 1e-9,
+        sol: `${n} : ${d} = ${num(n / d, 4)}` + (100 % d === 0 ? `<br>Trick: auf Hundertstel erweitern: ${F(n * (100 / d), 100)} = ${num(n / d, 4)}` : "") };
+    },
+    fracAddSame() {
+      const d = pick([5, 7, 8, 9, 11, 12]);
+      const a = R(1, d - 2), b = R(1, d - a - 1 > 0 ? d - a - 1 : 1);
+      return { t: "frac", simplest: true, q: `${F(a, d)} + ${F(b, d)} = ?`, a: simp(a + b, d),
+        sol: `Gleicher Nenner: nur die Zähler addieren.<br>${F(a + " + " + b, d)} = ${F(a + b, d)}` + (gcd(a + b, d) > 1 ? ` = ${FS(a + b, d)}` : "") };
+    },
+    fracAdd() {
+      let [a, b] = rf([2, 3, 4, 5, 6, 8]), [c, d] = rf([2, 3, 4, 5, 6, 8, 9, 10]);
+      while (b === d) [c, d] = rf([2, 3, 4, 5, 6, 8, 9, 10]);
+      const k = lcm(b, d), A = a * (k / b), C = c * (k / d);
+      return { t: "frac", simplest: true, q: `${F(a, b)} + ${F(c, d)} = ?`, a: simp(A + C, k),
+        sol: `Hauptnenner (kgV von ${b} und ${d}) ist ${k}.<br>${F(A, k)} + ${F(C, k)} = ${F(A + C, k)}` + (gcd(A + C, k) > 1 ? ` = ${FS(A + C, k)}` : "") };
+    },
+    fracSub() {
+      let [a, b] = rf([2, 3, 4, 5, 6, 8]), [c, d] = rf([3, 4, 5, 6, 8, 10, 12]);
+      while (b === d) [c, d] = rf([3, 4, 5, 6, 8, 10, 12]);
+      const k = lcm(b, d), A = a * (k / b), C = c * (k / d);
+      return { t: "frac", simplest: true, q: `${F(a, b)} − ${F(c, d)} = ?`, a: simp(A - C, k),
+        sol: `Hauptnenner ist ${k}.<br>${F(A, k)} − ${F(C, k)} = ${F(m(A - C), k)}` + (gcd(A - C, k) > 1 ? ` = ${FS(A - C, k)}` : "") + (A - C < 0 ? "<br>Das Ergebnis ist negativ, gib es z. B. als −1/6 ein." : "") };
+    },
+    wholeMinusFrac() {
+      const w = R(1, 4); const [a, b] = rf([3, 4, 5, 8]);
+      return { t: "frac", simplest: true, q: `${w} − ${F(a, b)} = ?`, a: simp(w * b - a, b),
+        sol: `Ganze Zahl als Bruch schreiben: ${w} = ${F(w * b, b)}<br>${F(w * b, b)} − ${F(a, b)} = ${F(w * b - a, b)}` };
+    },
+    mixedToImproper() {
+      const w = R(1, 5); const [a, b] = rf([2, 3, 4, 5, 6, 8]);
+      return { t: "frac", simplest: true, q: `Schreibe die gemischte Zahl ${w} ${F(a, b)} als unechten Bruch.`, a: [w * b + a, b],
+        sol: `${w} ${F(a, b)} = ${w} + ${F(a, b)} = ${F(w * b, b)} + ${F(a, b)} = ${F(w * b + a, b)}` };
+    },
+    fracMul() {
+      const [a, b] = rf(), [c, d] = rf();
+      return { t: "frac", simplest: true, q: `${F(a, b)} · ${F(c, d)} = ?`, a: simp(a * c, b * d),
+        sol: `Zähler mal Zähler, Nenner mal Nenner:<br>${F(a + " · " + c, b + " · " + d)} = ${F(a * c, b * d)}` + (gcd(a * c, b * d) > 1 ? ` = ${FS(a * c, b * d)}` : "") + `<br>Tipp: Vor dem Ausrechnen kürzen spart Arbeit.` };
+    },
+    fracDiv() {
+      const [a, b] = rf(), [c, d] = rf();
+      return { t: "frac", simplest: true, q: `${F(a, b)} : ${F(c, d)} = ?`, a: simp(a * d, b * c),
+        sol: `Durch einen Bruch teilen = mit dem Kehrwert malnehmen:<br>${F(a, b)} · ${F(d, c)} = ${F(a * d, b * c)}` + (gcd(a * d, b * c) > 1 ? ` = ${FS(a * d, b * c)}` : "") };
+    },
+    fracOf() {
+      const [a, b] = rf([3, 4, 5, 6, 8, 10]); const k = R(2, 15) * b;
+      return { t: "num", q: `Wie viel sind ${F(a, b)} von ${k}?`, a: k / b * a,
+        sol: `${k} : ${b} = ${k / b}, dann · ${a} = ${k / b * a}` };
+    },
+
+    // ---------- Potenzen ----------
+    powEval() {
+      const [b, e] = pick([[2, 5], [2, 6], [2, 8], [2, 10], [3, 3], [3, 4], [4, 3], [5, 3], [10, 4], [-2, 3], [-2, 4], [-3, 2], [-1, 7], [7, 0], [-5, 0]]);
+      const neg = b < 0;
+      return { t: "num", q: `Berechne ${neg ? "(" + m(b) + ")" : b}${sup(e)}`, a: b ** e,
+        sol: e === 0 ? `Jede Zahl (außer 0) hoch 0 ergibt 1.` :
+          `${Array(e).fill(neg ? "(" + m(b) + ")" : b).join(" · ")} = ${m(b ** e)}` + (neg ? `<br>Negative Basis: gerader Exponent → positiv, ungerader → negativ.` : "") };
+    },
+    powNeg() {
+      const [b, e] = pick([[2, -1], [2, -2], [2, -3], [10, -2], [10, -3], [5, -2], [4, -1], [3, -2]]);
+      return { t: "frac", simplest: true, q: `Schreibe ${b}${sup(e)} als Bruch.`, a: [1, b ** -e],
+        sol: `Negativer Exponent bedeutet Kehrwert: ${b}${sup(e)} = ${F(1, b + sup(-e))} = ${F(1, b ** -e)}` };
+    },
+    powLawMul() {
+      const a = R(2, 9), b = R(2, 9), v = pick(["x", "a", "y"]);
+      return { t: "num", q: `${v}${sup(a)} · ${v}${sup(b)} = ${v}<sup>?</sup>`, a: a + b,
+        sol: `Gleiche Basis multiplizieren: Exponenten addieren. ${a} + ${b} = ${a + b}` };
+    },
+    powLawDiv() {
+      const a = R(5, 12), b = R(2, 9), v = pick(["x", "a", "y"]);
+      return { t: "num", q: `${F(v + sup(a), v + sup(b))} = ${v}<sup>?</sup>`, a: a - b,
+        sol: `Gleiche Basis dividieren: Exponenten subtrahieren. ${a} − ${b} = ${m(a - b)}` };
+    },
+    powLawPow() {
+      const a = R(2, 6), b = R(2, 5), v = pick(["x", "a", "y"]);
+      return { t: "num", q: `(${v}${sup(a)})${sup(b)} = ${v}<sup>?</sup>`, a: a * b,
+        sol: `Potenz potenzieren: Exponenten multiplizieren. ${a} · ${b} = ${a * b}` };
+    },
+    sci() {
+      const mant = R(11, 99) / 10, e = pick([3, 4, 5, 6, -2, -3]);
+      const val = mant * 10 ** e;
+      const show = e > 0 ? (Math.round(val)).toLocaleString("de-DE") : num(val, 6);
+      return { t: "num", q: `Schreibe ${show} als ${num(mant, 1)} · 10<sup>?</sup>`, a: e,
+        sol: `Das Komma wandert um ${Math.abs(e)} Stellen ${e > 0 ? "nach links → positiver Exponent" : "nach rechts → negativer Exponent"}: ${num(mant, 1)} · 10${sup(e)}` };
+    },
+    powMc() {
+      let a = R(2, 5), b = R(3, 6); if (a + b === a * b) b++;
+      const base = pick([2, 3, 5]);
+      return mcUnique(`${base}${sup(a)} · ${base}${sup(b)} = ?`, `${base}${sup(a + b)}`,
+        [`${base}${sup(a * b)}`, `${base * base}${sup(a + b)}`, `${base * base}${sup(a * b)}`],
+        `Gleiche Basis bleibt, Exponenten addieren: ${base}${sup(a + b)}. Die Basis wird nicht multipliziert.`);
+    },
+
+    // ---------- Wurzeln ----------
+    sqrtSq() {
+      const k = R(2, 20);
+      return { t: "num", q: `√${k * k} = ?`, a: k, sol: `${k} · ${k} = ${k * k}, also √${k * k} = ${k}` };
+    },
+    sqrtProd() {
+      const [a, b] = pick([[2, 8], [2, 18], [3, 12], [3, 27], [5, 20], [2, 32], [6, 24], [5, 45], [7, 28]]);
+      return { t: "num", q: `√${a} · √${b} = ?`, a: Math.sqrt(a * b),
+        sol: `√a · √b = √(a · b): √${a * b} = ${Math.sqrt(a * b)}` };
+    },
+    sqrtPartial() {
+      const [q, r] = pick([[2, 2], [2, 3], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2], [2, 7], [3, 5], [4, 3]]);
+      const n = q * q * r;
+      return mcUnique(`Vereinfache √${n}`, `${q}√${r}`, [`${r}√${q}`, `${q * q}√${r}`, `${q}√${q * r}`],
+        `${n} = ${q * q} · ${r} und √${q * q} = ${q}, also √${n} = ${q}√${r}`);
+    },
+    cbrt() {
+      const k = R(2, 6);
+      return { t: "num", q: `<sup>3</sup>√${k ** 3} = ?`, a: k, sol: `${k} · ${k} · ${k} = ${k ** 3}, also ist die dritte Wurzel ${k}.` };
+    },
+    rootAsPow() {
+      const n = pick([2, 3, 4, 5]), mm = pick([1, 1, 2, 3]);
+      const [a, b] = simp(mm, n);
+      return { t: "frac", simplest: true, q: `Schreibe als Potenz: <sup>${n}</sup>√x${mm > 1 ? sup(mm) : ""} = x<sup>?</sup> <span class="muted small">(Bruch eingeben, z. B. 2/3)</span>`, a: [a, b],
+        sol: `Die n-te Wurzel ist der Exponent 1/n: <sup>${n}</sup>√x${mm > 1 ? sup(mm) : ""} = x<sup>${mm}/${n}</sup>` };
+    },
+    fracPow() {
+      const [b, p, q] = pick([[8, 2, 3], [27, 2, 3], [16, 3, 4], [4, 3, 2], [9, 3, 2], [25, 3, 2], [32, 2, 5], [8, 1, 3], [16, 1, 2], [81, 3, 4]]);
+      const root = Math.round(b ** (1 / q));
+      return { t: "num", q: `Berechne ${b}<sup>${p}/${q}</sup>`, a: root ** p,
+        sol: `Erst die ${q === 2 ? "Quadrat" : q + "."}wurzel: ${root}, dann hoch ${p}: ${root ** p}` };
+    },
+
+    // ---------- Logarithmen ----------
+    logEval() {
+      const b = pick([2, 3, 5, 10]); const k = b === 2 ? R(1, 8) : b === 10 ? R(1, 6) : R(1, 4);
+      const x = b ** k;
+      return { t: "num", q: `log<sub>${b}</sub>(${x.toLocaleString("de-DE")}) = ?`, a: k,
+        sol: `Frage: ${b} hoch wie viel ergibt ${x.toLocaleString("de-DE")}? ${b}${sup(k)} = ${x.toLocaleString("de-DE")}, also ${k}` };
+    },
+    logNeg() {
+      const b = pick([2, 3, 10]); const k = b === 2 ? R(1, 5) : R(1, 3);
+      return { t: "num", q: `log<sub>${b}</sub>(${F(1, b ** k)}) = ?`, a: -k,
+        sol: `${F(1, b ** k)} = ${b}${sup(-k)}, also ist der Logarithmus ${m(-k)}.` };
+    },
+    lgEval() {
+      const k = R(-3, 6);
+      const x = 10 ** k;
+      return { t: "num", q: `lg(${num(x, 3)}) = ?  <span class="muted small">(lg = Logarithmus zur Basis 10)</span>`, a: k,
+        sol: `${num(x, 3)} = 10${sup(k)}, also lg = ${m(k)}` };
+    },
+    expSolve() {
+      const b = pick([2, 3, 4, 5]); const k = R(2, b === 2 ? 9 : 4);
+      return { t: "num", q: `Löse: ${b}<sup>x</sup> = ${(b ** k).toLocaleString("de-DE")}`, a: k,
+        sol: `x = log<sub>${b}</sub>(${(b ** k).toLocaleString("de-DE")}) = ${k}, denn ${b}${sup(k)} = ${(b ** k).toLocaleString("de-DE")}` };
+    },
+    doubling() {
+      const p = pick([2, 3, 4, 5, 6, 7, 8]);
+      const n = Math.log(2) / Math.log(1 + p / 100);
+      return { t: "num", q: `Ein Betrag wird mit ${p} % pro Jahr verzinst. Nach wie vielen Jahren hat er sich verdoppelt? <span class="muted small">(auf 1 Nachkommastelle)</span>`, a: Math.round(n * 10) / 10, tol: 0.11,
+        sol: `1,${String(p).padStart(2, "0")}<sup>n</sup> = 2 → n = ln(2) : ln(1,${String(p).padStart(2, "0")}) ≈ ${num(n, 1)} Jahre` };
+    },
+    logLawMc() {
+      return pick([
+        { t: "mc", q: "log(a · b) = ?", a: 0, opts: ["log a + log b", "log a · log b", "log(a + b)", "log a − log b"], sol: "Produkt im Logarithmus → Summe der Logarithmen." },
+        { t: "mc", q: "log(a : b) = ?", a: 0, opts: ["log a − log b", "log a : log b", "log(a − b)", "log b − log a"], sol: "Quotient im Logarithmus → Differenz der Logarithmen." },
+        { t: "mc", q: "log(a<sup>n</sup>) = ?", a: 0, opts: ["n · log a", "(log a)<sup>n</sup>", "log(n · a)", "log a + n"], sol: "Der Exponent wandert als Faktor nach vorne." },
+      ]);
+    },
+
+    // ---------- Prozent ----------
+    pctValue() {
+      const G0 = pick([80, 120, 250, 400, 640, 850, 1200, 2500]), p = pick([5, 10, 12, 15, 20, 25, 30, 40, 75]);
+      return { t: "num", q: `Wie viel sind ${p} % von ${G0.toLocaleString("de-DE")}?`, a: G0 * p / 100,
+        sol: `W = G · p / 100 = ${G0.toLocaleString("de-DE")} · ${p} / 100 = ${num(G0 * p / 100)}` };
+    },
+    pctRate() {
+      const G0 = pick([40, 50, 80, 200, 250, 400, 500, 800]), p = pick([5, 10, 15, 20, 25, 30, 40, 60]);
+      const W = G0 * p / 100;
+      return { t: "num", q: `${num(W)} von ${G0} sind wie viel Prozent?`, a: p, unit: "%",
+        sol: `p = W / G · 100 = ${num(W)} / ${G0} · 100 = ${p} %` };
+    },
+    pctBase() {
+      const G0 = pick([60, 80, 120, 200, 300, 450, 600, 900]), p = pick([10, 15, 20, 25, 30, 40]);
+      const W = G0 * p / 100;
+      return { t: "num", q: `${p} % einer Zahl sind ${num(W)}. Wie groß ist die Zahl?`, a: G0,
+        sol: `G = W / p · 100 = ${num(W)} / ${p} · 100 = ${G0}` };
+    },
+    pctUp() {
+      const P = pick([40, 60, 80, 120, 150, 250, 400]), p = pick([5, 10, 15, 20, 25, 30]);
+      return { t: "num", q: `Ein Preis von ${eur(P)} steigt um ${p} %. Neuer Preis in €?`, a: P * (1 + p / 100), tol: 0.01, unit: "€",
+        sol: `Wachstumsfaktor 1 + ${p}/100 = ${num(1 + p / 100)}<br>${eur(P)} · ${num(1 + p / 100)} = ${eur(P * (1 + p / 100))}` };
+    },
+    pctDown() {
+      const P = pick([40, 60, 80, 120, 150, 250, 400]), p = pick([10, 15, 20, 25, 30, 40]);
+      return { t: "num", q: `Ein Artikel kostet ${eur(P)} und wird um ${p} % reduziert. Neuer Preis in €?`, a: P * (1 - p / 100), tol: 0.01, unit: "€",
+        sol: `Faktor 1 − ${p}/100 = ${num(1 - p / 100)}<br>${eur(P)} · ${num(1 - p / 100)} = ${eur(P * (1 - p / 100))}` };
+    },
+    netto() {
+      const N = pick([50, 100, 200, 250, 400, 500, 800, 1000, 1500]);
+      const B = N * 1.19;
+      return { t: "num", q: `Eine Rechnung beträgt ${eur(B)} brutto (inkl. 19 % MwSt.). Wie hoch ist der Nettobetrag in €?`, a: N, tol: 0.01, unit: "€",
+        sol: `Brutto = Netto · 1,19 → Netto = ${eur(B)} : 1,19 = ${eur(N)}<br>Falle: Nicht 19 % vom Bruttobetrag abziehen!` };
+    },
+    pctTwice() {
+      const p = pick([10, 20, 25, 50]);
+      const r = (1 + p / 100) * (1 - p / 100);
+      return { t: "num", q: `Ein Preis steigt erst um ${p} % und sinkt dann um ${p} %. Um wie viel Prozent ist er insgesamt gesunken?`, a: Math.round((1 - r) * 10000) / 100, unit: "%", tol: 0.01,
+        sol: `${num(1 + p / 100)} · ${num(1 - p / 100)} = ${num(r, 4)} → ${num((1 - r) * 100)} % weniger. Die zweite Änderung bezieht sich auf den neuen, höheren Grundwert.` };
+    },
+
+    // ---------- Zinsen ----------
+    simpleInt() {
+      const K = pick([1000, 2000, 2500, 5000, 8000, 10000, 12000]), p = pick([1.5, 2, 2.5, 3, 3.5, 4, 5]);
+      return { t: "num", q: `Wie viele Zinsen bringen ${eur(K)} bei ${num(p, 1)} % in einem Jahr?`, a: K * p / 100, tol: 0.01, unit: "€",
+        sol: `Z = K · p / 100 = ${eur(K)} · ${num(p, 1)} / 100 = ${eur(K * p / 100)}` };
+    },
+    monthInt() {
+      const K = pick([1200, 2400, 3000, 6000, 9000]), p = pick([2, 3, 4, 5, 6]), mo = pick([3, 4, 6, 8, 9]);
+      const Z = K * p / 100 * mo / 12;
+      return { t: "num", q: `${eur(K)} werden ${mo} Monate lang zu ${p} % (pro Jahr) angelegt. Zinsen in €?`, a: Z, tol: 0.01, unit: "€",
+        sol: `Z = K · p/100 · Monate/12 = ${eur(K)} · ${num(p / 100)} · ${mo}/12 = ${eur(Z)}` };
+    },
+    compound() {
+      const K = pick([1000, 2000, 5000, 10000]), p = pick([2, 3, 4, 5, 6]), n = R(2, 10);
+      const Kn = K * (1 + p / 100) ** n;
+      return { t: "num", q: `${eur(K)} werden ${n} Jahre mit Zinseszins zu ${p} % angelegt. Endkapital in €? <span class="muted small">(auf Cent)</span>`, a: Math.round(Kn * 100) / 100, tol: 0.05, unit: "€",
+        sol: `K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup> mit q = ${num(1 + p / 100)}<br>${eur(K)} · ${num(1 + p / 100)}${sup(n)} = ${eur(Kn)}` };
+    },
+    presentValue() {
+      const Kn = pick([5000, 10000, 20000, 50000]), p = pick([2, 3, 4, 5]), n = R(2, 8);
+      const K0 = Kn / (1 + p / 100) ** n;
+      return { t: "num", q: `Wie viel muss man heute anlegen, um in ${n} Jahren bei ${p} % Zinseszins ${eur(Kn)} zu haben? <span class="muted small">(Barwert, auf Cent)</span>`, a: Math.round(K0 * 100) / 100, tol: 0.05, unit: "€",
+        sol: `Abzinsen: K<sub>0</sub> = K<sub>n</sub> : q<sup>n</sup> = ${eur(Kn)} : ${num(1 + p / 100)}${sup(n)} = ${eur(K0)}<br>Das brauchst du später in „Investition und Finanzierung“.` };
+    },
+    qMc() {
+      const p = pick([2, 3, 4, 5, 7, 8]);
+      const q = 1 + p / 100;
+      return { t: "mc", q: `Wie lautet der Zinsfaktor q bei ${p} % Zinsen?`, a: 0, opts: [num(q), num(p / 100), num(p), num(1 + p / 10)],
+        sol: `q = 1 + p/100 = 1 + ${num(p / 100)} = ${num(q)}` };
+    },
+
+    // ---------- Terme ----------
+    combine() {
+      const a = RNZ(-6, 9), b = RNZ(-6, 9), c = RNZ(-6, 9), d = RNZ(-6, 9);
+      const X = a + c, Y = b + d;
+      const right = poly([[X, "x"], [Y, "y"]]);
+      const wrong = [poly([[X, "x"], [b - d, "y"]]), poly([[a - c, "x"], [Y, "y"]]), poly([[X + Y, "xy"]])];
+      return mcUnique(`Fasse zusammen: ${poly([[a, "x"], [b, "y"], [c, "x"], [d, "y"]])}`, right, wrong,
+        `Nur gleichartige Terme zusammenfassen:<br>x-Glieder: ${m(a)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${m(X)}<br>y-Glieder: ${m(b)} ${d < 0 ? "−" : "+"} ${Math.abs(d)} = ${m(Y)}`);
+    },
+    expand() {
+      const k = RNZ(-5, 6), a = RNZ(-5, 6), b = RNZ(-9, 9);
+      const right = lin(k * a, k * b);
+      const wrong = [lin(k * a, b), lin(a + k, k * b), lin(k * a, -k * b)];
+      return mcUnique(`Multipliziere aus: ${m(k)}(${lin(a, b)})`, right, wrong,
+        `Jedes Glied in der Klammer mit ${m(k)} malnehmen:<br>${m(k)} · ${a === 1 ? "x" : m(a) + "x"} = ${lin(k * a, 0)} und ${m(k)} · ${m(b)} = ${m(k * b)}` + (k < 0 ? "<br>Achtung: Minus mal Minus ergibt Plus." : ""));
+    },
+    minusBracket() {
+      const a = R(2, 9), b = RNZ(-8, 8), c = R(1, 9);
+      // c x − (a x + b)
+      const right = lin(c - a, -b);
+      const wrong = [lin(c - a, b), lin(c + a, -b), lin(c + a, b)];
+      return mcUnique(`Vereinfache: ${c === 1 ? "" : c}x − (${lin(a, b)})`, right, wrong,
+        `Minus vor der Klammer dreht jedes Vorzeichen in der Klammer um:<br>${c === 1 ? "" : c}x − ${a}x ${b > 0 ? "−" : "+"} ${Math.abs(b)} = ${right}`);
+    },
+    factor() {
+      const k = R(2, 9), a = R(1, 7), b = RNZ(-9, 9);
+      if (gcd(a, b) !== 1) return G.factor();
+      const right = `${k}(${lin(a, b)})`;
+      const wrong = [`${k}(${lin(a * k, b)})`, `${k}x(${lin(a, b)})`, `${k}(${lin(a, b * k)})`];
+      return mcUnique(`Klammere den größten gemeinsamen Faktor aus: ${lin(k * a, k * b)}`, right, wrong,
+        `Beide Glieder sind durch ${k} teilbar: ${lin(k * a, k * b)} = ${right}<br>Probe: wieder ausmultiplizieren.`);
+    },
+    binom() {
+      const a = R(1, 9), kind = pick([1, 2, 3]);
+      if (kind === 1) return mcUnique(`(x + ${a})² = ?`, poly([[1, "x²"], [2 * a, "x"], [a * a, ""]]),
+        [poly([[1, "x²"], [a * a, ""]]), poly([[1, "x²"], [a, "x"], [a * a, ""]]), poly([[1, "x²"], [2 * a, "x"], [2 * a, ""]])],
+        `1. binomische Formel: (a + b)² = a² + 2ab + b²<br>(x + ${a})² = x² + 2·${a}·x + ${a}² = ${poly([[1, "x²"], [2 * a, "x"], [a * a, ""]])}`);
+      if (kind === 2) return mcUnique(`(x − ${a})² = ?`, poly([[1, "x²"], [-2 * a, "x"], [a * a, ""]]),
+        [poly([[1, "x²"], [-(a * a), ""]]), poly([[1, "x²"], [-2 * a, "x"], [-(a * a), ""]]), poly([[1, "x²"], [2 * a, "x"], [a * a, ""]])],
+        `2. binomische Formel: (a − b)² = a² − 2ab + b²<br>(x − ${a})² = ${poly([[1, "x²"], [-2 * a, "x"], [a * a, ""]])}`);
+      return mcUnique(`(x + ${a})(x − ${a}) = ?`, poly([[1, "x²"], [-(a * a), ""]]),
+        [poly([[1, "x²"], [a * a, ""]]), poly([[1, "x²"], [-2 * a, "x"], [-(a * a), ""]]), poly([[1, "x²"], [-2 * a, ""]])],
+        `3. binomische Formel: (a + b)(a − b) = a² − b²<br>= x² − ${a * a}`);
+    },
+    termValue() {
+      const a = RNZ(-4, 5), b = RNZ(-6, 6), c = R(-9, 9), x = RNZ(-4, 4);
+      const val = a * x * x + b * x + c;
+      return { t: "num", q: `Berechne ${poly([[a, "x²"], [b, "x"], [c, ""]])} für x = ${m(x)}`, a: val,
+        sol: `x = ${m(x)} einsetzen, Klammern setzen:<br>${m(a)} · (${m(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)} · (${m(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}<br>= ${m(a * x * x)} ${b * x < 0 ? "−" : "+"} ${Math.abs(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${m(val)}<br>Achtung: (${m(x)})² ist ${x * x}, nicht ${m(-(x * x))}.` };
+    },
+
+    // ---------- Lineare Gleichungen ----------
+    lin1() {
+      const a = RNZ(-9, 9), x = R(-10, 12), b = R(-20, 20);
+      const c = a * x + b;
+      return { t: "num", q: `Löse nach x auf: ${lin(a, b)} = ${m(c)}`, a: x,
+        sol: `${b >= 0 ? "−" : "+"} ${Math.abs(b)} auf beiden Seiten: ${a === 1 ? "" : a === -1 ? "−" : m(a)}x = ${m(c - b)}<br>: ${m(a)} auf beiden Seiten: x = ${m(x)}<br>Probe: ${m(a)} · ${x < 0 ? "(" + m(x) + ")" : x} ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${m(c)} ✓` };
+    },
+    lin2() {
+      const x = R(-8, 10); let a = RNZ(-6, 9), c = RNZ(-6, 9);
+      while (a === c) c = RNZ(-6, 9);
+      const b = R(-15, 15), d = (a - c) * x + b;
+      return { t: "num", q: `Löse: ${lin(a, b)} = ${lin(c, d)}`, a: x,
+        sol: `x-Glieder nach links, Zahlen nach rechts:<br>${lin(a - c, 0)} = ${m(d - b)}<br>x = ${m(d - b)} : ${m(a - c)} = ${m(x)}` };
+    },
+    linBracket() {
+      const x = R(-6, 9), k = RNZ(-4, 5), p = R(-6, 6), c = RNZ(-5, 5);
+      if (k === c) return G.linBracket();
+      const d = k * (x + p) - c * x;
+      return { t: "num", q: `Löse: ${m(k)}(${lin(1, p)}) = ${lin(c, d)}`, a: x,
+        sol: `Klammer auflösen: ${lin(k, k * p)} = ${lin(c, d)}<br>Umstellen: ${lin(k - c, 0)} = ${m(d - k * p)}<br>x = ${m(x)}` };
+    },
+    linFrac() {
+      let a = R(2, 9), b = R(-9, 9), c = R(-9, 15);
+      if ((c - b) % a === 0) c += 1;
+      return { t: "frac", simplest: true, q: `Löse: ${a}x ${b < 0 ? "−" : "+"} ${Math.abs(b)} = ${m(c)} <span class="muted small">(als Bruch, z. B. 7/3)</span>`, a: simp(c - b, a),
+        sol: `${a}x = ${m(c - b)} → x = ${F(m(c - b), a)}` + (gcd(c - b, a) > 1 ? ` = ${FS(c - b, a)}` : "") };
+    },
+    costText() {
+      const fix = pick([200, 500, 800, 1200, 2000]), v = pick([2, 4, 5, 8, 12, 15]), x = R(20, 200);
+      const K = fix + v * x;
+      return { t: "num", q: `Ein Betrieb hat Fixkosten von ${eur(fix)} und variable Kosten von ${eur(v)} je Stück. Die Gesamtkosten betragen ${eur(K)}. Wie viele Stück wurden produziert?`, a: x, unit: "Stück",
+        sol: `K(x) = ${fix} + ${v}x = ${K}<br>${v}x = ${K - fix} → x = ${x}` };
+    },
+    linSpecial() {
+      return pick([
+        { t: "mc", q: "Wie viele Lösungen hat 2x + 4 = 2(x + 2)?", a: 0, opts: ["Unendlich viele", "Keine", "Genau eine: x = 0", "Genau eine: x = 2"], sol: "Rechts ausmultipliziert: 2x + 4. Beide Seiten sind gleich, also ist jede Zahl eine Lösung." },
+        { t: "mc", q: "Wie viele Lösungen hat 3x + 1 = 3x + 5?", a: 0, opts: ["Keine", "Unendlich viele", "Genau eine: x = 4", "Genau eine: x = 0"], sol: "3x abziehen ergibt 1 = 5, das ist falsch. Es gibt keine Lösung." },
+      ]);
+    },
+  };
+
+  // Auswahlaufgabe mit eindeutigen Antworten
+  function mcUnique(q, right, wrongs, sol) {
+    const opts = [right];
+    for (const w of wrongs) if (!opts.includes(w)) opts.push(w);
+    return { t: "mc", q, a: 0, opts, sol };
+  }
+
+  const L = (id, title, topic, learn, ex) => ({ id, title, topic, learn, ex });
+
+  const units = [
+    {
+      id: "m1", title: "Rechnen-Grundlagen", desc: "Brüche, Potenzen, Wurzeln, Logarithmen",
+      lessons: [
+        L("m1-brueche-1", "Brüche kürzen und erweitern", "brueche", [
+          { h: "Was ist ein Bruch?", html: `<p>Ein Bruch ist eine Division: ${F(3, 4)} bedeutet 3 : 4 = 0,75.</p><p>Oben steht der <b>Zähler</b>, unten der <b>Nenner</b>. Der Nenner sagt, in wie viele Teile das Ganze geteilt wird, der Zähler, wie viele Teile man nimmt.</p>` },
+          { h: "Erweitern", html: `<p>Zähler und Nenner mit <b>derselben</b> Zahl malnehmen. Der Wert bleibt gleich.</p><p class="ex">${F(2, 3)} = ${F("2 · 4", "3 · 4")} = ${F(8, 12)}</p><p>Das brauchst du, um Brüche auf den gleichen Nenner zu bringen.</p>` },
+          { h: "Kürzen", html: `<p>Zähler und Nenner durch <b>dieselbe</b> Zahl teilen. Vollständig gekürzt ist ein Bruch, wenn du durch den größten gemeinsamen Teiler (ggT) teilst.</p><p class="ex">${F(18, 24)} → ggT ist 6 → ${F(3, 4)}</p><p><b>Teilbarkeit schnell prüfen:</b> durch 2 bei gerader Zahl, durch 3 wenn die Quersumme durch 3 teilbar ist, durch 5 bei Endung 0 oder 5.</p>` },
+          { h: "Brüche und Dezimalzahlen", html: `<p>Diese solltest du auswendig kennen:</p><table class="mini"><tr><td>${F(1, 2)}</td><td>0,5</td><td>${F(1, 4)}</td><td>0,25</td></tr><tr><td>${F(3, 4)}</td><td>0,75</td><td>${F(1, 5)}</td><td>0,2</td></tr><tr><td>${F(1, 8)}</td><td>0,125</td><td>${F(1, 3)}</td><td>≈ 0,333</td></tr></table><p class="tip">Eingabe in der App: Brüche als <b>3/4</b>, Dezimalzahlen mit Komma oder Punkt.</p>` },
+        ], ["fracSimplify", "fracSimplify", "fracExtend", "fracToDec", "fracSimplify", "fracExtend", "fracToDec",
+          { t: "mc", q: `Welcher Bruch hat denselben Wert wie ${F(4, 6)}?`, a: 0, opts: [F(10, 15), F(4, 9), F(6, 8), F(8, 10)], sol: `${F(4, 6)} = ${F(2, 3)} und ${F(10, 15)} = ${F(2, 3)} (mit 5 gekürzt).` }]),
+
+        L("m1-brueche-2", "Brüche addieren und subtrahieren", "brueche", [
+          { h: "Gleicher Nenner", html: `<p>Nur die Zähler addieren, der Nenner bleibt.</p><p class="ex">${F(2, 7)} + ${F(3, 7)} = ${F(5, 7)}</p><p class="warn">Nie die Nenner addieren: ${F(1, 2)} + ${F(1, 2)} ist 1, nicht ${F(2, 4)}.</p>` },
+          { h: "Verschiedene Nenner", html: `<p>Erst auf einen <b>gemeinsamen Nenner</b> erweitern. Am einfachsten ist der Hauptnenner, das kleinste gemeinsame Vielfache (kgV).</p><p class="ex">${F(1, 4)} + ${F(1, 6)}<br>kgV(4, 6) = 12<br>${F(3, 12)} + ${F(2, 12)} = ${F(5, 12)}</p><p>Notlösung: Nenner einfach malnehmen (4 · 6 = 24) und am Ende kürzen.</p>` },
+          { h: "Ganze und gemischte Zahlen", html: `<p>Ganze Zahl als Bruch schreiben: 3 = ${F(12, 4)}</p><p class="ex">3 − ${F(1, 4)} = ${F(12, 4)} − ${F(1, 4)} = ${F(11, 4)}</p><p>Gemischte Zahl in unechten Bruch: 2 ${F(1, 2)} = ${F(5, 2)} (2 · 2 + 1 = 5)</p>` },
+        ], ["fracAddSame", "fracAdd", "fracAdd", "fracSub", "fracAdd", "fracSub", "wholeMinusFrac", "mixedToImproper"]),
+
+        L("m1-brueche-3", "Brüche multiplizieren und dividieren", "brueche", [
+          { h: "Multiplizieren", html: `<p>Zähler mal Zähler, Nenner mal Nenner. Kein gemeinsamer Nenner nötig.</p><p class="ex">${F(2, 3)} · ${F(3, 5)} = ${F(6, 15)} = ${F(2, 5)}</p><p>Tipp: vorher über Kreuz kürzen, dann bleiben die Zahlen klein.</p>` },
+          { h: "Dividieren", html: `<p>Durch einen Bruch teilen heißt: mit dem <b>Kehrwert</b> malnehmen. Den Kehrwert bekommst du, wenn du Zähler und Nenner vertauschst.</p><p class="ex">${F(3, 4)} : ${F(1, 2)} = ${F(3, 4)} · ${F(2, 1)} = ${F(6, 4)} = ${F(3, 2)}</p>` },
+          { h: "Bruchteil einer Menge", html: `<p>„${F(3, 4)} von 60“ heißt ${F(3, 4)} · 60.</p><p class="ex">60 : 4 = 15, 15 · 3 = 45</p><p>Das kommt in BWL ständig vor, z. B. bei Anteilen und Quoten.</p>` },
+        ], ["fracMul", "fracMul", "fracDiv", "fracDiv", "fracOf", "fracMul", "fracDiv", "fracOf"]),
+
+        L("m1-potenzen", "Potenzen und Potenzgesetze", "potenzen", [
+          { h: "Was ist eine Potenz?", html: `<p>a${sup("n")} heißt: a wird n-mal mit sich selbst malgenommen.</p><p class="ex">2${sup(5)} = 2 · 2 · 2 · 2 · 2 = 32</p><p>a ist die <b>Basis</b>, n der <b>Exponent</b>.</p><p>Sonderfälle: a${sup(0)} = 1 und a${sup(1)} = a</p>` },
+          { h: "Negative Exponenten und Basis", html: `<p>Negativer Exponent → Kehrwert: 2${sup(-3)} = ${F(1, "2" + sup(3))} = ${F(1, 8)}</p><p>Negative Basis: Gerader Exponent ergibt ein positives Ergebnis, ungerader ein negatives.</p><p class="ex">(−2)${sup(4)} = 16, (−2)${sup(3)} = −8</p><p class="warn">−2${sup(4)} ohne Klammer ist −16, denn die Potenz wird zuerst gerechnet.</p>` },
+          { h: "Die Potenzgesetze", html: `<table class="mini rules"><tr><td>a${sup("m")} · a${sup("n")}</td><td>= a<sup>m+n</sup></td></tr><tr><td>${F("a" + sup("m"), "a" + sup("n"))}</td><td>= a<sup>m−n</sup></td></tr><tr><td>(a${sup("m")})${sup("n")}</td><td>= a<sup>m·n</sup></td></tr><tr><td>a${sup("n")} · b${sup("n")}</td><td>= (a·b)${sup("n")}</td></tr></table><p class="warn">Es gibt kein Gesetz für a${sup("m")} + a${sup("n")}.</p>` },
+          { h: "Zehnerpotenzen", html: `<p>Große und kleine Zahlen schreibt man mit Zehnerpotenzen:</p><p class="ex">45.000 = 4,5 · 10${sup(4)}<br>0,003 = 3 · 10${sup(-3)}</p><p>Komma nach links → positiver Exponent, nach rechts → negativer.</p>` },
+        ], ["powEval", "powEval", "powNeg", "powLawMul", "powLawDiv", "powLawPow", "sci", "powMc"]),
+
+        L("m1-wurzeln", "Wurzeln", "wurzeln", [
+          { h: "Quadratwurzel", html: `<p>√a ist die nicht negative Zahl, die mit sich selbst malgenommen a ergibt.</p><p class="ex">√49 = 7, denn 7 · 7 = 49</p><p>Lerne die Quadratzahlen bis 20² = 400 auswendig, das spart in Klausuren viel Zeit.</p>` },
+          { h: "Rechenregeln", html: `<p>√a · √b = √(a · b), z. B. √2 · √8 = √16 = 4</p><p>Teilweise Wurzelziehen: √50 = √(25 · 2) = 5√2</p><p class="warn">√(a + b) ist <b>nicht</b> √a + √b. Beispiel: √(9 + 16) = 5, aber √9 + √16 = 7.</p>` },
+          { h: "Wurzeln als Potenzen", html: `<p>Jede Wurzel lässt sich als Potenz mit Bruch im Exponenten schreiben:</p><p class="ex"><sup>n</sup>√a = a<sup>1/n</sup><br><sup>n</sup>√a${sup("m")} = a<sup>m/n</sup></p><p>Dann gelten alle Potenzgesetze. Beispiel: 8<sup>2/3</sup> = (<sup>3</sup>√8)² = 2² = 4</p><p>Das ist wichtig für Ableitungen im Studium.</p>` },
+        ], ["sqrtSq", "sqrtSq", "sqrtProd", "sqrtPartial", "cbrt", "rootAsPow", "fracPow",
+          { t: "mc", q: "Welche Aussage ist richtig?", a: 0, opts: ["√(4 · 9) = √4 · √9", "√(4 + 9) = √4 + √9", "√(−9) = −3", "√9 = ±3"], sol: "Wurzeln darf man bei Produkten aufteilen, bei Summen nicht. √9 ist 3 (nicht ±3), und die Wurzel aus einer negativen Zahl ist in den reellen Zahlen nicht definiert." }]),
+
+        L("m1-log", "Logarithmen", "log", [
+          { h: "Die Frage hinter dem Logarithmus", html: `<p>log<sub>b</sub>(x) fragt: <b>b hoch wie viel ergibt x?</b></p><p class="ex">log<sub>2</sub>(8) = 3, denn 2${sup(3)} = 8</p><p>Der Logarithmus ist also die Umkehrung der Potenz. Er hilft, wenn das x im Exponenten steht.</p>` },
+          { h: "Wichtige Logarithmen", html: `<p><b>lg</b> = Logarithmus zur Basis 10: lg(1000) = 3</p><p><b>ln</b> = Logarithmus zur Basis e ≈ 2,718 (natürlicher Logarithmus)</p><p>Immer gilt: log(1) = 0 und log<sub>b</sub>(b) = 1</p><p>log<sub>2</sub>(${F(1, 8)}) = −3, denn 2${sup(-3)} = ${F(1, 8)}</p>` },
+          { h: "Logarithmengesetze", html: `<table class="mini rules"><tr><td>log(a · b)</td><td>= log a + log b</td></tr><tr><td>log(a : b)</td><td>= log a − log b</td></tr><tr><td>log(a${sup("n")})</td><td>= n · log a</td></tr></table>` },
+          { h: "Exponentialgleichungen lösen", html: `<p>Steht x im Exponenten, nimmt man auf beiden Seiten den Logarithmus:</p><p class="ex">1,05<sup>n</sup> = 2<br>n · ln(1,05) = ln(2)<br>n = ln(2) : ln(1,05) ≈ 14,2</p><p>Bei 5 % Zinsen verdoppelt sich Geld also in gut 14 Jahren. Den Taschenrechner brauchst du hier.</p>` },
+        ], ["logEval", "logEval", "logNeg", "lgEval", "expSolve", "logLawMc", "expSolve", "doubling"]),
+      ],
+    },
+    {
+      id: "m2", title: "Prozente, Zinsen, Terme", desc: "Wirtschaftliches Rechnen und Algebra",
+      lessons: [
+        L("m2-prozent", "Prozentrechnung", "prozent", [
+          { h: "Die drei Größen", html: `<p><b>Grundwert G</b>: das Ganze (100 %)<br><b>Prozentsatz p</b>: der Anteil in %<br><b>Prozentwert W</b>: der Anteil als Zahl</p><p class="ex">W = G · p / 100</p><p>Daraus folgt: p = W / G · 100 und G = W / p · 100</p>` },
+          { h: "Erhöhen und Senken mit Faktor", html: `<p>Schneller als „erst Prozent ausrechnen, dann addieren“:</p><p class="ex">+ 19 % → · 1,19<br>− 20 % → · 0,80</p><p>Rückwärts teilt man durch den Faktor. Brutto 119 € : 1,19 = 100 € netto.</p><p class="warn">Netto ist nicht Brutto minus 19 % von Brutto.</p>` },
+          { h: "Typische Fallen", html: `<p><b>Nacheinander:</b> +10 % und dann −10 % ergibt 1,1 · 0,9 = 0,99, also 1 % weniger als vorher.</p><p><b>Prozentpunkte:</b> Steigt ein Zinssatz von 2 % auf 3 %, ist das +1 Prozentpunkt, aber +50 %.</p>` },
+        ], ["pctValue", "pctRate", "pctBase", "pctUp", "pctDown", "netto", "pctTwice",
+          { t: "mc", q: "Die Arbeitslosenquote steigt von 5 % auf 6 %. Was stimmt?", a: 0, opts: ["Sie steigt um 1 Prozentpunkt bzw. um 20 %", "Sie steigt um 1 %", "Sie steigt um 6 %", "Sie steigt um 20 Prozentpunkte"], sol: "6 − 5 = 1 Prozentpunkt. Relativ: 1 / 5 = 20 %." }]),
+
+        L("m2-zinsen", "Zinsrechnung und Zinseszins", "zins", [
+          { h: "Einfache Zinsen", html: `<p>Zinsen für ein Jahr: <b>Z = K · p / 100</b></p><p>Für Monate: Z = K · p/100 · m/12</p><p class="ex">3.000 € zu 4 % für 6 Monate:<br>3.000 · 0,04 · 6/12 = 60 €</p>` },
+          { h: "Zinseszins", html: `<p>Werden die Zinsen mitverzinst, wächst das Kapital mit dem <b>Zinsfaktor q = 1 + p/100</b>:</p><p class="ex">K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup></p><p>1.000 € zu 5 % für 10 Jahre: 1.000 · 1,05${sup(10)} ≈ 1.628,89 €</p>` },
+          { h: "Abzinsen (Barwert)", html: `<p>Rückwärts gefragt: Wie viel ist ein späterer Betrag <b>heute</b> wert?</p><p class="ex">K<sub>0</sub> = K<sub>n</sub> : q<sup>n</sup></p><p>Das ist die Grundlage der Investitionsrechnung (Kapitalwertmethode), die im Studium drankommt.</p>` },
+        ], ["simpleInt", "monthInt", "qMc", "compound", "compound", "presentValue", "doubling", "simpleInt"]),
+
+        L("m2-terme", "Terme umformen", "terme", [
+          { h: "Zusammenfassen", html: `<p>Nur <b>gleichartige</b> Glieder darf man addieren:</p><p class="ex">3x + 2y − x + 5y = 2x + 7y</p><p class="warn">x und x² sind nicht gleichartig.</p>` },
+          { h: "Ausmultiplizieren und Minus vor Klammern", html: `<p>Jedes Glied in der Klammer wird mit dem Faktor davor malgenommen:</p><p class="ex">3(2x − 5) = 6x − 15</p><p>Minus vor der Klammer dreht alle Vorzeichen um:</p><p class="ex">5x − (2x − 3) = 5x − 2x + 3 = 3x + 3</p>` },
+          { h: "Ausklammern", html: `<p>Umgekehrt: Gemeinsamen Faktor nach vorne ziehen.</p><p class="ex">12x + 18 = 6(2x + 3)</p><p>Probe: wieder ausmultiplizieren.</p>` },
+          { h: "Binomische Formeln", html: `<table class="mini rules"><tr><td>(a + b)²</td><td>= a² + 2ab + b²</td></tr><tr><td>(a − b)²</td><td>= a² − 2ab + b²</td></tr><tr><td>(a + b)(a − b)</td><td>= a² − b²</td></tr></table><p class="warn">(a + b)² ist nicht a² + b².</p>` },
+        ], ["combine", "expand", "expand", "minusBracket", "factor", "binom", "binom", "termValue"]),
+
+        L("m2-lingl", "Lineare Gleichungen", "lingl", [
+          { h: "Das Prinzip", html: `<p>Eine Gleichung ist wie eine Waage. Was du links machst, musst du auch rechts machen (Äquivalenzumformung).</p><p class="ex">3x + 5 = 20 &nbsp;| − 5<br>3x = 15 &nbsp;| : 3<br>x = 5</p>` },
+          { h: "Der Ablauf", html: `<ol><li>Klammern auflösen</li><li>x-Glieder auf eine Seite, Zahlen auf die andere</li><li>Durch die Zahl vor x teilen</li><li>Probe: Ergebnis einsetzen</li></ol>` },
+          { h: "Sonderfälle", html: `<p>Fällt x ganz weg, gibt es zwei Möglichkeiten:</p><p>Eine wahre Aussage (z. B. 4 = 4) → <b>unendlich viele</b> Lösungen.<br>Eine falsche Aussage (z. B. 1 = 5) → <b>keine</b> Lösung.</p>` },
+          { h: "Anwendung: Kostenfunktion", html: `<p>In BWL sehr häufig: <b>K(x) = K<sub>fix</sub> + k<sub>v</sub> · x</b></p><p class="ex">K(x) = 500 + 4x. Bei 1.300 € Kosten:<br>500 + 4x = 1.300 → x = 200 Stück</p>` },
+        ], ["lin1", "lin1", "lin2", "linBracket", "linFrac", "costText", "linSpecial", "lin2"]),
+      ],
+    },
+    { id: "m3", title: "Gleichungen und Funktionen", desc: "Quadratische Gleichungen, Funktionen, Gleichungssysteme", soon: "Folgt bald", lessons: [] },
+    { id: "m4", title: "Analysis für die Wirtschaft", desc: "Ableitungen, Extremwerte, Kosten- und Gewinnfunktionen", soon: "Folgt bald", lessons: [] },
+    { id: "m5", title: "Statistik, Logik und Mengen", desc: "Mittelwert, Streuung, Aussagenlogik – Vorbereitung auf Algorithmische Mathematik", soon: "Folgt bald", lessons: [] },
+  ];
+
+  // ---------- Einstufungstest ----------
+  const placement = {
+    topics: [
+      { id: "brueche", name: "Bruchrechnung", q: ["fracAdd", "fracDiv"] },
+      { id: "potenzen", name: "Potenzen", q: ["powNeg", "powLawDiv"] },
+      { id: "wurzeln", name: "Wurzeln", q: ["sqrtProd", "fracPow"] },
+      { id: "log", name: "Logarithmen", q: ["logEval", "logNeg"] },
+      { id: "prozent", name: "Prozentrechnung", q: ["netto", "pctRate"] },
+      { id: "zins", name: "Zinsrechnung", q: ["monthInt", "compound"] },
+      { id: "terme", name: "Terme umformen", q: ["minusBracket", "binom"] },
+      { id: "lingl", name: "Lineare Gleichungen", q: ["lin2", "linBracket"] },
+      { id: "quadgl", name: "Quadratische Gleichungen", future: true, q: [
+        { t: "num", q: "Löse x² − 5x + 6 = 0. Wie lautet die größere Lösung?", a: 3, sol: "p-q-Formel oder Zerlegen: (x − 2)(x − 3) = 0 → x = 2 oder x = 3." },
+        { t: "mc", q: "Welche Lösungen hat x² = 49?", a: 0, opts: ["x = 7 und x = −7", "nur x = 7", "x = 24,5", "keine"], sol: "Sowohl 7² als auch (−7)² ergeben 49." }] },
+      { id: "funktionen", name: "Funktionen", future: true, q: [
+        { t: "num", q: "f(x) = 2x + 3. Berechne f(4).", a: 11, sol: "2 · 4 + 3 = 11" },
+        { t: "num", q: "Eine Gerade geht durch (0 | 1) und (2 | 7). Wie groß ist die Steigung?", a: 3, sol: "m = (7 − 1) / (2 − 0) = 3" }] },
+      { id: "ableitung", name: "Ableitungen", future: true, q: [
+        { t: "mc", q: "Was ist die Ableitung von f(x) = x³?", a: 0, opts: ["3x²", "x²", "3x³", "x⁴ / 4"], sol: "Potenzregel: Exponent nach vorne, Exponent minus 1: 3x²." },
+        { t: "num", q: "Gewinn G(x) = −x² + 10x. Bei welcher Menge x ist der Gewinn am größten?", a: 5, sol: "G'(x) = −2x + 10 = 0 → x = 5" }] },
+      { id: "lgs", name: "Gleichungssysteme", future: true, q: [
+        { t: "num", q: "x + y = 10 und x − y = 2. Wie groß ist x?", a: 6, sol: "Beide Gleichungen addieren: 2x = 12 → x = 6" },
+        { t: "num", q: "2x + y = 7 und x = 2. Wie groß ist y?", a: 3, sol: "Einsetzen: 4 + y = 7 → y = 3" }] },
+      { id: "statistik", name: "Beschreibende Statistik", future: true, q: [
+        { t: "num", q: "Mittelwert von 2, 4, 6, 8 und 15?", a: 7, sol: "(2 + 4 + 6 + 8 + 15) / 5 = 35 / 5 = 7" },
+        { t: "num", q: "Median von 3, 9, 1, 7, 5?", a: 5, sol: "Sortieren: 1, 3, 5, 7, 9 → der mittlere Wert ist 5." }] },
+      { id: "logik", name: "Logik und Mengen", future: true, q: [
+        { t: "mc", q: "A = {1, 2, 3}, B = {2, 3, 4}. Was ist A ∩ B (Schnittmenge)?", a: 0, opts: ["{2, 3}", "{1, 2, 3, 4}", "{1, 4}", "{1}"], sol: "Die Schnittmenge enthält die Elemente, die in beiden Mengen vorkommen." },
+        { t: "mc", q: "Wann ist die Aussage „A und B“ (A ∧ B) wahr?", a: 0, opts: ["Nur wenn A und B beide wahr sind", "Wenn mindestens eine wahr ist", "Wenn genau eine wahr ist", "Wenn beide falsch sind"], sol: "Die Und-Verknüpfung ist nur wahr, wenn beide Teilaussagen wahr sind." }] },
+    ],
+  };
+
+  window.CW_AREAS = window.CW_AREAS || [];
+  window.CW_AREAS.push({ id: "mathe", title: "Mathe", short: "Mathe", color: "math", desc: "Grundlage für Wirtschaftsmathematik (Semester 1) und Algorithmische Mathematik (Semester 2)", units, gen: G, placement });
+})();
