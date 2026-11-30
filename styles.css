@@ -312,3 +312,5 @@ table.mini td { vertical-align: top; }
 .unit.dim h3 { font-size: 1.0625rem; }
 .q.mission { font-size: 1.0625rem; font-weight: 500; line-height: 1.55; }
 .q.mission b { font-weight: 750; }
+.card.row.master { border: 2px solid var(--accent); }
+.mat { display: inline-grid; grid-template-columns: auto auto; gap: 2px 12px; vertical-align: middle; padding: 2px 8px; margin: 4px 2px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 6px; text-align: right; line-height: 1.3; }

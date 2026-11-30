@@ -217,13 +217,9 @@
       ],
     },
 
-    { id: "k4", title: "Stufe 4 · KI fürs Lernen und Studium", desc: "Lernen mit KI, Prüfungsvorbereitung, Quellen", soon: "Folgt bald", lessons: [] },
-    { id: "k5", title: "Stufe 5 · KI fürs Programmieren", desc: "Code erklären, debuggen, testen", soon: "Folgt bald", lessons: [] },
-    { id: "k6", title: "Stufe 6 · Agenten und Automatisierung", desc: "Werkzeuge, Workflows, geplante Aufgaben", soon: "Folgt bald", lessons: [] },
-    { id: "k7", title: "Stufe 7 · Technik dahinter", desc: "RAG, Embeddings, APIs, Kosten", soon: "Folgt bald", lessons: [] },
-    { id: "k8", title: "Stufe 8 · Verantwortung", desc: "Recht, Ethik, Sicherheit", soon: "Folgt bald", lessons: [] },
   ];
 
+  window.CW_KI = { L, mc, multi, mission, P };
   window.CW_AREAS = window.CW_AREAS || [];
-  window.CW_AREAS.push({ id: "ki", title: "KI-Meisterkurs", short: "KI", icon: "spark", desc: "In 8 Stufen vom Prompt bis zu Agenten. Stufe 1–3 verfügbar.", units, gen: {} });
+  window.CW_AREAS.push({ id: "ki", title: "KI-Meisterkurs", short: "KI", icon: "spark", desc: "In 8 Stufen vom Prompt bis zu Agenten, mit Meisterprüfung", units, gen: {} });
 })();

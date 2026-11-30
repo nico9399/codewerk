@@ -1,0 +1,126 @@
+// Codewerk – Mathe Teil 5: Einstieg in die Themen von Modul 31101 (Folgen, Rentenrechnung, Integrale, mehrere Variablen, Matrizen, Wahrscheinlichkeit)
+(function () {
+  const { R, RNZ, pick, simp, F, FS, m, num, eur, sup, poly } = window.U;
+  const M = window.CW_AREAS.find((a) => a.id === "mathe");
+  const G = M.gen;
+  const mcU = (q, right, wrongs, sol) => { const opts = [right]; for (const w of wrongs) if (!opts.includes(w)) opts.push(w); return { t: "mc", q, a: 0, opts, sol }; };
+  const pz = (x) => (x < 0 ? "(" + m(x) + ")" : String(x));
+
+  Object.assign(G, {
+    arithN() {
+      const a1 = R(-10, 20), d = RNZ(-5, 8), n = R(5, 30);
+      return { t: "num", q: `Arithmetische Folge: a₁ = ${m(a1)}, Differenz d = ${m(d)}. Wie groß ist a<sub>${n}</sub>?`, a: a1 + (n - 1) * d,
+        sol: `a<sub>n</sub> = a₁ + (n − 1) · d = ${m(a1)} + ${n - 1} · ${pz(d)} = ${m(a1 + (n - 1) * d)}` };
+    },
+    arithSum() {
+      const a1 = R(1, 20), d = R(1, 6), n = pick([10, 12, 20, 25, 30]); const an = a1 + (n - 1) * d;
+      return { t: "num", q: `Summe der ersten ${n} Glieder der Folge ${a1}, ${a1 + d}, ${a1 + 2 * d}, … ?`, a: n * (a1 + an) / 2,
+        sol: `Letztes Glied a<sub>${n}</sub> = ${an}<br>s<sub>n</sub> = n · (a₁ + a<sub>n</sub>) / 2 = ${n} · ${a1 + an} / 2 = ${num(n * (a1 + an) / 2)}` };
+    },
+    geoN() {
+      const a1 = pick([1, 2, 3, 5]), q = pick([2, 3]), n = R(3, 7);
+      return { t: "num", q: `Geometrische Folge: a₁ = ${a1}, Quotient q = ${q}. Wie groß ist a<sub>${n}</sub>?`, a: a1 * q ** (n - 1),
+        sol: `a<sub>n</sub> = a₁ · q<sup>n−1</sup> = ${a1} · ${q}${sup(n - 1)} = ${a1 * q ** (n - 1)}` };
+    },
+    geoSum() {
+      const a1 = pick([1, 2, 3]), q = 2, n = R(4, 8);
+      return { t: "num", q: `Summe der ersten ${n} Glieder von ${a1}, ${a1 * 2}, ${a1 * 4}, …?`, a: a1 * (q ** n - 1) / (q - 1),
+        sol: `s<sub>n</sub> = a₁ · (q<sup>n</sup> − 1) / (q − 1) = ${a1} · (2${sup(n)} − 1) / 1 = ${a1 * (q ** n - 1)}` };
+    },
+    annuityEnd() {
+      const r = pick([100, 200, 500, 1000, 1200]), p = pick([2, 3, 4, 5]), n = R(3, 15); const q = 1 + p / 100;
+      const v = r * (q ** n - 1) / (q - 1);
+      return { t: "num", q: `Du zahlst ${n} Jahre lang am Jahresende ${eur(r)} ein, Zins ${p} %. Wie hoch ist der Endwert in €? <span class="muted small">(auf Cent)</span>`, a: Math.round(v * 100) / 100, tol: 0.06, unit: "€",
+        sol: `Rentenendwert (nachschüssig): R<sub>n</sub> = r · (q<sup>n</sup> − 1) / (q − 1)<br>= ${eur(r)} · (${num(q)}${sup(n)} − 1) / ${num(q - 1)} = ${eur(v)}<br>Das ist eine geometrische Reihe.` };
+    },
+    seqMc() {
+      return pick([
+        { t: "mc", q: "Welche Folge ist geometrisch?", opts: ["3, 6, 12, 24", "3, 6, 9, 12", "1, 4, 9, 16", "2, 3, 5, 8"], a: 0, sol: "Geometrisch: konstanter Quotient (×2). 3, 6, 9, 12 ist arithmetisch (+3)." },
+        { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge", "Quadratzahlen", "Konstante Folge"], a: 0, sol: "Jedes Jahr wird mit demselben Faktor q multipliziert." },
+      ]);
+    },
+    integPoly() {
+      const a = R(1, 3) * 3, b = R(-4, 4) * 2, lo = R(0, 2), hi = lo + R(1, 3);
+      // ∫ (a x² + b x) dx = a/3 x³ + b/2 x²
+      const Fx = (x) => a / 3 * x ** 3 + b / 2 * x ** 2;
+      const v = Fx(hi) - Fx(lo);
+      return { t: "num", q: `Berechne ∫<sub>${lo}</sub><sup>${hi}</sup> (${poly([[a, "x²"], [b, "x"]])}) dx`, a: v,
+        sol: `Stammfunktion: F(x) = ${poly([[a / 3, "x³"], [b / 2, "x²"]])}<br>F(${hi}) − F(${lo}) = ${num(Fx(hi))} − ${num(Fx(lo))} = ${num(v)}` };
+    },
+    antiMc() {
+      const a = R(2, 6), n = R(1, 4);
+      return mcU(`Welche Funktion ist eine Stammfunktion von f(x) = ${a * (n + 1)}x${n === 1 ? "" : sup(n)}?`, `${a}x${sup(n + 1)}`, [`${a * (n + 1) * n}x${n - 1 === 1 ? "" : sup(n - 1)}`, `${a * (n + 1)}x${sup(n + 1)}`, `${a}x${n === 1 ? "" : sup(n)}`],
+        `Umkehrung der Potenzregel: ∫ x${sup("n")} dx = x<sup>n+1</sup> / (n + 1)<br>${a * (n + 1)} / ${n + 1} = ${a} → ${a}x${sup(n + 1)} (+ C). Probe: ableiten ergibt wieder f.`);
+    },
+    partial() {
+      const a = RNZ(-4, 5), b = RNZ(-4, 5), c = R(-6, 6), x = R(-3, 3), y = R(-3, 3);
+      const fx = 2 * a * x * y + c;
+      return { t: "num", q: `f(x, y) = ${poly([[a, "x²y"], [b, "y²"], [c, "x"]])}. Berechne die partielle Ableitung nach x, f<sub>x</sub>, an der Stelle (${m(x)} | ${m(y)}).`, a: fx,
+        sol: `Nach x ableiten, y wie eine Zahl behandeln:<br>f<sub>x</sub> = ${poly([[2 * a, "xy"], [c, ""]])} (der Term ${poly([[b, "y²"]])} enthält kein x → 0)<br>f<sub>x</sub>(${m(x)}, ${m(y)}) = ${m(fx)}` };
+    },
+    matMul() {
+      const A = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]], B = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]];
+      const i = R(0, 1), j = R(0, 1); const v = A[i][0] * B[0][j] + A[i][1] * B[1][j];
+      const mat = (X) => `<span class="mat"><span>${m(X[0][0])}</span><span>${m(X[0][1])}</span><span>${m(X[1][0])}</span><span>${m(X[1][1])}</span></span>`;
+      return { t: "num", q: `A = ${mat(A)} B = ${mat(B)}<br>Welcher Wert steht in A · B in Zeile ${i + 1}, Spalte ${j + 1}?`, a: v,
+        sol: `Zeile ${i + 1} von A mal Spalte ${j + 1} von B:<br>${m(A[i][0])} · ${pz(B[0][j])} + ${m(A[i][1])} · ${pz(B[1][j])} = ${m(v)}` };
+    },
+    det() {
+      const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6);
+      return { t: "num", q: `Berechne die Determinante von <span class="mat"><span>${m(a)}</span><span>${m(b)}</span><span>${m(c)}</span><span>${m(d)}</span></span>`, a: a * d - b * c,
+        sol: `det = a·d − b·c = ${m(a)} · ${pz(d)} − ${m(b)} · ${pz(c)} = ${m(a * d - b * c)}<br>Ist die Determinante 0, hat das zugehörige Gleichungssystem keine eindeutige Lösung.` };
+    },
+    probDice() {
+      const s = R(2, 12); const ways = [...Array(6)].reduce((acc, _, i) => acc + [...Array(6)].filter((__, j) => i + j + 2 === s).length, 0);
+      return { t: "frac", simplest: true, q: `Zwei faire Würfel werden geworfen. Wie groß ist die Wahrscheinlichkeit, dass die Augensumme ${s} ist? <span class="muted small">(als Bruch)</span>`, a: simp(ways, 36),
+        sol: `36 gleich wahrscheinliche Ergebnisse, davon ${ways} mit Summe ${s}.<br>P = ${F(ways, 36)} = ${FS(ways, 36)} (Laplace: günstige / mögliche)` };
+    },
+    probUrn() {
+      const r = R(2, 8), b = R(2, 8);
+      return { t: "frac", simplest: true, q: `In einer Kiste liegen ${r} defekte und ${b} intakte Teile. Du ziehst zwei Teile <b>ohne</b> Zurücklegen. Wie wahrscheinlich sind beide defekt? <span class="muted small">(als Bruch)</span>`, a: simp(r * (r - 1), (r + b) * (r + b - 1)),
+        sol: `P = ${F(r, r + b)} · ${F(r - 1, r + b - 1)} = ${F(r * (r - 1), (r + b) * (r + b - 1))} = ${FS(r * (r - 1), (r + b) * (r + b - 1))}<br>Pfadregel: entlang des Pfades multiplizieren.` };
+    },
+    probComp() {
+      const p = pick([2, 5, 10, 20]), n = pick([2, 3]);
+      const v = 1 - (1 - p / 100) ** n;
+      return { t: "num", q: `Ein Bauteil fällt mit ${p} % Wahrscheinlichkeit aus. Wie groß ist die Wahrscheinlichkeit, dass von ${n} unabhängigen Bauteilen <b>mindestens eins</b> ausfällt? <span class="muted small">(in %, auf 2 Nachkommastellen)</span>`, a: Math.round(v * 10000) / 100, tol: 0.011, unit: "%",
+        sol: `Gegenereignis: keins fällt aus = ${num(1 - p / 100)}${sup(n)} = ${num((1 - p / 100) ** n, 4)}<br>P(mindestens eins) = 1 − ${num((1 - p / 100) ** n, 4)} = ${num(v * 100)} %` };
+    },
+    expect() {
+      const g = [pick([10, 20, 50]), pick([2, 5]), 0], p = [pick([5, 10]), pick([20, 30])]; p.push(100 - p[0] - p[1]);
+      const e = (g[0] * p[0] + g[1] * p[1]) / 100;
+      return { t: "num", q: `Ein Los gewinnt ${g[0]} € mit ${p[0]} %, ${g[1]} € mit ${p[1]} %, sonst nichts. Wie hoch ist der Erwartungswert des Gewinns in €?`, a: e, tol: 0.01, unit: "€",
+        sol: `E = Σ Gewinn · Wahrscheinlichkeit = ${g[0]} · ${num(p[0] / 100)} + ${g[1]} · ${num(p[1] / 100)} + 0 = ${eur(e)}<br>Kostet das Los mehr, ist es auf Dauer ein Verlustgeschäft.` };
+    },
+  });
+
+  const L = (id, title, topic, learn, ex) => ({ id, title, topic, learn, ex });
+  M.units.push({
+    id: "m6", title: "Brücke zu Modul 31101", desc: "Erste Schritte in Folgen, Rentenrechnung, Integrale, mehrere Variablen, Matrizen und Wahrscheinlichkeit",
+    lessons: [
+      L("m6-folgen", "Folgen und Reihen", "folgen", [
+        { h: "Warum Folgen?", html: `<p>Modul 31101 beginnt mit Folgen, Reihen und Finanzmathematik (laut Modulseite der FernUni). Folgen beschreiben Werte über Zeitpunkte, z. B. Umsätze pro Monat.</p>` },
+        { h: "Arithmetisch und geometrisch", html: `<table class="mini"><tr><td><b>Arithmetisch</b></td><td>immer + d<br>a<sub>n</sub> = a₁ + (n − 1)d<br>s<sub>n</sub> = n(a₁ + a<sub>n</sub>)/2</td></tr><tr><td><b>Geometrisch</b></td><td>immer · q<br>a<sub>n</sub> = a₁ · q<sup>n−1</sup><br>s<sub>n</sub> = a₁(q<sup>n</sup> − 1)/(q − 1)</td></tr></table><p>Eine <b>Reihe</b> ist die Summe der Folgenglieder.</p>` },
+      ], ["arithN", "arithSum", "geoN", "seqMc", "geoSum", "arithN", "geoN", "arithSum"]),
+      L("m6-rente", "Rentenrechnung", "folgen", [
+        { h: "Regelmäßige Zahlungen", html: `<p>Bei einer <b>Rente</b> wird regelmäßig der gleiche Betrag gezahlt, z. B. ein Sparplan.</p><p class="ex">Endwert (nachschüssig): R<sub>n</sub> = r · (q<sup>n</sup> − 1) / (q − 1)</p><p>Jede Einzahlung wird unterschiedlich lange verzinst, zusammen ergibt das eine geometrische Reihe.</p><p>Später kommen Barwert, Annuitäten und Tilgung dazu (Investition und Finanzierung).</p>` },
+      ], ["annuityEnd", "seqMc", "annuityEnd", "compound", "annuityEnd", "presentValue", "geoSum", "annuityEnd"]),
+      L("m6-integral", "Integralrechnung", "integral", [
+        { h: "Fläche und Stammfunktion", html: `<p>Das Integral ∫<sub>a</sub><sup>b</sup> f(x) dx misst die Fläche unter dem Graphen (vorzeichenbehaftet).</p><p>Eine <b>Stammfunktion</b> F ist eine Funktion mit F' = f.</p><p class="ex">∫ x${sup("n")} dx = x<sup>n+1</sup>/(n + 1) + C</p>` },
+        { h: "Hauptsatz", html: `<p class="ex">∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</p><p>Ökonomisch: Aus Grenzkosten K'(x) lassen sich durch Integrieren die variablen Kosten zurückgewinnen.</p>` },
+      ], ["antiMc", "integPoly", "antiMc", "integPoly", "integPoly", "antiMc", "integPoly", "dPow"]),
+      L("m6-mehrvar", "Funktionen mit mehreren Variablen", "integral", [
+        { h: "Partielle Ableitungen", html: `<p>Hängt ein Wert von mehreren Größen ab, z. B. Produktion von Arbeit und Kapital, f(x, y), leitet man nach jeder Variablen einzeln ab.</p><p>Bei der partiellen Ableitung nach x wird y wie eine feste Zahl behandelt:</p><p class="ex">f(x, y) = 3x²y + y² → f<sub>x</sub> = 6xy, f<sub>y</sub> = 3x² + 2y</p><p>Das ist Thema von Einheit 3 (Differentialrechnung im ℝ<sup>n</sup>).</p>` },
+      ], ["partial", "partial", "dPow", "partial", "partial", "dPolyVal", "partial", "partial"]),
+      L("m6-matrix", "Matrizen", "lgs", [
+        { h: "Was ist eine Matrix?", html: `<p>Eine Tabelle aus Zahlen, z. B. Materialbedarf je Produkt. Mit Matrizen rechnet man große Gleichungssysteme und Produktionsplanung.</p>` },
+        { h: "Multiplikation und Determinante", html: `<p><b>A · B:</b> Eintrag in Zeile i, Spalte j = Zeile i von A „mal“ Spalte j von B (Paare multiplizieren, addieren).</p><p><b>Determinante</b> einer 2×2-Matrix: a·d − b·c</p><p class="warn">A · B ist meist nicht gleich B · A.</p>` },
+      ], ["matMul", "det", "matMul", "lgs2", "det", "matMul", "det", "matMul"]),
+      L("m6-wkeit", "Wahrscheinlichkeitsrechnung", "wkeit", [
+        { h: "Laplace", html: `<p>Sind alle Ergebnisse gleich wahrscheinlich:</p><p class="ex">P = günstige Ergebnisse / mögliche Ergebnisse</p><p>Zwei Würfel: 36 Ergebnisse. Summe 7 gibt es 6-mal → P = 1/6</p>` },
+        { h: "Regeln", html: `<table class="mini"><tr><td>Gegenereignis</td><td>P(nicht A) = 1 − P(A)</td></tr><tr><td>Pfadregel</td><td>entlang eines Pfades multiplizieren</td></tr><tr><td>Summenregel</td><td>Pfade zum gleichen Ergebnis addieren</td></tr></table><p class="tip">„Mindestens eins“ fast immer über das Gegenereignis rechnen.</p>` },
+        { h: "Erwartungswert", html: `<p>Der durchschnittliche Wert auf lange Sicht:</p><p class="ex">E = Σ Wert · Wahrscheinlichkeit</p><p>Wahrscheinlichkeitsrechnung ist die zweite Statistik-Einheit in Modul 31101.</p>` },
+      ], ["probDice", "probUrn", "probComp", "expect", "probDice", "probComp", "probUrn", "expect"]),
+    ],
+  });
+})();

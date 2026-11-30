@@ -82,7 +82,7 @@
   // ---------- Aufgaben erzeugen ----------
   function makeEx(spec, area = MATHE) {
     const ex = typeof spec === "string" ? Object.assign({ gen: spec }, area.gen[spec]()) : JSON.parse(JSON.stringify(spec));
-    if (ex.t === "mc" || ex.t === "multi") {
+    if ((ex.t === "mc" || ex.t === "multi") && !ex.fixedOrder) {
       const order = shuffle(ex.opts.map((_, i) => i));
       ex.opts = order.map((i) => ex.opts[i]);
       ex.a = ex.t === "mc" ? order.indexOf(ex.a) : ex.a.map((i) => order.indexOf(i)).sort((x, y) => x - y);
@@ -93,6 +93,7 @@
     if (ex.t === "mc") return ex.opts[ex.a];
     if (ex.t === "multi") return ex.a.map((i) => ex.opts[i]).join("<br>");
     if (ex.t === "frac") { const [n, d] = ex.a; return d === 1 ? m(n) : `${m(n)}/${d}`; }
+    if (ex.digits) return String(ex.a);
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
   }
@@ -190,7 +191,7 @@
         ${AREAS.map((a) => `<button class="card row" data-act="area" data-id="${a.id}">${icon(a.icon || "math", "tint")}<span class="grow"><b>${a.title}</b><span class="muted small block">${a.desc}</span></span><span class="chip lvl">${doneCount(a.id)}/${allLessons(a.id).length}</span></button>`).join("")}
         ${PLANNED.map((p) => `<div class="card row dim" aria-disabled="true">${icon(p.icon)}<span class="grow"><b>${p.title}</b><span class="muted small block">${p.desc}</span></span><span class="chip">Bald</span></div>`).join("")}
       </div>
-      <p class="muted small center foot">Mathe: typischer Stoff der Wirtschaftsmathematik, Abgleich mit Modul 31101 folgt. KI-Werkzeugkunde: Stand 30.11.2026.</p>`);
+      <p class="muted small center foot">Mathe ausgerichtet an den Einheiten von Modul 31101 laut FernUni-Website. KI-Werkzeugkunde: Stand 30.11.2026.</p>`);
   }
 
   // ---------- Lernpfad ----------
@@ -199,6 +200,11 @@
     const area = areaById(pathArea) || MATHE;
     const rec = nextLesson(area.id);
     const unitHtml = area.units.map((u) => {
+      if (u.master) {
+        const ex = S.exams[u.id];
+        const ready = area.units.filter((x) => x.exam && !x.master).every((x) => S.exams[x.id]?.passed);
+        return `<section class="unit"><button class="card row master${ex?.passed ? " done" : ""}" data-act="exam" data-id="${u.id}">${icon(ex?.passed ? "check" : "target", "tint")}<span class="grow"><b>${u.title}</b><span class="muted small block">${u.desc}</span>${ex?.passed ? `<span class="tag good">${icon("check")}Bestanden · ${ex.best}/${ex.n}</span>` : ready ? `<span class="tag acc">Bereit</span>` : `<span class="tag">Empfohlen nach allen Stufenprüfungen</span>`}</span>${icon("chev", "chev")}</button></section>`;
+      }
       if (u.soon) return `<section class="unit dim"><div class="unit-h"><h3>${u.title}</h3><span class="chip">${u.soon}</span></div><p class="muted small">${u.desc}</p></section>`;
       const done = u.lessons.filter((l) => S.les[l.id]?.done).length;
       const ex = S.exams[u.id];
@@ -218,7 +224,7 @@
         ${AREAS.map((a) => `<button class="achip${a.id === area.id ? " on" : ""}" role="tab" aria-selected="${a.id === area.id}" data-act="pathArea" data-id="${a.id}">${icon(a.icon || "math")}${a.short}</button>`).join("")}
         ${PLANNED.slice(0, 3).map((p) => `<span class="achip" aria-disabled="true">${icon(p.icon)}${p.id === "cs" ? "C#" : p.id === "wi" ? "BWL/WI" : "Datenbanken"}<small>bald</small></span>`).join("")}
       </div>
-      ${area.id === "ki" ? `<p class="muted small">Stufe 1–3 sind da. Jede Stufe endet mit einer Prüfung (10 Fragen, ab 80 % bestanden). Praxis-Missionen machst du in Claude und hakst sie hier ab.</p>` : ""}
+      ${area.id === "ki" ? `<p class="muted small">Jede Stufe endet mit einer Prüfung (10 Fragen, ab 80 % bestanden). Praxis-Missionen machst du in Claude und hakst sie hier ab. Am Ende wartet die Meisterprüfung.</p>` : ""}
       ${unitHtml}`);
   }
 
@@ -255,7 +261,7 @@
       <div class="card prose small">
         <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen, mit KI-Meisterkurs.</p>
         <p>Dein Lernstand bleibt nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
-        <p class="muted">Version 0.2 · Schritt 2 von 7: KI-Meisterkurs Stufe 1–3</p>
+        <p class="muted">Version 0.3 · Mathe komplett, KI-Meisterkurs komplett</p>
       </div>`);
     document.getElementById("importFile").addEventListener("change", importFile);
   }
@@ -316,9 +322,10 @@
   function startExam(unitId) {
     const area = AREAS.find((a) => a.units.some((u) => u.id === unitId));
     const unit = area.units.find((u) => u.id === unitId);
-    const pool = unit.lessons.flatMap((l) => scored(l));
-    const items = shuffle(pool).slice(0, 10).map((e) => makeEx(e, area));
-    startSession({ kind: "exam", title: "Prüfung " + unit.title.split("·")[0].trim(), unitId, items });
+    const src = unit.master ? area.units.filter((u) => !u.master) : [unit];
+    const pool = src.flatMap((u) => u.lessons.flatMap((l) => scored(l)));
+    const items = shuffle(pool).slice(0, unit.master ? 20 : 10).map((e) => makeEx(e, area));
+    startSession({ kind: "exam", title: unit.master ? "Meisterprüfung" : "Prüfung " + unit.title.split("·")[0].trim(), unitId, passMin: unit.master ? 0.85 : 0.8, items });
   }
   function startMistakes() {
     if (!S.mist.length) return toast("Keine offenen Fehler.");
@@ -336,10 +343,9 @@
     const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span></header>`;
     if (s.phase === "intro") {
       return show(`${head("Start", 0)}<section class="card prose"><h2 class="ptitle">Einstufungstest Mathe</h2>
-        <p>Du bekommst 28 Aufgaben aus 14 Themen, vom Bruchrechnen bis zu Ableitungen und Logik.</p>
+        <p>Du bekommst 28 Aufgaben aus 14 Themen, vom Bruchrechnen bis zu Ableitungen und Logik. Danach empfiehlt dir die App, wo du anfangen sollst.</p>
         <p>Rechne auf Papier mit, ein Taschenrechner ist erlaubt (bei Logarithmen und Zinseszins nötig).</p>
         <p><b>Ehrlich bleiben:</b> Wenn du etwas nicht weißt, tippe auf „Weiß ich nicht“. Raten verfälscht deinen Lernpfad.</p>
-        <p class="muted small">Themen, die erst in späteren Teilen der App kommen, sind trotzdem dabei, damit du siehst, was auf dich zukommt.</p></section>
         <button class="btn" data-act="begin">Los geht's</button>`, ".ptitle");
     }
     if (s.phase === "learn") {
@@ -457,7 +463,7 @@
       S.xp += c;
     } else if (s.kind === "exam") {
       const st = S.exams[s.unitId] || { passed: false, best: 0, n };
-      s.passed = c / n >= 0.8;
+      s.passed = c / n >= (s.passMin || 0.8);
       st.best = Math.max(st.best, c); st.n = n; st.last = today();
       if (s.passed && !st.passed) { st.passed = true; st.date = today(); s.firstPass = true; }
       S.exams[s.unitId] = st; S.xp += c;
@@ -480,8 +486,9 @@
       if (n === 0) title = "Lektion abgeschlossen";
       text = s.passed ? `Du hast ${c} von ${n} Aufgaben richtig gelöst.` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * 0.7)}. Schau dir die Erklärungen nochmal an und versuch es mit neuen Zahlen.`;
     } else if (s.kind === "exam") {
-      title = s.passed ? (s.firstPass ? "Stufe bestanden!" : "Wieder bestanden") : "Noch nicht bestanden";
-      text = s.passed ? `${c} von ${n} richtig. Stark!` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * 0.8)}. Wiederhole die Lektionen mit den meisten Fehlern und versuch es nochmal.`;
+      const master = s.title === "Meisterprüfung";
+      title = s.passed ? (master ? "Du bist KI-Meister!" : s.firstPass ? "Stufe bestanden!" : "Wieder bestanden") : "Noch nicht bestanden";
+      text = s.passed ? `${c} von ${n} richtig. Stark!` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * (s.passMin || 0.8))}. Wiederhole die Lektionen mit den meisten Fehlern und versuch es nochmal.`;
     } else if (s.kind === "mistakes") {
       title = c === n ? "Alle Fehler behoben" : "Gut gemacht"; text = `${c} von ${n} jetzt richtig. ${S.mist.length ? `Noch ${S.mist.length} im Fehlertrainer.` : "Der Fehlertrainer ist leer."}`;
     } else { title = "Training beendet"; text = `${c} von ${n} richtig.`; }
