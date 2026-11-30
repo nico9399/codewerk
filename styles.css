@@ -314,3 +314,21 @@ table.mini td { vertical-align: top; }
 .q.mission b { font-weight: 750; }
 .card.row.master { border: 2px solid var(--accent); }
 .mat { display: inline-grid; grid-template-columns: auto auto; gap: 2px 12px; vertical-align: middle; padding: 2px 8px; margin: 4px 2px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 6px; text-align: right; line-height: 1.3; }
+
+/* ---------- Code und SQL ---------- */
+pre.code { background: #16201D; color: #E6EFEB; border-radius: 12px; padding: 12px 14px; margin: 10px 0 4px; overflow-x: auto; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .875rem; line-height: 1.5; font-weight: 450; white-space: pre; -webkit-overflow-scrolling: touch; }
+@media (prefers-color-scheme: dark) { pre.code { background: #0B0F0E; border: 1px solid var(--line); } }
+pre.code code { font: inherit; }
+:not(pre) > code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; background: var(--surface-2); padding: 1px 5px; border-radius: 6px; }
+.q pre.code { font-size: .875rem; }
+.sqlin { width: 100%; min-height: 120px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1rem; line-height: 1.5; resize: vertical; }
+.sqlin:focus { outline: none; border-color: var(--accent); }
+.sqlin.ok { border-color: var(--good); } .sqlin.bad { border-color: var(--bad); }
+.schema-d { margin-bottom: 10px; } .schema-d summary { color: var(--accent-text); }
+table.schema td { font-size: .875rem; }
+.restab { overflow-x: auto; margin: 4px 0 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.restab table { border-collapse: collapse; font-size: .8125rem; min-width: 100%; color: var(--ink); background: var(--surface); }
+.restab th, .restab td { padding: 6px 8px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.restab th { background: var(--surface-2); font-weight: 700; }
+.fb .sol pre.code { margin: 6px 0; }
+.ansv pre.code { font-weight: 450; }

@@ -9,12 +9,7 @@
   const areaById = (id) => AREAS.find((a) => a.id === id);
 
   // Bereiche, die in späteren Schritten kommen
-  const PLANNED = [
-    { id: "wi", title: "BWL und Wirtschaftsinformatik", desc: "Grundbegriffe für Semester 1", icon: "brief" },
-    { id: "cs", title: "Programmieren mit C#", desc: "Grundlage für Grundlagen der Informatik 1", icon: "code" },
-    { id: "db", title: "Datenbanken und Modellierung", desc: "SQL, ER-Modell, UML, BPMN, ERP", icon: "db" },
-    { id: "uni", title: "Studienbegleiter", desc: "Module, Probestudium-Ampel, Fristen, Wochenplan", icon: "cal" },
-  ];
+  const PLANNED = [];
 
   // ---------- Icons ----------
   const IC = {
@@ -54,6 +49,11 @@
     catch (e) { toast("Speichern nicht möglich. Ist der Speicher voll oder privater Modus aktiv?"); }
   }
   function today(d = new Date()) { const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
+  function logAnswer(ok) {
+    const t = today(); S.log = S.log || {};
+    const d = S.log[t] || (S.log[t] = { n: 0, ok: 0 }); d.n++; if (ok) d.ok++;
+    const keys = Object.keys(S.log).sort(); if (keys.length > 400) delete S.log[keys[0]];
+  }
   function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 800) S.days = S.days.slice(-800); } }
   function streak() {
     const set = new Set(S.days); const d = new Date(); let n = 0;
@@ -81,7 +81,8 @@
 
   // ---------- Aufgaben erzeugen ----------
   function makeEx(spec, area = MATHE) {
-    const ex = typeof spec === "string" ? Object.assign({ gen: spec }, area.gen[spec]()) : JSON.parse(JSON.stringify(spec));
+    const gfn = typeof spec === "string" ? (area.gen[spec] || AREAS.map((a) => a.gen[spec]).find(Boolean)) : null;
+    const ex = gfn ? Object.assign({ gen: spec }, gfn()) : JSON.parse(JSON.stringify(spec));
     if ((ex.t === "mc" || ex.t === "multi") && !ex.fixedOrder) {
       const order = shuffle(ex.opts.map((_, i) => i));
       ex.opts = order.map((i) => ex.opts[i]);
@@ -94,6 +95,7 @@
     if (ex.t === "multi") return ex.a.map((i) => ex.opts[i]).join("<br>");
     if (ex.t === "frac") { const [n, d] = ex.a; return d === 1 ? m(n) : `${m(n)}/${d}`; }
     if (ex.digits) return String(ex.a);
+    if (ex.t === "sql") return `<pre class="code"><code>${esc(ex.solution)}</code></pre>`;
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
   }
@@ -124,6 +126,53 @@
     }
     return { ok: false };
   }
+
+  // ---------- SQL (sql.js) ----------
+  let SQLP = null;
+  function sqlReady() {
+    if (!SQLP) SQLP = new Promise((resolve, reject) => {
+      const go = () => window.initSqlJs({ locateFile: (f) => "vendor/" + f }).then(resolve, reject);
+      if (window.initSqlJs) return go();
+      const sc = document.createElement("script"); sc.src = "vendor/sql-wasm.js"; sc.onload = go; sc.onerror = () => { SQLP = null; reject(new Error("load")); };
+      document.head.appendChild(sc);
+    });
+    return SQLP;
+  }
+  function sqlRun(db, q) {
+    const r = db.exec(q);
+    if (!r.length) return { cols: [], rows: [] };
+    const last = r[r.length - 1];
+    return { cols: last.columns, rows: last.values };
+  }
+  const normVal = (v) => (v == null ? null : typeof v === "number" ? Math.round(v * 100) / 100 : String(v).trim());
+  function sameResult(a, b, ordered) {
+    if (a.rows.length !== b.rows.length) return false;
+    if (a.rows.length && a.rows[0].length !== b.rows[0].length) return false;
+    let ra = a.rows.map((r) => JSON.stringify(r.map(normVal))), rb = b.rows.map((r) => JSON.stringify(r.map(normVal)));
+    if (!ordered) { ra = ra.sort(); rb = rb.sort(); }
+    return ra.every((x, i) => x === rb[i]);
+  }
+  function resTable(r, title) {
+    if (!r.cols.length) return `<p class="small muted">${title}: keine Ergebniszeilen.</p>`;
+    const max = 12, rows = r.rows.slice(0, max);
+    const fmt = (v) => (v == null ? '<span class="muted">NULL</span>' : typeof v === "number" ? esc(String(Math.round(v * 100) / 100).replace(".", ",")) : esc(String(v)));
+    return `<p class="small"><b>${title}</b> · ${r.rows.length} ${r.rows.length === 1 ? "Zeile" : "Zeilen"}</p><div class="restab"><table><tr>${r.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>${rows.map((row) => `<tr>${row.map((v) => `<td>${fmt(v)}</td>`).join("")}</tr>`).join("")}</table></div>${r.rows.length > max ? `<p class="small muted">… und ${r.rows.length - max} weitere</p>` : ""}`;
+  }
+  async function sqlCheck(ex, userQ) {
+    const SQL = await sqlReady();
+    const mk = () => { const db = new SQL.Database(); db.exec(window.CW_DB.SCHEMA); return db; };
+    const du = mk(), ds = mk();
+    let ru, rs;
+    try {
+      ru = sqlRun(du, userQ);
+      if (ex.verify) ru = sqlRun(du, ex.verify);
+    } catch (e) { du.close(); ds.close(); return { invalid: true, msg: "SQL-Fehler: " + String(e.message || e).replace(/^Error: /, "") }; }
+    rs = sqlRun(ds, ex.solution); if (ex.verify) rs = sqlRun(ds, ex.verify);
+    du.close(); ds.close();
+    const ok = sameResult(ru, rs, ex.ordered || !!ex.verify);
+    return { ok, html: resTable(ru, ex.verify ? "Tabelle nach deiner Änderung" : "Dein Ergebnis"), expHtml: ok ? "" : resTable(rs, "Erwartet") };
+  }
+  window.__cwSql = { sqlCheck, sqlReady };
 
   // ---------- Rendering-Grundlagen ----------
   const $app = document.getElementById("app");
@@ -222,7 +271,6 @@
     show(`${top("Lernpfad")}
       <div class="areas" role="tablist" aria-label="Bereich wählen">
         ${AREAS.map((a) => `<button class="achip${a.id === area.id ? " on" : ""}" role="tab" aria-selected="${a.id === area.id}" data-act="pathArea" data-id="${a.id}">${icon(a.icon || "math")}${a.short}</button>`).join("")}
-        ${PLANNED.slice(0, 3).map((p) => `<span class="achip" aria-disabled="true">${icon(p.icon)}${p.id === "cs" ? "C#" : p.id === "wi" ? "BWL/WI" : "Datenbanken"}<small>bald</small></span>`).join("")}
       </div>
       ${area.id === "ki" ? `<p class="muted small">Jede Stufe endet mit einer Prüfung (10 Fragen, ab 80 % bestanden). Praxis-Missionen machst du in Claude und hakst sie hier ab. Am Ende wartet die Meisterprüfung.</p>` : ""}
       ${unitHtml}`);
@@ -261,7 +309,7 @@
       <div class="card prose small">
         <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen, mit KI-Meisterkurs.</p>
         <p>Dein Lernstand bleibt nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
-        <p class="muted">Version 0.3 · Mathe komplett, KI-Meisterkurs komplett</p>
+        <p class="muted">Version 0.4 · Mathe, KI, BWL/WI, C#, Datenbanken</p>
       </div>`);
     document.getElementById("importFile").addEventListener("change", importFile);
   }
@@ -364,6 +412,9 @@
       inputHtml = `<fieldset class="opts"><legend class="sr-only">Antwort auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</fieldset>`;
     } else if (ex.t === "multi") {
       inputHtml = `<p class="hint">Mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
+    } else if (ex.t === "sql") {
+      inputHtml = `<details class="schema-d"><summary>Tabellen anzeigen</summary>${window.CW_DB.SCHEMA_HTML}</details><label for="ans" class="sr-only">Deine SQL-Abfrage</label><textarea id="ans" class="sqlin" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="SELECT …"></textarea><p class="hint small">Am PC: Strg + Enter zum Prüfen. SQL-Fehler zählen nicht als falsch.</p>`;
+      sqlReady();
     } else if (ex.t === "mission") {
       inputHtml = `<p class="hint">Mach die Aufgabe in Claude und hake ab, was du erledigt hast. Missionen werden nicht bewertet.</p><fieldset class="opts multi"><legend class="sr-only">Checkliste</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
     } else {
@@ -372,13 +423,13 @@
     }
     show(`${head(label, (offset + s.i) / total)}
       <section class="card qcard"><p class="eyebrow dark">${esc(s.title)}${s.kind === "placement" ? " · " + esc(MATHE.placement.topics.find((t) => t.id === ex._topic).name) : ""}</p>
-        <h2 class="q${ex.t === "mission" ? " mission" : ""}" tabindex="-1">${ex.q}</h2>${inputHtml}
+        <div class="q${ex.t === "mission" ? " mission" : ""}" role="heading" aria-level="2" tabindex="-1">${ex.q}</div>${inputHtml}
         <div id="fb" class="fb" aria-live="polite"></div></section>
       <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" ? "disabled" : ""}>Prüfen</button>
       <button class="link center block" data-act="idk">Weiß ich nicht</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
     const inp = document.getElementById("ans");
     if (inp) {
-      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doCheck(); } });
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && (inp.tagName !== "TEXTAREA" || e.ctrlKey || e.metaKey)) { e.preventDefault(); doCheck(); } });
       // Auf dem Handy nicht automatisch fokussieren (Tastatur verdeckt die Aufgabe), am PC schon
       if (window.matchMedia("(pointer: fine)").matches) inp.focus();
       else $app.querySelector(".q").focus({ preventScroll: true });
@@ -396,10 +447,23 @@
     else {
       const v = document.getElementById("ans").value;
       if (!v.trim()) { feedback({ invalid: true, msg: "Bitte gib zuerst eine Antwort ein." }); return; }
+      if (ex.t === "sql") {
+        if (s.busy) return; s.busy = true;
+        const fb = document.getElementById("fb"); fb.className = "fb note"; fb.innerHTML = "<p>SQL wird ausgeführt …</p>";
+        sqlCheck(ex, v).then((r) => { s.busy = false; if (session === s && s.items[s.i] === ex) applyResult(r, ex); })
+          .catch(() => { s.busy = false; feedback({ invalid: true, msg: "Die SQL-Umgebung konnte nicht geladen werden. Bist du offline? Beim ersten Mal braucht sie Internet." }); });
+        return;
+      }
       res = check(ex, v);
     }
+    applyResult(res, ex);
+  }
+
+  function applyResult(res, ex) {
+    const s = session;
     if (res.invalid) { feedback(res); return; }
     s.answered = res; s.results[s.i] = res.ok;
+    logAnswer(res.ok);
     // Fehler merken bzw. entfernen
     if (s.kind === "mistakes") {
       if (res.ok) S.mist = S.mist.filter((x) => x.id !== ex._mid);
@@ -436,10 +500,10 @@
     const placement = session.kind === "placement" || session.kind === "exam";
     if (res.ok) {
       fb.className = "fb good";
-      fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${placement ? "" : `<details><summary>Lösungsweg ansehen</summary><div class="sol">${ex.sol}</div></details>`}`;
+      fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${res.html || ""}${placement ? "" : `<details><summary>${ex.t === "sql" ? "Musterlösung ansehen" : "Lösungsweg ansehen"}</summary><div class="sol">${ex.t === "sql" ? answerText(ex) : ""}${ex.sol}</div></details>`}`;
     } else {
       fb.className = res.idk ? "fb idk" : "fb bad";
-      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>${placement ? "" : `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>`}`;
+      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}${res.html || ""}${ex.t === "sql" ? `<p><b>Musterlösung:</b></p>${answerText(ex)}` : `<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>`}${res.expHtml || ""}${placement ? "" : `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>`}`;
     }
   }
 

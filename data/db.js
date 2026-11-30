@@ -1,0 +1,136 @@
+// Codewerk – Bereich Datenbanken und Modellierung
+// SQL-Aufgaben laufen echt im Browser (sql.js / SQLite) auf einer kleinen Übungsdatenbank.
+(function () {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const code = (s) => `<pre class="code"><code>${esc(s.trim())}</code></pre>`;
+  const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
+  const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
+  const sql = (q, solution, sol, extra = {}) => Object.assign({ t: "sql", q, solution, sol }, extra);
+  const L = (id, title, learn, ex) => ({ id, title, topic: id, learn, ex });
+
+  // Übungsdatenbank: ein kleiner Fertigungsbetrieb
+  const SCHEMA = `
+CREATE TABLE kunden (kunde_id INTEGER PRIMARY KEY, name TEXT NOT NULL, ort TEXT);
+CREATE TABLE artikel (artikel_id INTEGER PRIMARY KEY, bezeichnung TEXT NOT NULL, kategorie TEXT, preis REAL, bestand INTEGER, mindestbestand INTEGER);
+CREATE TABLE auftraege (auftrag_id INTEGER PRIMARY KEY, kunde_id INTEGER REFERENCES kunden(kunde_id), datum TEXT, status TEXT);
+CREATE TABLE positionen (auftrag_id INTEGER REFERENCES auftraege(auftrag_id), artikel_id INTEGER REFERENCES artikel(artikel_id), menge INTEGER, PRIMARY KEY (auftrag_id, artikel_id));
+INSERT INTO kunden VALUES (1,'Müller GmbH','Mannheim'),(2,'Becker AG','Heidelberg'),(3,'Schmidt KG','Darmstadt'),(4,'Wagner & Sohn','Mannheim'),(5,'Klein Technik','Frankfurt'),(6,'Hofmann Bau','Weinheim'),(7,'Neumann Logistik','Heidelberg'),(8,'Fischer Werke','Bensheim');
+INSERT INTO artikel VALUES (101,'Kreiselpumpe KP-50','Pumpen',489.00,12,5),(102,'Kreiselpumpe KP-80','Pumpen',729.00,3,4),(103,'Tauchpumpe TP-20','Pumpen',259.00,25,10),(104,'Kugelhahn DN25','Ventile',38.50,140,50),(105,'Kugelhahn DN50','Ventile',74.90,35,40),(106,'Rückschlagventil RV-1','Ventile',22.80,210,80),(107,'Druckschalter DS-6','Elektrik',64.00,18,20),(108,'Motorschutzschalter M3','Elektrik',119.00,9,10),(109,'Dichtungssatz DS-KP','Zubehör',12.40,400,100),(110,'Manometer 0-10 bar','Zubehör',29.90,55,30),(111,'Schlauch 1 Zoll (m)','Zubehör',4.20,800,200),(112,'Steuerung PumpControl','Elektrik',349.00,0,2);
+INSERT INTO auftraege VALUES (5001,1,'2026-10-02','geliefert'),(5002,2,'2026-10-05','geliefert'),(5003,1,'2026-10-12','geliefert'),(5004,3,'2026-10-20','in Arbeit'),(5005,5,'2026-10-28','geliefert'),(5006,4,'2026-11-03','offen'),(5007,2,'2026-11-06','in Arbeit'),(5008,6,'2026-11-10','offen'),(5009,1,'2026-11-14','offen'),(5010,7,'2026-11-18','storniert'),(5011,5,'2026-11-21','offen'),(5012,3,'2026-11-25','offen');
+INSERT INTO positionen VALUES (5001,101,2),(5001,109,4),(5002,104,20),(5002,106,15),(5003,103,5),(5003,111,50),(5004,102,1),(5004,108,1),(5004,107,2),(5005,101,1),(5005,110,3),(5006,105,10),(5006,104,10),(5007,103,8),(5007,109,8),(5008,111,120),(5008,106,30),(5009,101,3),(5010,102,2),(5011,107,4),(5011,108,2),(5012,104,25),(5012,110,6),(5012,109,10);
+`;
+
+  const SCHEMA_HTML = `<table class="mini schema"><tr><td><b>kunden</b></td><td>kunde_id, name, ort</td></tr><tr><td><b>artikel</b></td><td>artikel_id, bezeichnung, kategorie, preis, bestand, mindestbestand</td></tr><tr><td><b>auftraege</b></td><td>auftrag_id, kunde_id, datum, status</td></tr><tr><td><b>positionen</b></td><td>auftrag_id, artikel_id, menge</td></tr></table>`;
+
+  const units = [
+    {
+      id: "d1", title: "SQL in Aktion", desc: "Echte Abfragen auf einer Übungsdatenbank eines Fertigungsbetriebs", exam: true,
+      lessons: [
+        L("d1-select", "SELECT und WHERE", [
+          { h: "Die Übungsdatenbank", html: `<p>Ab hier schreibst du <b>echtes SQL</b>. Es läuft direkt in der App (SQLite) auf dieser Datenbank:</p>${SCHEMA_HTML}<p class="tip">Bei jeder SQL-Aufgabe kannst du die Tabellen über „Tabellen anzeigen“ aufklappen. Dein Ergebnis wird mit der Musterlösung verglichen. Spaltennamen und Reihenfolge sind egal, außer es ist eine Sortierung verlangt.</p>` },
+          { h: "Grundform", html: `${code(`SELECT bezeichnung, preis\nFROM artikel\nWHERE kategorie = 'Pumpen';`)}<p>Texte in <b>einfache</b> Anführungszeichen. Vergleiche: = &lt;&gt; &lt; &gt; &lt;= &gt;=</p><p>Kombinieren mit AND, OR, NOT. Weitere: <code>BETWEEN 10 AND 50</code>, <code>IN ('A','B')</code>, <code>LIKE 'Kugel%'</code>, <code>IS NULL</code>.</p>` },
+        ], [
+          sql("Zeige <b>Bezeichnung und Preis</b> aller Artikel der Kategorie <b>Ventile</b>.", "SELECT bezeichnung, preis FROM artikel WHERE kategorie = 'Ventile'", "WHERE filtert die Zeilen: <code>WHERE kategorie = 'Ventile'</code>"),
+          sql("Zeige alle Spalten der Artikel, die <b>teurer als 300 €</b> sind.", "SELECT * FROM artikel WHERE preis > 300", "<code>SELECT *</code> holt alle Spalten."),
+          sql("Zeige die <b>Namen</b> aller Kunden aus <b>Mannheim oder Heidelberg</b>.", "SELECT name FROM kunden WHERE ort IN ('Mannheim','Heidelberg')", "Mit <code>IN ('Mannheim','Heidelberg')</code> oder mit OR."),
+          sql("Welche Artikel (Bezeichnung) liegen <b>unter ihrem Mindestbestand</b>?", "SELECT bezeichnung FROM artikel WHERE bestand < mindestbestand", "Spalten lassen sich direkt vergleichen: <code>bestand &lt; mindestbestand</code>. Genau so findet ein ERP Bestellvorschläge."),
+          sql("Zeige alle Artikel, deren Bezeichnung mit <b>„Kugelhahn“</b> beginnt.", "SELECT * FROM artikel WHERE bezeichnung LIKE 'Kugelhahn%'", "<code>LIKE 'Kugelhahn%'</code>: % steht für beliebig viele Zeichen."),
+          sql("Zeige alle <b>offenen</b> Aufträge aus dem <b>November 2026</b> (Datum ab 2026-11-01).", "SELECT * FROM auftraege WHERE status = 'offen' AND datum >= '2026-11-01'", "Daten im Format JJJJ-MM-TT lassen sich als Text vergleichen. Zwei Bedingungen mit AND."),
+        ]),
+        L("d1-sort", "Sortieren, begrenzen, Duplikate", [
+          { h: "ORDER BY, LIMIT, DISTINCT", html: `${code(`SELECT bezeichnung, preis\nFROM artikel\nORDER BY preis DESC\nLIMIT 3;`)}<p><b>ORDER BY</b> sortiert (ASC aufsteigend, DESC absteigend). <b>LIMIT</b> begrenzt die Zeilenzahl (in SQL Server heißt es TOP).</p><p><b>DISTINCT</b> entfernt doppelte Zeilen: <code>SELECT DISTINCT ort FROM kunden</code></p>` },
+          { h: "Berechnete Spalten", html: `${code(`SELECT bezeichnung, preis * bestand AS lagerwert\nFROM artikel;`)}<p>Mit <b>AS</b> gibst du einer Spalte einen Namen.</p>` },
+        ], [
+          sql("Zeige Bezeichnung und Preis der <b>3 teuersten</b> Artikel, teuerster zuerst.", "SELECT bezeichnung, preis FROM artikel ORDER BY preis DESC LIMIT 3", "ORDER BY preis DESC LIMIT 3", { ordered: true }),
+          sql("In welchen <b>Orten</b> gibt es Kunden? Jeden Ort nur einmal, alphabetisch sortiert.", "SELECT DISTINCT ort FROM kunden ORDER BY ort", "DISTINCT entfernt Duplikate, ORDER BY sortiert.", { ordered: true }),
+          sql("Zeige für jeden Artikel Bezeichnung und <b>Lagerwert</b> (preis × bestand), höchster Lagerwert zuerst.", "SELECT bezeichnung, preis * bestand AS lagerwert FROM artikel ORDER BY lagerwert DESC", "Berechnete Spalte mit AS benennen und danach sortieren.", { ordered: true }),
+          sql("Zeige alle Aufträge, <b>neueste zuerst</b>.", "SELECT * FROM auftraege ORDER BY datum DESC", "ORDER BY datum DESC", { ordered: true }),
+          sql("Welcher Artikel hat den <b>niedrigsten Bestand</b>? Zeige nur die Bezeichnung.", "SELECT bezeichnung FROM artikel ORDER BY bestand LIMIT 1", "Aufsteigend sortieren und die erste Zeile nehmen. Alternative: Unterabfrage mit MIN.", { ordered: true }),
+        ]),
+        L("d1-group", "Zählen, summieren, gruppieren", [
+          { h: "Aggregatfunktionen", html: `<table class="mini"><tr><td>COUNT(*)</td><td>Anzahl Zeilen</td></tr><tr><td>SUM(x)</td><td>Summe</td></tr><tr><td>AVG(x)</td><td>Durchschnitt</td></tr><tr><td>MIN(x), MAX(x)</td><td>kleinster, größter Wert</td></tr></table>${code(`SELECT COUNT(*) FROM auftraege WHERE status = 'offen';`)}` },
+          { h: "GROUP BY und HAVING", html: `${code(`SELECT kategorie, COUNT(*) AS anzahl\nFROM artikel\nGROUP BY kategorie\nHAVING COUNT(*) >= 3;`)}<p><b>GROUP BY</b> bildet Gruppen, für die dann gezählt oder summiert wird.</p><p><b>WHERE</b> filtert Zeilen <i>vor</i> dem Gruppieren, <b>HAVING</b> filtert Gruppen <i>danach</i>.</p>` },
+        ], [
+          sql("Wie viele Aufträge haben den Status <b>offen</b>?", "SELECT COUNT(*) FROM auftraege WHERE status = 'offen'", "COUNT(*) mit WHERE."),
+          sql("Wie hoch ist der <b>Durchschnittspreis</b> aller Artikel der Kategorie Pumpen?", "SELECT AVG(preis) FROM artikel WHERE kategorie = 'Pumpen'", "AVG(preis) mit WHERE."),
+          sql("Zeige für jede <b>Kategorie</b> die Anzahl der Artikel.", "SELECT kategorie, COUNT(*) FROM artikel GROUP BY kategorie", "GROUP BY kategorie, dann COUNT(*)."),
+          sql("Zeige für jede Kategorie den <b>gesamten Lagerbestand</b> (Summe bestand).", "SELECT kategorie, SUM(bestand) FROM artikel GROUP BY kategorie", "SUM(bestand) je Gruppe."),
+          sql("Welche Kunden (kunde_id) haben <b>mehr als einen Auftrag</b>? Zeige kunde_id und Anzahl.", "SELECT kunde_id, COUNT(*) FROM auftraege GROUP BY kunde_id HAVING COUNT(*) > 1", "Gruppen filtern geht nur mit HAVING, nicht mit WHERE."),
+          sql("Wie viele Stück wurden insgesamt pro Artikel bestellt? Zeige artikel_id und Summe der Menge.", "SELECT artikel_id, SUM(menge) FROM positionen GROUP BY artikel_id", "SUM(menge) GROUP BY artikel_id in der Tabelle positionen."),
+        ]),
+        L("d1-join", "Tabellen verbinden: JOIN", [
+          { h: "INNER JOIN", html: `${code(`SELECT a.auftrag_id, k.name\nFROM auftraege a\nJOIN kunden k ON a.kunde_id = k.kunde_id;`)}<p>Verbindet Zeilen, die über den Schlüssel zusammenpassen. a und k sind Kurznamen (Aliase).</p>` },
+          { h: "LEFT JOIN", html: `${code(`SELECT k.name, a.auftrag_id\nFROM kunden k\nLEFT JOIN auftraege a ON a.kunde_id = k.kunde_id;`)}<p>Behält <b>alle</b> Zeilen der linken Tabelle, auch ohne Partner (dann NULL). So findet man z. B. Kunden ohne Auftrag.</p>` },
+          { h: "Mehrere JOINs", html: `${code(`SELECT k.name, ar.bezeichnung, p.menge\nFROM positionen p\nJOIN auftraege a ON p.auftrag_id = a.auftrag_id\nJOIN kunden k ON a.kunde_id = k.kunde_id\nJOIN artikel ar ON p.artikel_id = ar.artikel_id;`)}` },
+        ], [
+          sql("Zeige jede <b>Auftragsnummer</b> mit dem <b>Namen</b> des Kunden.", "SELECT a.auftrag_id, k.name FROM auftraege a JOIN kunden k ON a.kunde_id = k.kunde_id", "JOIN kunden ON a.kunde_id = k.kunde_id"),
+          sql("Zeige für Auftrag <b>5004</b> die Bezeichnung jedes Artikels und die Menge.", "SELECT ar.bezeichnung, p.menge FROM positionen p JOIN artikel ar ON p.artikel_id = ar.artikel_id WHERE p.auftrag_id = 5004", "positionen mit artikel verbinden und nach auftrag_id filtern."),
+          sql("Welche Kunden (Name) haben <b>keinen einzigen Auftrag</b>?", "SELECT k.name FROM kunden k LEFT JOIN auftraege a ON a.kunde_id = k.kunde_id WHERE a.auftrag_id IS NULL", "LEFT JOIN und dann auf IS NULL prüfen. Alternative: NOT IN mit Unterabfrage."),
+          sql("Zeige für jeden Kunden (Name) die <b>Anzahl seiner Aufträge</b>, nur Kunden mit mindestens einem Auftrag.", "SELECT k.name, COUNT(*) FROM kunden k JOIN auftraege a ON a.kunde_id = k.kunde_id GROUP BY k.kunde_id, k.name", "JOIN plus GROUP BY."),
+          sql("Berechne den <b>Auftragswert</b> (Summe menge × preis) für jeden Auftrag. Zeige auftrag_id und Wert.", "SELECT p.auftrag_id, SUM(p.menge * ar.preis) FROM positionen p JOIN artikel ar ON p.artikel_id = ar.artikel_id GROUP BY p.auftrag_id", "Positionen mit Artikeln verbinden, menge * preis summieren, nach Auftrag gruppieren."),
+          sql("Zeige den <b>Umsatz je Kunde</b> (Name und Summe menge × preis) aller <b>gelieferten</b> Aufträge.", "SELECT k.name, SUM(p.menge * ar.preis) FROM positionen p JOIN auftraege a ON p.auftrag_id = a.auftrag_id JOIN kunden k ON a.kunde_id = k.kunde_id JOIN artikel ar ON p.artikel_id = ar.artikel_id WHERE a.status = 'geliefert' GROUP BY k.kunde_id, k.name", "Drei JOINs, WHERE auf den Status, GROUP BY je Kunde. So eine Abfrage steckt hinter jedem Umsatzbericht."),
+        ]),
+        L("d1-sub", "Unterabfragen", [
+          { h: "Abfrage in der Abfrage", html: `${code(`SELECT bezeichnung, preis\nFROM artikel\nWHERE preis > (SELECT AVG(preis) FROM artikel);`)}<p>Die innere Abfrage liefert einen Wert (oder eine Liste für IN), mit dem die äußere arbeitet.</p>` },
+          { h: "IN und NOT IN", html: `${code(`SELECT name FROM kunden\nWHERE kunde_id IN (SELECT kunde_id FROM auftraege WHERE status = 'offen');`)}` },
+        ], [
+          sql("Welche Artikel (Bezeichnung, Preis) sind <b>teurer als der Durchschnitt</b>?", "SELECT bezeichnung, preis FROM artikel WHERE preis > (SELECT AVG(preis) FROM artikel)", "Unterabfrage mit AVG in der WHERE-Bedingung."),
+          sql("Welche Kunden (Name) haben mindestens einen <b>offenen</b> Auftrag?", "SELECT name FROM kunden WHERE kunde_id IN (SELECT kunde_id FROM auftraege WHERE status = 'offen')", "IN mit Unterabfrage, oder JOIN mit DISTINCT."),
+          sql("Welche Artikel (Bezeichnung) wurden <b>noch nie bestellt</b>?", "SELECT bezeichnung FROM artikel WHERE artikel_id NOT IN (SELECT artikel_id FROM positionen)", "NOT IN mit Unterabfrage auf positionen."),
+          sql("Welcher Artikel (Bezeichnung) hat den <b>höchsten Preis</b>? Löse es mit einer Unterabfrage.", "SELECT bezeichnung FROM artikel WHERE preis = (SELECT MAX(preis) FROM artikel)", "WHERE preis = (SELECT MAX(preis) FROM artikel)"),
+        ]),
+        L("d1-dml", "Daten ändern: INSERT, UPDATE, DELETE", [
+          { h: "Einfügen, ändern, löschen", html: `${code(`INSERT INTO kunden (kunde_id, name, ort)\nVALUES (9, 'Lang GmbH', 'Worms');\n\nUPDATE artikel SET preis = preis * 1.05\nWHERE kategorie = 'Pumpen';\n\nDELETE FROM auftraege WHERE status = 'storniert';`)}<p class="warn">UPDATE und DELETE <b>ohne WHERE</b> betreffen alle Zeilen. In echten Systemen erst mit SELECT prüfen, was getroffen wird.</p><p>Hier in der App wird die Übungsdatenbank für jede Aufgabe neu angelegt. Du kannst nichts kaputt machen.</p>` },
+        ], [
+          sql("Füge den Kunden <b>10, 'Lang GmbH', 'Worms'</b> ein.", "INSERT INTO kunden VALUES (10, 'Lang GmbH', 'Worms')", "INSERT INTO kunden VALUES (10, 'Lang GmbH', 'Worms')", { verify: "SELECT * FROM kunden ORDER BY kunde_id" }),
+          sql("Erhöhe den Bestand des Artikels <b>112</b> um <b>5</b>.", "UPDATE artikel SET bestand = bestand + 5 WHERE artikel_id = 112", "UPDATE … SET bestand = bestand + 5 WHERE artikel_id = 112", { verify: "SELECT * FROM artikel ORDER BY artikel_id" }),
+          sql("Setze alle Aufträge mit Status <b>'in Arbeit'</b> auf <b>'geliefert'</b>.", "UPDATE auftraege SET status = 'geliefert' WHERE status = 'in Arbeit'", "UPDATE mit WHERE auf den alten Status.", { verify: "SELECT * FROM auftraege ORDER BY auftrag_id" }),
+          sql("Lösche alle Positionen des <b>stornierten</b> Auftrags 5010.", "DELETE FROM positionen WHERE auftrag_id = 5010", "DELETE FROM positionen WHERE auftrag_id = 5010", { verify: "SELECT * FROM positionen ORDER BY auftrag_id, artikel_id" }),
+          mc("Was passiert bei <code>DELETE FROM artikel;</code> ohne WHERE?", ["Alle Artikel werden gelöscht", "Nichts", "Nur der erste Artikel wird gelöscht", "Es kommt immer eine Rückfrage"], "Ohne WHERE gilt der Befehl für alle Zeilen. SQL fragt nicht nach."),
+        ]),
+      ],
+    },
+    {
+      id: "d2", title: "Datenmodellierung", desc: "Schlüssel, ER-Modell, Normalisierung, UML", exam: true,
+      lessons: [
+        L("d2-relational", "Tabellen, Schlüssel, Beziehungen", [
+          { h: "Das relationale Modell", html: `<p>Daten liegen in <b>Tabellen</b> (Relationen) mit Zeilen (Datensätzen) und Spalten (Attributen).</p><p><b>Primärschlüssel</b>: identifiziert jede Zeile eindeutig (z. B. artikel_id).<br><b>Fremdschlüssel</b>: verweist auf den Primärschlüssel einer anderen Tabelle (z. B. auftraege.kunde_id → kunden.kunde_id).</p>` },
+          { h: "Beziehungstypen", html: `<table class="mini"><tr><td>1:1</td><td>Mitarbeiter – Dienstwagen</td></tr><tr><td>1:n</td><td>Kunde – Aufträge</td></tr><tr><td>n:m</td><td>Aufträge – Artikel (über die Tabelle positionen)</td></tr></table><p>n:m-Beziehungen werden immer über eine <b>Zwischentabelle</b> abgebildet.</p>` },
+        ], [
+          mc("Was ist ein Primärschlüssel?", ["Ein Attribut, das jede Zeile eindeutig identifiziert", "Das erste Attribut jeder Tabelle", "Ein Passwort für die Datenbank", "Ein Verweis auf eine andere Tabelle"], "Primärschlüssel sind eindeutig und nicht leer."),
+          mc("In der Übungsdatenbank: Was ist <code>auftraege.kunde_id</code>?", ["Ein Fremdschlüssel auf kunden", "Der Primärschlüssel von auftraege", "Ein berechnetes Feld", "Eine Unterabfrage"], "Er verweist auf den Kunden des Auftrags."),
+          mc("Ein Auftrag kann viele Artikel enthalten, ein Artikel in vielen Aufträgen vorkommen. Welche Beziehung ist das?", ["n:m", "1:1", "1:n", "keine"], "Abgebildet über die Zwischentabelle positionen."),
+          mc("Warum hat <code>positionen</code> einen zusammengesetzten Primärschlüssel (auftrag_id, artikel_id)?", ["Erst die Kombination ist eindeutig", "Weil SQLite das verlangt", "Damit es schneller geht", "Aus Versehen"], "Ein Artikel darf pro Auftrag nur einmal als Position vorkommen."),
+        ]),
+        L("d2-er", "ER-Modell", [
+          { h: "Entitäten und Beziehungen", html: `<p>Das <b>Entity-Relationship-Modell</b> beschreibt Daten, bevor man Tabellen baut:</p><table class="mini"><tr><td>▭ Rechteck</td><td>Entitätstyp (Kunde, Artikel)</td></tr><tr><td>◇ Raute</td><td>Beziehung (bestellt)</td></tr><tr><td>⬭ Ellipse</td><td>Attribut (Name, Preis), Schlüssel unterstrichen</td></tr></table>` },
+          { h: "Kardinalitäten", html: `<p>An die Linien schreibt man, wie viele beteiligt sein können: 1, n, m. Bei der (min,max)-Notation z. B. (0,n): kann keinen oder viele haben.</p><p class="ex">Kunde (1) — erteilt — (n) Auftrag</p>` },
+        ], [
+          mc("Welches Symbol steht im ER-Diagramm für einen Entitätstyp?", ["Rechteck", "Raute", "Ellipse", "Pfeil"], "Raute = Beziehung, Ellipse = Attribut."),
+          mc("„Ein Mitarbeiter arbeitet in genau einer Abteilung, eine Abteilung hat viele Mitarbeiter.“ Kardinalität?", ["1:n zwischen Abteilung und Mitarbeiter", "n:m", "1:1", "keine"], "Eine Abteilung, viele Mitarbeiter."),
+          mc("Wie wird eine n:m-Beziehung in Tabellen umgesetzt?", ["Mit einer eigenen Zwischentabelle mit beiden Fremdschlüsseln", "Mit einem Fremdschlüssel in einer der Tabellen", "Gar nicht", "Mit einer Ellipse"], "Die Zwischentabelle enthält beide Schlüssel, oft dazu Attribute wie Menge."),
+        ]),
+        L("d2-normal", "Normalisierung", [
+          { h: "Warum normalisieren?", html: `<p>Ziel: <b>Redundanz vermeiden</b> (doppelt gespeicherte Daten) und damit <b>Anomalien</b>: Fehler beim Einfügen, Ändern und Löschen.</p><p class="ex">Steht die Kundenadresse in jeder Auftragszeile, muss man sie bei einem Umzug überall ändern. Vergisst man eine, ist die Datenbank widersprüchlich.</p>` },
+          { h: "Die drei Normalformen", html: `<table class="mini"><tr><td><b>1. NF</b></td><td>Nur atomare Werte, keine Listen in einem Feld</td></tr><tr><td><b>2. NF</b></td><td>1. NF + jedes Nicht-Schlüssel-Attribut hängt vom <b>ganzen</b> Schlüssel ab</td></tr><tr><td><b>3. NF</b></td><td>2. NF + keine Abhängigkeit zwischen Nicht-Schlüssel-Attributen (keine transitiven Abhängigkeiten)</td></tr></table>` },
+        ], [
+          mc("Ein Feld „Telefon“ enthält „0621 123, 0170 456“. Welche Normalform ist verletzt?", ["1. NF (nicht atomar)", "2. NF", "3. NF", "Keine"], "Mehrere Werte in einem Feld verletzen die 1. NF."),
+          mc("Tabelle positionen(auftrag_id, artikel_id, menge, artikelbezeichnung). Was ist das Problem?", ["artikelbezeichnung hängt nur von artikel_id ab, nicht vom ganzen Schlüssel (2. NF)", "menge ist nicht atomar", "Es gibt keinen Schlüssel", "Kein Problem"], "Teilabhängigkeit vom Schlüssel: verletzt die 2. NF. Die Bezeichnung gehört in artikel."),
+          mc("Tabelle kunden(kunde_id, name, plz, ort). Ort hängt von der PLZ ab. Welche Normalform ist verletzt?", ["3. NF (transitive Abhängigkeit)", "1. NF", "2. NF", "Keine"], "kunde_id → plz → ort ist eine transitive Abhängigkeit."),
+          multi("Welche Anomalien vermeidet Normalisierung?", ["Änderungsanomalie", "Einfügeanomalie", "Löschanomalie", "Tippfehler beim Eingeben"], [0, 1, 2], "Tippfehler verhindert keine Normalform."),
+        ]),
+        L("d2-uml", "UML-Klassendiagramm", [
+          { h: "Klassen darstellen", html: `<p>Das <b>UML-Klassendiagramm</b> beschreibt Klassen der Software (vgl. C#-Lektionen):</p><table class="mini"><tr><td>Oben</td><td>Klassenname</td></tr><tr><td>Mitte</td><td>Attribute: − bestand: int</td></tr><tr><td>Unten</td><td>Methoden: + Einlagern(menge: int)</td></tr></table><p>+ öffentlich, − privat, # geschützt</p>` },
+          { h: "Beziehungen", html: `<table class="mini"><tr><td>Linie</td><td>Assoziation (kennt)</td></tr><tr><td>Pfeil mit leerem Dreieck</td><td>Vererbung (ist ein)</td></tr><tr><td>Raute leer</td><td>Aggregation (hat, Teile können allein existieren)</td></tr><tr><td>Raute gefüllt</td><td>Komposition (Teile existieren nicht ohne das Ganze)</td></tr></table>` },
+        ], [
+          mc("Was bedeutet ein „−“ vor einem Attribut im UML-Klassendiagramm?", ["privat", "öffentlich", "statisch", "gelöscht"], "− = private, + = public, # = protected."),
+          mc("Welches Symbol zeigt Vererbung?", ["Pfeil mit leerem Dreieck zur Oberklasse", "Gefüllte Raute", "Gestrichelte Linie ohne Spitze", "Doppelter Pfeil"], "Das Dreieck zeigt auf die Oberklasse."),
+          mc("Ein Auftrag besteht aus Positionen, die ohne den Auftrag nicht existieren. Welche Beziehung?", ["Komposition (gefüllte Raute)", "Vererbung", "Aggregation (leere Raute)", "Keine"], "Teile ohne eigenständige Existenz: Komposition."),
+        ]),
+      ],
+    },
+  ];
+
+  window.CW_DB = { SCHEMA, SCHEMA_HTML };
+  window.CW_AREAS.push({ id: "db", title: "Datenbanken und Modellierung", short: "Datenbanken", icon: "db", desc: "Echtes SQL im Browser, ER-Modell, Normalisierung, UML", units, gen: {} });
+})();

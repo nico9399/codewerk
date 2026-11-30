@@ -1,0 +1,242 @@
+// Codewerk – Bereich Programmieren mit C# (Vorbereitung auf Grundlagen der Informatik 1 und 2)
+// Code wird hier gelesen und vorhergesagt, nicht ausgeführt. Zum Selbstschreiben: Visual Studio Code + .NET SDK (siehe Lektion 1).
+(function () {
+  const { R, RNZ, pick, shuffle, m } = window.U;
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const code = (s) => `<pre class="code"><code>${esc(s.trim())}</code></pre>`;
+  const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
+  const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
+  const mission = (q, opts) => ({ t: "mission", q, opts, sol: "" });
+  const mcU = (q, right, wrongs, sol) => { const opts = [right]; for (const w of wrongs) if (!opts.includes(w)) opts.push(w); return { t: "mc", q, a: 0, opts, sol }; };
+  const L = (id, title, learn, ex) => ({ id, title, topic: id, learn, ex });
+  const idiv = (a, b) => Math.trunc(a / b);
+  const imod = (a, b) => a % b; // C# rechnet wie JS: Vorzeichen des Dividenden
+
+  const G = {
+    csIntDiv() {
+      const a = R(7, 50), b = R(2, 9);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`int a = ${a};\nint b = ${b};\nConsole.WriteLine(a / b);`)}`, a: idiv(a, b),
+        sol: `Bei <b>int / int</b> rechnet C# eine <b>Ganzzahldivision</b>: Der Nachkommateil wird abgeschnitten.<br>${a} / ${b} = ${(a / b).toFixed(3).replace(".", ",")} → ${idiv(a, b)}<br>Für Kommazahlen: <code>double</code> verwenden, z. B. <code>a / (double)b</code>.` };
+    },
+    csMod() {
+      const a = R(10, 60), b = R(2, 9);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`Console.WriteLine(${a} % ${b});`)}`, a: imod(a, b),
+        sol: `<code>%</code> ist der Rest der Ganzzahldivision: ${a} = ${idiv(a, b)} · ${b} + <b>${imod(a, b)}</b><br>Typische Anwendung: gerade Zahl prüfen mit <code>x % 2 == 0</code>.` };
+    },
+    csDouble() {
+      const a = R(7, 30), b = pick([2, 4, 5, 8]);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`double x = ${a};\nConsole.WriteLine(x / ${b});`)}`, a: a / b,
+        sol: `x ist ein double, also wird mit Kommastellen gerechnet: ${a} / ${b} = ${String(a / b).replace(".", ",")}` };
+    },
+    csVar() {
+      const a = R(1, 9), b = R(1, 9), c = R(2, 4);
+      return { t: "num", q: `Welchen Wert hat x am Ende?${code(`int x = ${a};\nx = x + ${b};\nx *= ${c};\nx--;`)}`, a: (a + b) * c - 1,
+        sol: `x = ${a} → x + ${b} = ${a + b} → mal ${c} = ${(a + b) * c} → minus 1 = ${(a + b) * c - 1}<br><code>x *= ${c}</code> ist die Kurzform von <code>x = x * ${c}</code>, <code>x--</code> verringert um 1.` };
+    },
+    csConcat() {
+      const n = pick(["Nico", "Lager", "Artikel"]), k = R(2, 9);
+      return mcU(`Was gibt dieser Code aus?${code(`string s = "${n}";\nint n = ${k};\nConsole.WriteLine(s + n + 1);`)}`, `${n}${k}1`, [`${n}${k + 1}`, `${n} ${k + 1}`, "Fehler"],
+        `Wird ein string mit + verbunden, wird von links nach rechts zusammengehängt: "${n}" + ${k} → "${n}${k}", dann + 1 → "${n}${k}1".<br>Für die Summe Klammern setzen: <code>s + (n + 1)</code>.`);
+    },
+    csBool() {
+      const a = R(1, 20), b = R(1, 20);
+      const exprs = [[`${a} > ${b} && ${b} > 5`, a > b && b > 5], [`${a} > ${b} || ${b} > 15`, a > b || b > 15], [`!(${a} == ${b})`, a !== b], [`${a} % 2 == 0`, a % 2 === 0]];
+      const [e, v] = pick(exprs);
+      return { t: "mc", q: `Was gibt dieser Code aus?${code(`Console.WriteLine(${e});`)}`, opts: ["True", "False"], a: v ? 0 : 1, fixedOrder: true,
+        sol: `&& = und, || = oder, ! = nicht, == = gleich. Ergebnis: <b>${v ? "True" : "False"}</b> (C# schreibt bool-Werte groß).` };
+    },
+    csIf() {
+      const x = R(-10, 30);
+      const out = x > 20 ? "groß" : x > 0 ? "mittel" : "klein";
+      return { t: "mc", q: `Was gibt dieser Code aus?${code(`int x = ${x};\nif (x > 20)\n    Console.WriteLine("groß");\nelse if (x > 0)\n    Console.WriteLine("mittel");\nelse\n    Console.WriteLine("klein");`)}`, opts: ["groß", "mittel", "klein"], a: ["groß", "mittel", "klein"].indexOf(out), fixedOrder: true,
+        sol: `Die Bedingungen werden von oben nach unten geprüft, der erste Treffer gewinnt. x = ${x} → <b>${out}</b>` };
+    },
+    csSwitch() {
+      const d = R(1, 7), names = ["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+      const out = d >= 6 ? "Wochenende" : "Werktag";
+      return { t: "mc", q: `Was gibt der Code für tag = ${d} aus?${code(`switch (tag)\n{\n    case 6:\n    case 7:\n        Console.WriteLine("Wochenende");\n        break;\n    default:\n        Console.WriteLine("Werktag");\n        break;\n}`)}`, opts: ["Wochenende", "Werktag"], a: out === "Wochenende" ? 0 : 1, fixedOrder: true,
+        sol: `Tag ${d} (${names[d]}): ${d >= 6 ? "passt zu case 6/7" : "kein case passt → default"} → <b>${out}</b>` };
+    },
+    csForSum() {
+      const a = R(1, 5), b = a + R(3, 8);
+      let s = 0; for (let i = a; i <= b; i++) s += i;
+      return { t: "num", q: `Welchen Wert hat summe am Ende?${code(`int summe = 0;\nfor (int i = ${a}; i <= ${b}; i++)\n{\n    summe += i;\n}`)}`, a: s,
+        sol: `Die Schleife addiert ${a} + … + ${b} = ${s}.<br>Aufbau: <code>for (Start; Bedingung; Schritt)</code>. Achtung: <code>&lt;=</code> schließt ${b} ein.` };
+    },
+    csForCount() {
+      const a = R(0, 3), b = R(5, 15), st = pick([1, 2, 3]);
+      let n = 0; for (let i = a; i < b; i += st) n++;
+      return { t: "num", q: `Wie oft wird "Hallo" ausgegeben?${code(`for (int i = ${a}; i < ${b}; i += ${st})\n{\n    Console.WriteLine("Hallo");\n}`)}`, a: n,
+        sol: `i läuft: ${(() => { const r = []; for (let i = a; i < b; i += st) r.push(i); return r.join(", "); })()} → ${n} Durchläufe.<br><code>&lt;</code> schließt ${b} aus.` };
+    },
+    csWhile() {
+      let x = pick([64, 100, 200, 1000, 50]), n = 0; const start = x; while (x > 1) { x = Math.trunc(x / 2); n++; }
+      return { t: "num", q: `Welchen Wert hat zaehler am Ende?${code(`int x = ${start};\nint zaehler = 0;\nwhile (x > 1)\n{\n    x = x / 2;\n    zaehler++;\n}`)}`, a: n,
+        sol: `x wird jedes Mal halbiert (Ganzzahldivision), bis x ≤ 1 ist: ${(() => { let y = start; const r = [y]; while (y > 1) { y = Math.trunc(y / 2); r.push(y); } return r.join(" → "); })()}<br>Das sind ${n} Durchläufe. So arbeitet auch die binäre Suche (log₂).` };
+    },
+    csArray() {
+      const arr = Array.from({ length: R(4, 6) }, () => R(1, 20)); const i = R(0, arr.length - 1);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`int[] zahlen = { ${arr.join(", ")} };\nConsole.WriteLine(zahlen[${i}]);`)}`, a: arr[i],
+        sol: `Arrays zählen ab <b>0</b>: zahlen[0] = ${arr[0]}, … zahlen[${i}] = ${arr[i]}.<br>Das letzte Element hat den Index ${arr.length - 1} (Length − 1).` };
+    },
+    csArrayLoop() {
+      const arr = Array.from({ length: R(4, 6) }, () => R(1, 30));
+      const mode = pick(["max", "sum", "count"]);
+      const lim = R(8, 20);
+      const res = mode === "max" ? Math.max(...arr) : mode === "sum" ? arr.reduce((a, b) => a + b, 0) : arr.filter((x) => x > lim).length;
+      const body = mode === "max" ? `int ergebnis = zahlen[0];\nforeach (int z in zahlen)\n{\n    if (z > ergebnis) ergebnis = z;\n}` : mode === "sum" ? `int ergebnis = 0;\nforeach (int z in zahlen)\n{\n    ergebnis += z;\n}` : `int ergebnis = 0;\nforeach (int z in zahlen)\n{\n    if (z > ${lim}) ergebnis++;\n}`;
+      return { t: "num", q: `Welchen Wert hat ergebnis?${code(`int[] zahlen = { ${arr.join(", ")} };\n${body}`)}`, a: res,
+        sol: mode === "max" ? `Die Schleife merkt sich den größten Wert: ${res}` : mode === "sum" ? `Summe aller Elemente: ${res}` : `Zählt alle Werte größer ${lim}: ${arr.filter((x) => x > lim).join(", ") || "keine"} → ${res}` };
+    },
+    csMethod() {
+      const a = R(2, 9), b = R(2, 9);
+      const kind = pick(["mal", "plus"]);
+      const r = kind === "mal" ? a * b + 1 : a + 2 * b;
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`static int Rechne(int x, int y)\n{\n    return ${kind === "mal" ? "x * y + 1" : "x + 2 * y"};\n}\n\nConsole.WriteLine(Rechne(${a}, ${b}));`)}`, a: r,
+        sol: `Beim Aufruf wird x = ${a} und y = ${b}. Die Methode gibt ${kind === "mal" ? `${a} · ${b} + 1` : `${a} + 2 · ${b}`} = ${r} zurück (Punkt vor Strich).` };
+    },
+    csRecFak() {
+      const n = R(3, 6); let f = 1; for (let i = 2; i <= n; i++) f *= i;
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`static int Fak(int n)\n{\n    if (n <= 1) return 1;\n    return n * Fak(n - 1);\n}\n\nConsole.WriteLine(Fak(${n}));`)}`, a: f,
+        sol: `Rekursion: Die Methode ruft sich selbst auf, bis der Abbruchfall n ≤ 1 erreicht ist.<br>Fak(${n}) = ${Array.from({ length: n }, (_, i) => n - i).join(" · ")} = ${f}` };
+    },
+    csRecFib() {
+      const n = R(4, 9); const fib = [0, 1]; for (let i = 2; i <= n; i++) fib.push(fib[i - 1] + fib[i - 2]);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`static int Fib(int n)\n{\n    if (n < 2) return n;\n    return Fib(n - 1) + Fib(n - 2);\n}\n\nConsole.WriteLine(Fib(${n}));`)}`, a: fib[n],
+        sol: `Fibonacci: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34 …<br>Fib(${n}) = ${fib[n]}<br>Diese Version ist sehr langsam, weil sie Werte mehrfach berechnet. Abhilfe: dynamische Programmierung (Werte speichern), Thema in GdI 2.` };
+    },
+    csObject() {
+      const s = R(10, 50), d = R(1, 9), k = R(1, 3);
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`class Lager\n{\n    public int Bestand;\n    public void Einlagern(int menge) { Bestand += menge; }\n}\n\nLager l = new Lager();\nl.Bestand = ${s};\nfor (int i = 0; i < ${k}; i++)\n    l.Einlagern(${d});\nConsole.WriteLine(l.Bestand);`)}`, a: s + k * d,
+        sol: `Das Objekt l startet mit Bestand ${s}. Einlagern(${d}) wird ${k}-mal aufgerufen: ${s} + ${k} · ${d} = ${s + k * d}` };
+    },
+    csFixMc() {
+      return pick([
+        mc(`Warum lässt sich dieser Code nicht übersetzen?${code(`int x = 5\nConsole.WriteLine(x);`)}`, ["Nach int x = 5 fehlt das Semikolon", "Console schreibt man klein", "int gibt es nicht", "x ist zu klein"], "In C# endet jede Anweisung mit ;"),
+        mc(`Was ist falsch?${code(`int zahl = "12";`)}`, ["Ein Text (string) kann nicht direkt in einen int gespeichert werden", "Die Zahl ist zu groß", "Es fehlt ein Komma", "Nichts"], "C# ist streng typisiert. Umwandeln mit int.Parse(\"12\")."),
+        mc(`Dieser Code stürzt ab. Warum?${code(`int[] a = { 1, 2, 3 };\nConsole.WriteLine(a[3]);`)}`, ["Index 3 gibt es nicht, gültig sind 0 bis 2", "Arrays dürfen nur 2 Elemente haben", "WriteLine kann keine Arrays", "Es fehlt ein Semikolon"], "IndexOutOfRangeException: Der höchste Index ist Length − 1."),
+        mc(`Diese Schleife endet nie. Warum?${code(`int i = 0;\nwhile (i < 10)\n{\n    Console.WriteLine(i);\n}`)}`, ["i wird nie erhöht", "while gibt es in C# nicht", "10 ist zu groß", "Console.WriteLine bremst"], "Ohne i++ bleibt die Bedingung immer wahr: Endlosschleife."),
+        mc(`Was ist das Problem?${code(`if (x = 5)\n{\n    Console.WriteLine("fünf");\n}`)}`, ["= ist eine Zuweisung, zum Vergleichen braucht man ==", "if braucht kein Klammerpaar", "fünf darf kein Umlaut haben", "Nichts"], "Vergleich mit ==, Zuweisung mit =."),
+      ]);
+    },
+    csTypeMc() {
+      return pick([
+        mc("Welcher Datentyp passt für einen Preis wie 19,99 €?", ["decimal (oder double)", "int", "bool", "char"], "Für Geld nimmt man in C# meist decimal, weil es genau rechnet. double geht auch, hat aber kleine Rundungsfehler."),
+        mc("Welcher Datentyp passt für „Ist der Artikel auf Lager?“", ["bool", "string", "int", "double"], "Ja/Nein-Werte sind bool (true/false)."),
+        mc("Welcher Datentyp passt für einen Artikelnamen?", ["string", "int", "bool", "char"], "Texte sind string, ein einzelnes Zeichen wäre char."),
+        mc("Welcher Datentyp passt für eine Stückzahl?", ["int", "string", "bool", "char"], "Ganze Zahlen sind int."),
+      ]);
+    },
+    csBigO() {
+      return pick([
+        mc("Eine Schleife geht einmal über eine Liste mit n Elementen. Welche Laufzeit?", ["O(n)", "O(1)", "O(n²)", "O(log n)"], "Ein Durchlauf pro Element: linear."),
+        mc("Zwei verschachtelte Schleifen über je n Elemente. Welche Laufzeit?", ["O(n²)", "O(n)", "O(log n)", "O(1)"], "n mal n Durchläufe: quadratisch."),
+        mc("Binäre Suche in einer sortierten Liste. Welche Laufzeit?", ["O(log n)", "O(n)", "O(n²)", "O(1)"], "Die Hälfte wird jedes Mal verworfen: logarithmisch."),
+        mc("Zugriff auf zahlen[5] in einem Array. Welche Laufzeit?", ["O(1)", "O(n)", "O(log n)", "O(n²)"], "Direkter Zugriff über den Index ist konstant schnell."),
+      ]);
+    },
+    csBinSearch() {
+      const arr = Array.from(new Set(Array.from({ length: 15 }, () => R(1, 99)))).sort((a, b) => a - b);
+      const target = pick(arr); let lo = 0, hi = arr.length - 1, steps = 0;
+      while (lo <= hi) { steps++; const mid = Math.floor((lo + hi) / 2); if (arr[mid] === target) break; if (arr[mid] < target) lo = mid + 1; else hi = mid - 1; }
+      return { t: "num", q: `Binäre Suche nach ${target} in [${arr.join(", ")}]. Wie viele Elemente werden verglichen (Mitte = (links + rechts) / 2, abgerundet)?`, a: steps,
+        sol: `Jedes Mal wird das mittlere Element geprüft und die Hälfte verworfen. Hier: ${steps} Vergleiche. Eine lineare Suche hätte bis zu ${arr.length} gebraucht.` };
+    },
+  };
+
+  const units = [
+    {
+      id: "c1", title: "Grundlagen", desc: "Programme, Variablen, Datentypen, Operatoren", exam: true,
+      lessons: [
+        L("c1-start", "Dein erstes C#-Programm", [
+          { h: "Warum C#?", html: `<p>An der FernUni wird in Grundlagen der Informatik 1 und 2 mit <b>C#</b> programmiert (laut Modulbeschreibung). C# kommt von Microsoft und ist im Business-Umfeld weit verbreitet.</p><p>In dieser App liest du Code und sagst vorher, was passiert. Das ist die wichtigste Grundfähigkeit. Zum Selberschreiben brauchst du einen PC.</p>` },
+          { h: "Hallo Welt", html: `${code(`Console.WriteLine("Hallo Welt");`)}<p>Das gibt „Hallo Welt“ aus. Jede Anweisung endet mit <b>;</b></p><p>Kommentare (werden ignoriert):</p>${code(`// einzeilig\n/* mehrzeilig */`)}` },
+          { h: "So programmierst du am PC", html: `<ol><li><b>Visual Studio Code</b> installieren (kostenlos)</li><li><b>.NET SDK</b> von Microsoft installieren (kostenlos)</li><li>Im Terminal: <code>dotnet new console</code>, dann <code>dotnet run</code></li></ol><p class="tip">Claude kann dich dabei Schritt für Schritt begleiten. Welche Version und Entwicklungsumgebung das Modul empfiehlt, steht in den Studienunterlagen.</p>` },
+          { h: "Brücke von VBA", html: `<table class="mini"><tr><td><b>VBA</b></td><td><b>C#</b></td></tr><tr><td>Dim x As Integer</td><td>int x;</td></tr><tr><td>If … Then … End If</td><td>if (…) { … }</td></tr><tr><td>For i = 1 To 10 … Next</td><td>for (int i = 1; i &lt;= 10; i++) { … }</td></tr><tr><td>MsgBox "Hi"</td><td>Console.WriteLine("Hi");</td></tr><tr><td>' Kommentar</td><td>// Kommentar</td></tr></table>` },
+        ], [
+          mc("Womit endet in C# jede Anweisung?", ["Mit einem Semikolon ;", "Mit einem Punkt", "Mit End", "Mit einer neuen Zeile"], "Das Semikolon trennt Anweisungen."),
+          mc("Was ist das C#-Gegenstück zu VBA „MsgBox“ in einer Konsolenanwendung?", ["Console.WriteLine", "Print.Box", "echo", "System.Out"], "Console.WriteLine gibt Text in der Konsole aus."),
+          "csFixMc",
+          mission("<b>Praxis-Mission:</b> Richte C# am PC ein. Installiere Visual Studio Code und das .NET SDK und bring „Hallo Welt“ zum Laufen. Lass dich von Claude begleiten, wenn etwas hakt.", ["VS Code installiert", ".NET SDK installiert", "Projekt mit dotnet new console erstellt", "dotnet run zeigt „Hello, World!“", "Text geändert und neu gestartet"]),
+        ]),
+        L("c1-variablen", "Variablen und Datentypen", [
+          { h: "Variablen", html: `<p>Eine Variable ist ein benannter Speicherplatz mit festem <b>Typ</b>:</p>${code(`int stueck = 12;\ndouble preis = 19.99;\nstring name = "Pumpe";\nbool aufLager = true;`)}<p>Kommazahlen schreibt man im Code mit <b>Punkt</b>.</p>` },
+          { h: "Wichtige Typen", html: `<table class="mini"><tr><td>int</td><td>ganze Zahl</td></tr><tr><td>double</td><td>Kommazahl</td></tr><tr><td>decimal</td><td>genaue Kommazahl (Geld)</td></tr><tr><td>bool</td><td>true / false</td></tr><tr><td>char</td><td>ein Zeichen: 'A'</td></tr><tr><td>string</td><td>Text: "Hallo"</td></tr></table><p>C# ist <b>streng typisiert</b>: In einen int passt kein Text.</p>` },
+        ], ["csTypeMc", "csVar", "csTypeMc", "csVar", "csConcat", "csTypeMc", "csFixMc", "csVar"]),
+        L("c1-operatoren", "Rechnen und vergleichen", [
+          { h: "Rechenoperatoren", html: `<table class="mini"><tr><td>+ − * /</td><td>wie gewohnt, Punkt vor Strich</td></tr><tr><td>%</td><td>Rest (Modulo)</td></tr><tr><td>++ / −−</td><td>um 1 erhöhen / verringern</td></tr><tr><td>+= −= *=</td><td>Kurzformen</td></tr></table><p class="warn"><b>Falle:</b> int / int rechnet ohne Nachkommastellen. 7 / 2 ergibt 3.</p>` },
+          { h: "Vergleiche und Logik", html: `<table class="mini"><tr><td>== !=</td><td>gleich, ungleich</td></tr><tr><td>&lt; &gt; &lt;= &gt;=</td><td>kleiner, größer …</td></tr><tr><td>&& || !</td><td>und, oder, nicht</td></tr></table><p>Das Ergebnis ist ein bool: True oder False.</p>` },
+        ], ["csIntDiv", "csMod", "csDouble", "csBool", "csIntDiv", "csMod", "csBool", "csConcat"]),
+      ],
+    },
+    {
+      id: "c2", title: "Kontrollstrukturen", desc: "Verzweigungen und Schleifen", exam: true,
+      lessons: [
+        L("c2-if", "Verzweigungen: if und switch", [
+          { h: "if / else", html: `${code(`if (bestand < 10)\n{\n    Console.WriteLine("Nachbestellen");\n}\nelse\n{\n    Console.WriteLine("Genug da");\n}`)}<p>Mehrere Fälle mit <b>else if</b>. Geprüft wird von oben nach unten, der erste Treffer zählt.</p>` },
+          { h: "switch", html: `${code(`switch (status)\n{\n    case 1: Console.WriteLine("offen"); break;\n    case 2: Console.WriteLine("in Arbeit"); break;\n    default: Console.WriteLine("unbekannt"); break;\n}`)}<p>Praktisch, wenn ein Wert mit vielen festen Möglichkeiten verglichen wird.</p>` },
+        ], ["csIf", "csSwitch", "csIf", "csBool", "csSwitch", "csIf", "csFixMc", "csIf"]),
+        L("c2-schleifen", "Schleifen: for, while, foreach", [
+          { h: "for", html: `${code(`for (int i = 0; i < 5; i++)\n{\n    Console.WriteLine(i);\n}`)}<p>Gibt 0 bis 4 aus. Aufbau: Start; Bedingung; Schritt.</p>` },
+          { h: "while", html: `${code(`while (bestand > 0)\n{\n    bestand--;\n}`)}<p>Läuft, solange die Bedingung wahr ist. Vorsicht vor Endlosschleifen.</p>` },
+          { h: "foreach", html: `${code(`foreach (int z in zahlen)\n{\n    summe += z;\n}`)}<p>Geht jedes Element einer Liste oder eines Arrays durch.</p>` },
+        ], ["csForSum", "csForCount", "csWhile", "csForSum", "csForCount", "csWhile", "csFixMc", "csForSum"]),
+      ],
+    },
+    {
+      id: "c3", title: "Methoden und Arrays", desc: "Code strukturieren und Daten sammeln", exam: true,
+      lessons: [
+        L("c3-arrays", "Arrays und Listen", [
+          { h: "Arrays", html: `${code(`int[] zahlen = { 4, 8, 15 };\nConsole.WriteLine(zahlen[0]);   // 4\nConsole.WriteLine(zahlen.Length); // 3`)}<p>Der Index beginnt bei <b>0</b>. Die Größe ist fest.</p>` },
+          { h: "Listen", html: `${code(`List<string> artikel = new List<string>();\nartikel.Add("Pumpe");\nartikel.Add("Ventil");\nConsole.WriteLine(artikel.Count); // 2`)}<p>Listen können wachsen und schrumpfen.</p>` },
+        ], ["csArray", "csArrayLoop", "csArray", "csArrayLoop", "csFixMc", "csArrayLoop", "csArray", "csArrayLoop"]),
+        L("c3-methoden", "Methoden", [
+          { h: "Methoden definieren", html: `${code(`static double Brutto(double netto)\n{\n    return netto * 1.19;\n}\n\nConsole.WriteLine(Brutto(100)); // 119`)}<p><b>Rückgabetyp</b> (double), <b>Name</b>, <b>Parameter</b> in Klammern. <code>void</code> heißt: gibt nichts zurück.</p>` },
+          { h: "Warum Methoden?", html: `<ol><li>Code nicht doppelt schreiben</li><li>Große Aufgaben in kleine teilen</li><li>Einzeln testen</li></ol><p>Wie VBA-Functions und Subs.</p>` },
+        ], ["csMethod", "csMethod", "csArrayLoop", "csMethod", "csFixMc", "csMethod", "csIntDiv", "csMethod"]),
+      ],
+    },
+    {
+      id: "c4", title: "Objektorientierung", desc: "Klassen, Objekte, Vererbung (GdI 2)", exam: true,
+      lessons: [
+        L("c4-klassen", "Klassen und Objekte", [
+          { h: "Bauplan und Exemplar", html: `<p>Eine <b>Klasse</b> ist ein Bauplan, ein <b>Objekt</b> ein konkretes Exemplar davon.</p>${code(`class Artikel\n{\n    public string Name;\n    public int Bestand;\n\n    public void Einlagern(int menge)\n    {\n        Bestand += menge;\n    }\n}\n\nArtikel a = new Artikel();\na.Name = "Pumpe";\na.Einlagern(5);`)}` },
+          { h: "Kapselung", html: `<p>Daten sollten nicht beliebig von außen geändert werden. Mit <b>private</b> und <b>Properties</b> schützt man sie:</p>${code(`private int bestand;\npublic int Bestand\n{\n    get { return bestand; }\n}`)}<p>So kann der Bestand nur über Methoden wie Einlagern geändert werden.</p>` },
+        ], ["csObject", "csObject",
+          mc("Was ist der Unterschied zwischen Klasse und Objekt?", ["Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar", "Es gibt keinen", "Ein Objekt enthält mehrere Klassen", "Klassen sind nur für Zahlen"], "Aus einer Klasse kann man beliebig viele Objekte erzeugen."),
+          mc("Wofür steht das Schlüsselwort new?", ["Es erzeugt ein neues Objekt", "Es löscht ein Objekt", "Es startet das Programm", "Es kommentiert Code aus"], "new Artikel() legt ein neues Artikel-Objekt im Speicher an."),
+          mc("Was bedeutet Kapselung?", ["Interne Daten schützen und nur über definierte Methoden ändern", "Code in Kapseln speichern", "Programme verschlüsseln", "Alle Felder öffentlich machen"], "Kapselung verhindert ungültige Zustände, z. B. negativen Bestand."),
+          "csObject"]),
+        L("c4-vererbung", "Vererbung und Schnittstellen", [
+          { h: "Vererbung", html: `${code(`class Fahrzeug\n{\n    public int Raeder;\n}\n\nclass Gabelstapler : Fahrzeug\n{\n    public int Hubhoehe;\n}`)}<p>Gabelstapler <b>erbt</b> alles von Fahrzeug und ergänzt eigene Felder. „Ein Gabelstapler <b>ist ein</b> Fahrzeug.“</p>` },
+          { h: "Schnittstellen", html: `${code(`interface IDruckbar\n{\n    void Drucken();\n}`)}<p>Ein Interface legt fest, <b>was</b> eine Klasse können muss, nicht <b>wie</b>. Verschiedene Klassen können dasselbe Interface umsetzen.</p>` },
+        ], [
+          mc("Welche Beziehung beschreibt Vererbung?", ["„ist ein“", "„hat ein“", "„kennt ein“", "„löscht ein“"], "Ein Gabelstapler ist ein Fahrzeug."),
+          mc("Was legt ein Interface fest?", ["Welche Methoden eine Klasse anbieten muss", "Wie die Methoden intern funktionieren", "Die Farbe der Oberfläche", "Die Datenbank"], "Interfaces sind Verträge über das Was, nicht das Wie."),
+          multi("Was erbt eine Unterklasse von ihrer Oberklasse?", ["Öffentliche Felder", "Öffentliche Methoden", "Sie kann eigene Felder ergänzen", "Nichts"], [0, 1, 2], "Die Unterklasse übernimmt und erweitert."),
+          mc("Ein Lager „hat“ viele Artikel. Ist das Vererbung?", ["Nein, das ist eine Beziehung „hat ein“ (Komposition / Assoziation)", "Ja", "Nur in VBA", "Nur bei Interfaces"], "Vererbung nur bei „ist ein“."),
+        ]),
+      ],
+    },
+    {
+      id: "c5", title: "Algorithmen und Rekursion", desc: "Suchen, Sortieren, Laufzeit, Rekursion", exam: true,
+      lessons: [
+        L("c5-rekursion", "Rekursion", [
+          { h: "Eine Methode ruft sich selbst auf", html: `${code(`static int Fak(int n)\n{\n    if (n <= 1) return 1;      // Abbruchfall\n    return n * Fak(n - 1);    // rekursiver Aufruf\n}`)}<p>Jede Rekursion braucht einen <b>Abbruchfall</b>, sonst läuft sie endlos (Stack Overflow).</p>` },
+          { h: "Dynamische Programmierung", html: `<p>Manche Rekursionen berechnen dieselben Werte immer wieder (z. B. Fibonacci). Speichert man Zwischenergebnisse, wird es viel schneller.</p><p>Laut Modulbeschreibung ein Schwerpunkt in GdI 2.</p>` },
+        ], ["csRecFak", "csRecFib", "csRecFak", "csRecFib",
+          mc("Was passiert bei einer Rekursion ohne Abbruchfall?", ["Sie ruft sich endlos auf, bis der Speicher überläuft", "Sie endet sofort", "Sie gibt 0 zurück", "Nichts"], "Ohne Abbruchfall: Stack Overflow."),
+          "csRecFak"]),
+        L("c5-suchen", "Suchen, Sortieren und Laufzeit", [
+          { h: "Suchen", html: `<p><b>Lineare Suche:</b> jedes Element nacheinander prüfen, O(n).</p><p><b>Binäre Suche:</b> nur bei sortierten Daten; Mitte prüfen, Hälfte verwerfen, O(log n). Bei 1 Million Einträgen etwa 20 Schritte.</p>` },
+          { h: "Sortieren", html: `<p><b>Bubble Sort:</b> Nachbarn vergleichen und tauschen, einfach, aber O(n²).</p><p><b>Merge Sort / Quick Sort:</b> teilen und herrschen, meist O(n log n).</p>` },
+          { h: "O-Notation", html: `<table class="mini"><tr><td>O(1)</td><td>konstant</td></tr><tr><td>O(log n)</td><td>logarithmisch</td></tr><tr><td>O(n)</td><td>linear</td></tr><tr><td>O(n log n)</td><td>gute Sortierverfahren</td></tr><tr><td>O(n²)</td><td>quadratisch</td></tr></table>` },
+        ], ["csBigO", "csBinSearch", "csBigO", "csWhile", "csBinSearch", "csBigO",
+          mc("Warum funktioniert die binäre Suche nur auf sortierten Daten?", ["Nur dann weiß man, in welcher Hälfte der Wert liegen muss", "Weil sie sonst zu schnell ist", "Weil unsortierte Daten verboten sind", "Sie funktioniert immer"], "Die Entscheidung links/rechts setzt Sortierung voraus."),
+          "csBinSearch"]),
+      ],
+    },
+  ];
+
+  window.CW_AREAS.push({ id: "cs", title: "Programmieren mit C#", short: "C#", icon: "code", desc: "Code lesen und verstehen für Grundlagen der Informatik 1 und 2", units, gen: G });
+})();
