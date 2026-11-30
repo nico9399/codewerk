@@ -84,6 +84,7 @@
   function makeEx(spec, area = MATHE) {
     const gfn = typeof spec === "string" ? (area.gen[spec] || AREAS.map((a) => a.gen[spec]).find(Boolean)) : null;
     const ex = gfn ? Object.assign({ gen: spec }, gfn()) : JSON.parse(JSON.stringify(spec));
+    if (ex.t === "order") { let o = shuffle(ex.lines.map((_, i) => i)); if (o.every((v, i) => ex.lines[v] === ex.lines[i])) o = o.reverse(); ex.pool = o; }
     if ((ex.t === "mc" || ex.t === "multi") && !ex.fixedOrder) {
       const order = shuffle(ex.opts.map((_, i) => i));
       ex.opts = order.map((i) => ex.opts[i]);
@@ -97,12 +98,14 @@
     if (ex.t === "frac") { const [n, d] = ex.a; return d === 1 ? m(n) : `${m(n)}/${d}`; }
     if (ex.digits) return String(ex.a);
     if (ex.t === "sql") return `<pre class="code"><code>${esc(ex.solution)}</code></pre>`;
+    if (ex.t === "order") return `<pre class="code"><code>${esc(ex.lines.join("\n"))}</code></pre>`;
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
   }
   // Ergebnis: {ok, msg} oder {invalid, msg}
   function check(ex, input) {
     if (ex.t === "mc") return { ok: input === ex.a };
+    if (ex.t === "order") return { ok: input.length === ex.lines.length && input.every((v, k) => ex.lines[v] === ex.lines[k]) };
     if (ex.t === "multi") { const sel = [...input].sort((x, y) => x - y); return { ok: sel.length === ex.a.length && sel.every((v, i) => v === ex.a[i]) }; }
     if (ex.t === "num") {
       const v = parse(input);
@@ -161,7 +164,8 @@
   }
   async function sqlCheck(ex, userQ) {
     const SQL = await sqlReady();
-    const mk = () => { const db = new SQL.Database(); db.exec(window.CW_DB.SCHEMA); return db; };
+    const sch = window.CW_DB.dbs[ex.db || "betrieb"].sql;
+    const mk = () => { const db = new SQL.Database(); db.exec(sch); return db; };
     const du = mk(), ds = mk();
     let ru, rs;
     try {
@@ -291,6 +295,8 @@
       <div class="areas" role="tablist" aria-label="Bereich wählen">
         ${AREAS.map((a) => `<button class="achip${a.id === area.id ? " on" : ""}" role="tab" aria-selected="${a.id === area.id}" data-act="pathArea" data-id="${a.id}">${icon(a.icon || "math")}${a.short}</button>`).join("")}
       </div>
+      ${area.id === "ki" ? `<button class="card row slim" data-act="promptlab">${icon("spark", "tint")}<span class="grow">Prompt-Werkstatt öffnen</span>${icon("chev", "chev")}</button>` : ""}
+      ${area.id === "db" ? `<button class="card row slim" data-act="playground">${icon("db", "tint")}<span class="grow">SQL-Spielfeld öffnen</span>${icon("chev", "chev")}</button>` : ""}
       ${area.id === "ki" ? `<p class="muted small">Jede Stufe endet mit einer Prüfung (10 Fragen, ab 80 % bestanden). Praxis-Missionen machst du in Claude und hakst sie hier ab. Am Ende wartet die Meisterprüfung.</p>` : ""}
       ${unitHtml}`);
   }
@@ -304,6 +310,8 @@
         ${(() => { const cs = cardStats(); return `<button class="card row" data-act="cards">${icon("book", "tint")}<span class="grow"><b>Karteikarten</b><span class="muted small block">${cs.due.length} fällig · ${cs.newLeft ? Math.min(cs.newLeft, cs.fresh0.length) + " neue heute" : "Neue Karten morgen wieder"} · ${cs.known}/${cs.cards.length} sicher</span></span>${icon("chev", "chev")}</button><button class="link" data-act="cardsManage">Eigene Karten verwalten</button>`; })()}
         ${(() => { const w = weakList(); return `<button class="card row" data-act="weak" ${w.length ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Schwächen-Training</b><span class="muted small block">${w.length ? `${[...new Set(w.map((x) => x.lesson.title))].length} Themen mit unter 65 % richtig` : "Wird aktiv, sobald die App Schwächen erkennt"}</span></span>${icon("chev", "chev")}</button>`; })()}
         <button class="card row" data-act="mistakes" ${S.mist.length ? "" : "disabled"}>${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${S.mist.length ? `${S.mist.length} ${S.mist.length === 1 ? "Aufgabe" : "Aufgaben"}. Richtig gelöst verschwinden sie.` : "Keine offenen Fehler"}</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="promptlab">${icon("spark", "tint")}<span class="grow"><b>Prompt-Werkstatt</b><span class="muted small block">Prompts schreiben und auf die 5 Bausteine prüfen</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="playground">${icon("db", "tint")}<span class="grow"><b>SQL-Spielfeld</b><span class="muted small block">Eigene Abfragen auf beiden Übungsdatenbanken</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placementResult" ${S.place && S.place.res ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Ergebnis Einstufungstest</b><span class="muted small block">${S.place && S.place.date ? "Vom " + new Date(S.place.date).toLocaleDateString("de-DE") : "Noch nicht gemacht"}</span></span>${icon("chev", "chev")}</button>
       </div>
       <h2 class="sec">Probeklausuren</h2>
@@ -334,7 +342,7 @@
       <div class="card prose small">
         <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen, mit KI-Meisterkurs.</p>
         <p>Dein Lernstand bleibt nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
-        <p class="muted">Version 1.0 · Alle Bereiche, Studienbegleiter, Karteikarten</p>
+        <p class="muted">Version 1.1 · Ausbau: Statistik, Probeklausuren, Heute dran, SQL, C#-Bauen, Prompt-Werkstatt</p>
       </div>`);
     document.getElementById("importFile").addEventListener("change", importFile);
   }
@@ -513,8 +521,10 @@
       inputHtml = `<fieldset class="opts"><legend class="sr-only">Antwort auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</fieldset>`;
     } else if (ex.t === "multi") {
       inputHtml = `<p class="hint">Mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
+    } else if (ex.t === "order") {
+      inputHtml = `<p class="hint">Tippe die Zeilen in der richtigen Reihenfolge an. Antippen in deiner Lösung legt eine Zeile zurück.</p><div id="ordbox">${ordHtml(ex, [])}</div>`;
     } else if (ex.t === "sql") {
-      inputHtml = `<details class="schema-d"><summary>Tabellen anzeigen</summary>${window.CW_DB.SCHEMA_HTML}</details><label for="ans" class="sr-only">Deine SQL-Abfrage</label><textarea id="ans" class="sqlin" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="SELECT …"></textarea><p class="hint small">Am PC: Strg + Enter zum Prüfen. SQL-Fehler zählen nicht als falsch.</p>`;
+      inputHtml = `<details class="schema-d"><summary>Tabellen anzeigen${ex.db === "personal" ? " (Personal-Datenbank)" : ""}</summary>${window.CW_DB.dbs[ex.db || "betrieb"].html}</details><label for="ans" class="sr-only">Deine SQL-Abfrage</label><textarea id="ans" class="sqlin" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="SELECT …"></textarea><p class="hint small">Am PC: Strg + Enter zum Prüfen. SQL-Fehler zählen nicht als falsch.</p>`;
       sqlReady();
     } else if (ex.t === "mission") {
       inputHtml = `<p class="hint">Mach die Aufgabe in Claude und hake ab, was du erledigt hast. Missionen werden nicht bewertet.</p><fieldset class="opts multi"><legend class="sr-only">Checkliste</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
@@ -526,7 +536,7 @@
       <section class="card qcard"><p class="eyebrow dark">${esc(s.title)}${s.kind === "placement" ? " · " + esc(MATHE.placement.topics.find((t) => t.id === ex._topic).name) : ""}</p>
         <div class="q${ex.t === "mission" ? " mission" : ""}" role="heading" aria-level="2" tabindex="-1">${ex.q}</div>${inputHtml}
         <div id="fb" class="fb" aria-live="polite"></div></section>
-      <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" ? "disabled" : ""}>Prüfen</button>
+      <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" || ex.t === "order" ? "disabled" : ""}>Prüfen</button>
       <button class="link center block" data-act="idk">${s.kind === "klausur" ? "Überspringen" : "Weiß ich nicht"}</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
     const inp = document.getElementById("ans");
     if (inp) {
@@ -537,6 +547,11 @@
     }
   }
 
+  function ordHtml(ex, sel) {
+    const left = ex.pool.filter((i) => !sel.includes(i));
+    return `<ol class="ordsel" aria-label="Deine Reihenfolge">${sel.map((i, k) => `<li><button class="ordline" data-act="ordBack" data-k="${k}"><code>${esc(ex.lines[i]) || "&nbsp;"}</code></button></li>`).join("") || '<li class="muted small ordempty">Noch keine Zeile gewählt</li>'}</ol>
+      <div class="ordpool" aria-label="Verfügbare Zeilen">${left.map((i) => `<button class="ordline" data-act="ordPick" data-i="${i}"><code>${esc(ex.lines[i].trim())}</code></button>`).join("")}</div>`;
+  }
   function doCheck(idk) {
     const s = session; const ex = s.items[s.i];
     if (s.answered) return;
@@ -545,6 +560,7 @@
     if (idk) res = { ok: false, idk: true };
     else if (ex.t === "mc") { if (s.chosen == null) return; res = check(ex, s.chosen); }
     else if (ex.t === "multi") { if (!s.multi || !s.multi.size) return; res = check(ex, [...s.multi]); }
+    else if (ex.t === "order") { if (!s.ord || s.ord.length !== ex.lines.length) return; res = check(ex, s.ord); }
     else {
       const v = document.getElementById("ans").value;
       if (!v.trim()) { feedback({ invalid: true, msg: "Bitte gib zuerst eine Antwort ein." }); return; }
@@ -581,7 +597,8 @@
     // Anzeige
     const inp = document.getElementById("ans");
     if (inp) { inp.readOnly = true; if (!res.idk) inp.classList.add(res.ok ? "ok" : "bad"); }
-    $app.querySelectorAll(".keys button").forEach((b) => (b.disabled = true));
+    $app.querySelectorAll(".keys button, .ordline").forEach((b) => (b.disabled = true));
+    if (ex.t === "order") { const ol = $app.querySelector(".ordsel"); if (ol) ol.classList.add(res.ok ? "ok" : "bad"); }
     $app.querySelectorAll(".opt").forEach((b, i) => {
       b.disabled = true;
       if (ex.t === "multi") {
@@ -608,13 +625,13 @@
       fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${res.html || ""}${placement ? "" : `<details><summary>${ex.t === "sql" ? "Musterlösung ansehen" : "Lösungsweg ansehen"}</summary><div class="sol">${ex.t === "sql" ? answerText(ex) : ""}${ex.sol}</div></details>`}`;
     } else {
       fb.className = res.idk ? "fb idk" : "fb bad";
-      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}${res.html || ""}${ex.t === "sql" ? `<p><b>Musterlösung:</b></p>${answerText(ex)}` : `<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>`}${res.expHtml || ""}${placement ? "" : `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>`}`;
+      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}${res.html || ""}${ex.t === "sql" || ex.t === "order" ? `<p><b>${ex.t === "sql" ? "Musterlösung" : "Richtig ist"}:</b></p>${answerText(ex)}` : `<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>`}${res.expHtml || ""}${placement ? "" : `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>`}`;
     }
   }
 
   function nextItem() {
     const s = session;
-    s.answered = null; s.chosen = null; s.multi = null;
+    s.answered = null; s.chosen = null; s.multi = null; s.ord = null;
     if (s.i < s.items.length - 1) { s.i++; renderSession(); }
     else { s.phase = "end"; finish(); renderSession(); }
   }
@@ -729,6 +746,7 @@
   }
   const modState = (id) => (S.mods && S.mods[id]) || { st: "geplant" };
   const modName = (m0) => (m0.editable && modState(m0.id).name) || m0.name;
+  const modSem = (m0) => modState(m0.id).sem || m0.sem;
   function ectsDone() { return STUDY.modules.filter((x) => modState(x.id).st === "bestanden").reduce((a, x) => a + x.ects, 0); }
   function ectsRegistered() { return STUDY.modules.filter((x) => modState(x.id).st === "angemeldet").reduce((a, x) => a + x.ects, 0); }
   function gradeAvg() {
@@ -752,7 +770,11 @@
     return { cls: "bad", icon: "x", title: "Rückstand", text: `Semester ${k}: Soll ${soll} ECTS, aber nur ${done} bestanden und ${reg} angemeldet. Prüfe den Weg über 60 ECTS in 6 Semestern und sprich mit der Studienberatung.` };
   }
   function allDeadlines() {
-    return STUDY.deadlines.map((d, i) => Object.assign({ id: "fix" + i, fixed: true }, d)).concat((S.dl || []).map((d) => Object.assign({ fixed: false }, d))).sort((a, b) => a.date.localeCompare(b.date));
+    const fromMods = [];
+    STUDY.modules.forEach((x) => { const st = modState(x.id), short = modName(x).split(" ").slice(0, 3).join(" ");
+      (st.ea || []).forEach((e) => { if (e.st === "offen" && e.date) fromMods.push({ id: "ea", fixed: true, date: e.date, title: `Einsendearbeit ${e.label}: ${short}` }); });
+      if (st.klausur && st.st !== "bestanden") fromMods.push({ id: "kl", fixed: true, date: st.klausur, title: `Klausur: ${short}` }); });
+    return STUDY.deadlines.map((d, i) => Object.assign({ id: "fix" + i, fixed: true }, d)).concat(fromMods, (S.dl || []).map((d) => Object.assign({ fixed: false }, d))).sort((a, b) => a.date.localeCompare(b.date));
   }
   let studyTimer = null;
   function timerText() {
@@ -787,12 +809,15 @@
     const plan = S.weekPlan || [60, 60, 60, 60, 60, 120, 0];
     const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], todayIdx = (new Date().getDay() + 6) % 7;
     const dls = allDeadlines(), upcoming = dls.filter((x) => (x.to || x.date) >= today()), past = dls.filter((x) => (x.to || x.date) < today());
-    const semGroups = [1, 2, 3, 4, 5, 6].map((sem) => {
-      const ms = STUDY.modules.filter((x) => x.sem === sem);
+    const maxSem = Math.max(6, ...STUDY.modules.map(modSem));
+    const semGroups = Array.from({ length: maxSem }, (_, i) => i + 1).map((sem) => {
+      const ms = STUDY.modules.filter((x) => modSem(x) === sem);
+      if (!ms.length) return "";
       return `<h3 class="semh">${sem}. Semester <span class="muted small">· ${semName(sem)}</span></h3><ul class="lessons modlist">${ms.map((x) => {
         const st = modState(x.id); const lab = STUDY.statuses.find((s0) => s0[0] === st.st)[1];
         const cls = st.st === "bestanden" ? "good" : st.st === "angemeldet" ? "acc" : st.st === "geplant" ? "" : "warm";
-        return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span></span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
+        const eaOpen = (st.ea || []).filter((e) => e.st === "offen").length, eaOk = (st.ea || []).filter((e) => e.st === "bestanden").length;
+        return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span>${(st.ea || []).length ? `<span class="tag">EA ${eaOk}/${st.ea.length}${eaOpen ? " · " + eaOpen + " offen" : ""}</span>` : ""}${st.klausur ? `<span class="tag">Klausur ${fmtDate(st.klausur)}</span>` : ""}</span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
       }).join("")}</ul>`;
     }).join("");
     show(`${top("Studium")}
@@ -818,8 +843,9 @@
       ${past.length ? `<details class="pastdl"><summary class="small">Vergangene Fristen (${past.length})</summary><ul class="reslist">${past.map((x) => `<li class="muted"><span class="grow">${esc(x.title)}</span><span class="small">${fmtDate(x.to || x.date)}</span></li>`).join("")}</ul></details>` : ""}
       <p class="muted small">Fristen aus deinen Unterlagen (Stand 30.11.2026). Prüfe sie vor dem Handeln auf der FernUni-Website.</p>
 
-      <h2 class="sec">Module (Vollzeit-Studienplan)</h2>
-      <p class="muted small">Plan laut FernUni-Website, Stand 30.11.2026. Tippe ein Modul an, um Status und Note einzutragen.</p>
+      <h2 class="sec">Module</h2>
+      <p class="muted small">Startplan: Vollzeit laut FernUni-Website (Stand 30.11.2026). Tippe ein Modul an für Status, Note, Einsendearbeiten, Klausurtermin und Semester.</p>
+      <div class="row2 tight wrap"><button class="btn small ghost" data-act="planTeil">Teilzeit-Vorschlag (2 Module je Semester)</button><button class="btn small ghost" data-act="planVoll">Vollzeitplan</button></div>
       ${semGroups}`);
     const f = document.getElementById("dlForm");
     if (f) f.addEventListener("submit", (e) => {
@@ -838,11 +864,26 @@
         ${x.editable ? `<div><label class="flabel" for="modName">Name des Wahlpflichtmoduls</label><input id="modName" class="tinput" type="text" value="${esc(st.name || "")}" placeholder="z. B. IT-Governance"></div>` : ""}
         <fieldset class="opts"><legend class="flabel">Status</legend>${STUDY.statuses.map(([v, l]) => `<label class="opt radio"><input type="radio" name="st" value="${v}" ${st.st === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
         <div><label class="flabel" for="modNote">Note (wenn bestanden)</label><input id="modNote" class="tinput" type="text" inputmode="decimal" value="${esc(st.note || "")}" placeholder="z. B. 2,3"></div>
+        <div><label class="flabel" for="modSemSel">Geplantes Semester</label><select id="modSemSel" class="tinput">${Array.from({ length: 12 }, (_, i) => i + 1).map((n) => `<option value="${n}" ${modSem(x) === n ? "selected" : ""}>${n}. Semester (${semName(n)})</option>`).join("")}</select></div>
+        <div><label class="flabel" for="modKl">Klausurtermin</label><input id="modKl" class="tinput" type="date" value="${esc(st.klausur || "")}"></div>
         <button class="btn" type="submit">Speichern</button>
-      </form>`, ".ptitle");
+      </form>
+      <h2 class="sec">Einsendearbeiten</h2>
+      <p class="muted small">Oft Voraussetzung für die Klausurzulassung. Die genauen Regeln stehen in der Modulbeschreibung.</p>
+      <ul class="card reslist">${(st.ea || []).map((e, i) => `<li><span class="grow"><b>EA ${esc(e.label)}</b><span class="muted small block">${e.date ? "Frist " + fmtDate(e.date) : "ohne Frist"}</span></span><select class="tinput mini-sel" data-ea="${i}" aria-label="Status EA ${esc(e.label)}">${[["offen", "offen"], ["bestanden", "bestanden"], ["nicht", "nicht bestanden"]].map(([v, l]) => `<option value="${v}" ${e.st === v ? "selected" : ""}>${l}</option>`).join("")}</select><button class="iconbtn sm" data-act="eaDel" data-id="${i}" aria-label="Einsendearbeit löschen">${icon("trash")}</button></li>`).join("") || `<li class="muted">Noch keine eingetragen</li>`}</ul>
+      <form id="eaForm" class="card dlform"><label class="small" for="eaLabel">Einsendearbeit hinzufügen</label><input id="eaLabel" type="text" placeholder="z. B. 1 oder KE 2" required><div class="row2 tight"><label for="eaDate" class="sr-only">Frist</label><input id="eaDate" type="date"><button class="btn small" type="submit">Hinzufügen</button></div></form>`, ".ptitle");
+    const saveMod = (patch) => { S.mods = S.mods || {}; S.mods[id] = Object.assign({}, modState(id), patch); save(); };
+    document.getElementById("eaForm").addEventListener("submit", (e) => {
+      e.preventDefault(); const lab = document.getElementById("eaLabel").value.trim(); if (!lab) return;
+      saveMod({ ea: (modState(id).ea || []).concat([{ label: lab, date: document.getElementById("eaDate").value || "", st: "offen" }]) }); viewModuleEdit(id);
+    });
+    $app.querySelectorAll("[data-ea]").forEach((sel) => sel.addEventListener("change", () => { const ea = (modState(id).ea || []).slice(); ea[+sel.dataset.ea] = Object.assign({}, ea[+sel.dataset.ea], { st: sel.value }); saveMod({ ea }); toast("Gespeichert."); }));
     document.getElementById("modForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const nst = { st: (document.querySelector('input[name="st"]:checked') || {}).value || "geplant" };
+      const nst = Object.assign({}, modState(id), { st: (document.querySelector('input[name="st"]:checked') || {}).value || "geplant" });
+      delete nst.note; delete nst.name;
+      nst.sem = +document.getElementById("modSemSel").value; if (nst.sem === x.sem) delete nst.sem;
+      nst.klausur = document.getElementById("modKl").value || undefined;
       const note = document.getElementById("modNote").value.trim(); if (note) nst.note = note;
       const nm = document.getElementById("modName"); if (nm && nm.value.trim()) nst.name = nm.value.trim();
       S.mods = S.mods || {}; S.mods[id] = nst; save(); studyEdit = null; toast("Gespeichert."); viewStudy();
@@ -910,6 +951,68 @@
     });
   }
 
+  // ---------- SQL-Spielfeld ----------
+  let pg = { db: "betrieb", conn: null, q: "SELECT * FROM artikel;", out: "" };
+  async function pgRun() {
+    const SQL = await sqlReady();
+    if (!pg.conn) { pg.conn = new SQL.Database(); pg.conn.exec(window.CW_DB.dbs[pg.db].sql); }
+    try { const r = sqlRun(pg.conn, pg.q); pg.out = r.cols.length ? resTable(r, "Ergebnis") : `<p class="small">Ausgeführt. ${pg.conn.getRowsModified()} Zeile(n) geändert.</p>`; }
+    catch (e) { pg.out = `<p class="fb note">SQL-Fehler: ${esc(String(e.message || e))}</p>`; }
+  }
+  function viewPlayground() {
+    const D = window.CW_DB.dbs;
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">SQL-Spielfeld</h2></header>
+      <p class="muted small">Freies Üben ohne Bewertung. Änderungen bleiben, bis du zurücksetzt oder die App schließt.</p>
+      <div class="areas">${Object.entries(D).map(([k, d]) => `<button class="achip${pg.db === k ? " on" : ""}" data-act="pgDb" data-id="${k}">${k === "betrieb" ? "Betrieb" : "Personal"}</button>`).join("")}</div>
+      <details class="schema-d" open><summary>Tabellen</summary>${D[pg.db].html}</details>
+      <label for="pgq" class="sr-only">SQL-Abfrage</label><textarea id="pgq" class="sqlin" rows="6" spellcheck="false" autocapitalize="off" autocorrect="off">${esc(pg.q)}</textarea>
+      <div class="row2"><button class="btn ghost" data-act="pgReset">Zurücksetzen</button><button class="btn" data-act="pgRun">Ausführen</button></div>
+      <div id="pgout" class="pgout" aria-live="polite">${pg.out}</div>`);
+    const ta = document.getElementById("pgq");
+    ta.addEventListener("input", () => (pg.q = ta.value));
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); document.querySelector('[data-act="pgRun"]').click(); } });
+  }
+
+  // ---------- Prompt-Werkstatt ----------
+  const PW_TASKS = [
+    { start: "Schreib was über Excel.", goal: "Du willst eine Erklärung von SVERWEIS bzw. XVERWEIS für deine Arbeit mit Artikellisten." },
+    { start: "Mach mir einen Lernplan.", goal: "Du willst einen 4-Wochen-Plan für die Mathe-Vorbereitung, werktags 30 Minuten." },
+    { start: "Fasse das zusammen.", goal: "Du willst ein Studienheft-Kapitel für die Klausur zusammenfassen lassen." },
+    { start: "Schreib eine Mail an meinen Chef.", goal: "Du willst einen Tag Urlaub für einen Arzttermin beantragen, freundlich und kurz." },
+    { start: "Erklär mir SQL.", goal: "Du kennst SQL aus dem ERP, willst aber JOINs richtig verstehen." },
+    { start: "Ist mein Code gut?", goal: "Du willst Feedback zu einer kleinen C#-Methode und lernen, was besser geht." },
+    { start: "Welche Versicherung brauche ich?", goal: "Du willst einen sachlichen Überblick als Berufstätiger, der bald Vater wird, mit Hinweis, was du prüfen solltest." },
+    { start: "Hilf mir beim Studium.", goal: "Du willst wissen, wie du Einsendearbeiten und Klausurvorbereitung im ersten Semester planst." },
+  ];
+  let pw = { text: "", task: null, res: null };
+  function pwAnalyze(t) {
+    const x = t.toLowerCase(), words = t.trim().split(/\s+/).filter(Boolean).length;
+    const has = (re) => re.test(x);
+    const checks = [
+      ["Rolle", has(/(?:^|[^a-zäöüß])(du bist|als (erfahren|experte|expertin|lehrer|tutor|dozent|coach|berater)|rolle|agiere als|versetze dich)/), "Sag, als wer die KI antworten soll: „Du bist ein erfahrener …“"],
+      ["Aufgabe", has(/(?:^|[^a-zäöüß])(erstell|schreib|erklär|fass|prüf|analysier|liste|vergleich|übersetz|plan|formulier|bewert|nenn|gib mir|zeig|berechne|korrigier|entwirf|frag mich|stell mir)/), "Formuliere klar, was herauskommen soll (erstelle, erkläre, prüfe …)."],
+      ["Kontext", has(/(?:^|[^a-zäöüß])(ich bin|ich habe|ich arbeite|für (mich|meine|meinen|die|den|das)|weil|damit|zielgruppe|hintergrund|zweck|wofür|kenne|vorwissen|anfänger|studium|firma|chef|klausur)/) && words >= 15, "Gib Hintergrund: Wer bist du, wofür brauchst du es, was weißt du schon?"],
+      ["Format", has(/(?:^|[^a-zäöüß])(tabelle|stichpunkt|liste|aufzählung|absätz|absatz|wörter|sätze|satz|format|überschrift|markdown|kurz|ausführlich|schritt für schritt|nummeriert|als e-mail|zeilen|seiten)/), "Lege Form und Länge fest: Tabelle, Stichpunkte, max. 150 Wörter …"],
+      ["Grenzen", has(/(?:^|[^a-zäöüß])(nicht|keine|kein|ohne|vermeide|nur|maximal|höchstens|achte|wichtig:|bitte keine|sag, wenn|wenn du (es )?nicht weißt)/), "Setze Grenzen: Was soll die KI vermeiden? Z. B. „keine Fachbegriffe ohne Erklärung“."],
+    ];
+    const tips = [];
+    if (words < 12) tips.push("Der Prompt ist sehr kurz. Mehr Kontext führt fast immer zu besseren Antworten.");
+    if (has(/(?:^|[^a-zäöüß])(irgendwas|etwas|irgendwie|mal eben|halt|so ungefähr)\b/)) tips.push("Vage Wörter wie „irgendwas“ oder „irgendwie“ durch konkrete Angaben ersetzen.");
+    if (has(/(passwort|iban|kontonummer|ausweisnummer)/)) tips.push("Achtung: Sensible Daten wie Passwörter oder Kontonummern gehören nicht in einen Prompt.");
+    if (words > 40 && !/[<\n]/.test(t)) tips.push("Längere Prompts werden mit Absätzen oder Abschnitten wie <aufgabe>…</aufgabe> übersichtlicher.");
+    return { checks, tips, words, score: checks.filter((c) => c[1]).length };
+  }
+  function viewPromptLab() {
+    const r = pw.res;
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Prompt-Werkstatt</h2></header>
+      <p class="muted small">Schreib einen Prompt und lass ihn auf die 5 Bausteine prüfen (Rolle, Aufgabe, Kontext, Format, Grenzen). Das ist eine einfache Textprüfung nach Stichwörtern, keine echte KI-Bewertung.</p>
+      <div class="card">${pw.task ? `<p class="small"><b>Übungsfall:</b> ${esc(pw.task.goal)}</p><p class="small muted">Ausgangs-Prompt: „${esc(pw.task.start)}“. Schreib eine bessere Version.</p>` : `<p class="small">Freier Modus. Oder hol dir einen Übungsfall:</p>`}<button class="link" data-act="pwTask">${pw.task ? "Anderer Übungsfall" : "Übungsfall geben"}</button></div>
+      <label for="pwt" class="flabel" style="margin-top:12px">Dein Prompt</label><textarea id="pwt" class="tinput" rows="7">${esc(pw.text)}</textarea>
+      <div class="row2"><button class="btn ghost" data-act="pwCopy">Kopieren</button><button class="btn" data-act="pwCheck">Prüfen</button></div>
+      ${r ? `<section class="card" style="margin-top:14px" aria-live="polite"><p><b>${r.score} von 5 Bausteinen erkannt</b> · ${r.words} Wörter</p>${bar(r.score / 5, "Bausteine")}<ul class="reslist">${r.checks.map(([n, ok, tip]) => `<li><span class="tag ${ok ? "good" : "warm"}">${ok ? icon("check") + n : n + " fehlt?"}</span>${ok ? "" : `<span class="small grow">${esc(tip)}</span>`}</li>`).join("")}</ul>${r.tips.length ? `<div class="tip small">${r.tips.map(esc).join("<br>")}</div>` : ""}<p class="small muted">Wenn ein Baustein fälschlich fehlt: Die Prüfung sucht nur nach typischen Wörtern. Entscheidend ist, ob die KI alles weiß, was sie braucht.</p></section>` : ""}`);
+    const ta = document.getElementById("pwt"); ta.addEventListener("input", () => (pw.text = ta.value));
+  }
+
   // ---------- Glossar ----------
   let glossQ = "", glossArea = "";
   function viewGlossar() {
@@ -973,6 +1076,14 @@
       case "weak": startWeak(); break;
       case "area": pathArea = id; setTab("path"); break;
       case "pathArea": pathArea = id; viewPath(); break;
+      case "ordPick": case "ordBack": {
+        if (session.answered) return;
+        const ex = session.items[session.i]; session.ord = session.ord || [];
+        if (act === "ordPick") session.ord.push(+t.dataset.i); else session.ord.splice(+t.dataset.k, 1);
+        document.getElementById("ordbox").innerHTML = ordHtml(ex, session.ord);
+        $app.querySelector('#actions [data-act="check"]').disabled = session.ord.length !== ex.lines.length;
+        break;
+      }
       case "mopt": {
         if (session.answered) return;
         const i = +t.dataset.i; session.multi = session.multi || new Set();
@@ -1007,6 +1118,9 @@
       case "planDay": { const plan = S.weekPlan || [60, 60, 60, 60, 60, 120, 0]; const v = prompt("Geplante Lernminuten für diesen Tag:", plan[+id]); const n = parse(v); if (n >= 0 && n <= 720) { plan[+id] = Math.round(n); S.weekPlan = plan; save(); viewStudy(); } break; }
       case "dlDel": if (confirm("Diese Frist löschen?")) { S.dl = (S.dl || []).filter((x) => x.id !== id); save(); viewStudy(); } break;
       case "modEdit": studyEdit = id; viewStudy(); break;
+      case "eaDel": if (confirm("Diese Einsendearbeit löschen?")) { const st = modState(studyEdit); const ea = (st.ea || []).filter((_, i) => i !== +id); S.mods[studyEdit] = Object.assign({}, st, { ea }); save(); viewModuleEdit(studyEdit); } break;
+      case "planTeil": if (confirm("Alle Module auf einen Teilzeit-Vorschlag mit 2 Modulen je Semester verteilen? Das ist kein offizieller Plan. Du kannst jedes Modul danach einzeln verschieben.")) { S.mods = S.mods || {}; STUDY.modules.forEach((x, i) => { S.mods[x.id] = Object.assign({}, modState(x.id), { sem: Math.floor(i / 2) + 1 }); }); save(); viewStudy(); } break;
+      case "planVoll": if (confirm("Alle Module wieder auf den Vollzeitplan der FernUni setzen?")) { S.mods = S.mods || {}; STUDY.modules.forEach((x) => { const st = Object.assign({}, modState(x.id)); delete st.sem; S.mods[x.id] = st; }); save(); viewStudy(); } break;
       case "modBack": studyEdit = null; viewStudy(); break;
       case "cards": startCards(); break;
       case "cardsManage": sub = viewCardsManage; render(); break;
@@ -1018,6 +1132,14 @@
       case "glossArea": glossArea = id; viewGlossar(); break;
       case "stats": sub = viewStats; render(); break;
       case "subBack": sub = null; render(); break;
+      case "playground": sub = viewPlayground; render(); break;
+      case "promptlab": sub = viewPromptLab; render(); break;
+      case "pwTask": { let t2; do { t2 = PW_TASKS[Math.floor(Math.random() * PW_TASKS.length)]; } while (PW_TASKS.length > 1 && t2 === pw.task); pw.task = t2; pw.text = t2.start; pw.res = null; viewPromptLab(); break; }
+      case "pwCheck": pw.res = pwAnalyze(pw.text || ""); if (pw.res.score >= 4) markDay(); save(); viewPromptLab(); break;
+      case "pwCopy": if (navigator.clipboard) navigator.clipboard.writeText(pw.text || "").then(() => toast("Prompt kopiert. Jetzt in Claude einfügen."), () => toast("Kopieren nicht möglich.")); else toast("Kopieren nicht möglich."); break;
+      case "pgRun": t.disabled = true; pgRun().then(() => { if (sub === viewPlayground) viewPlayground(); }).catch(() => toast("SQL-Umgebung konnte nicht geladen werden. Beim ersten Mal braucht sie Internet.")); break;
+      case "pgReset": if (pg.conn) { pg.conn.close(); pg.conn = null; } pg.out = ""; toast("Datenbank zurückgesetzt."); viewPlayground(); break;
+      case "pgDb": if (pg.conn) { pg.conn.close(); pg.conn = null; } pg.db = id; pg.out = ""; pg.q = id === "personal" ? "SELECT * FROM mitarbeiter;" : "SELECT * FROM artikel;"; viewPlayground(); break;
       case "reset":
         if (confirm("Wirklich den gesamten Lernstand löschen? Das kann nicht rückgängig gemacht werden.")) { S = fresh(); save(); toast("Lernstand gelöscht."); render(); }
         break;

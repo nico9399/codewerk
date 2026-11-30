@@ -100,4 +100,9 @@ window.CW_GLOSSAR = [
   ["db", "Normalisierung", "Schrittweises Zerlegen von Tabellen, um Redundanz und Anomalien zu vermeiden (1. bis 3. NF)."],
   ["db", "SQL-Injection", "Angriff, bei dem Eingaben als SQL-Befehl ausgeführt werden; Schutz durch Parameter."],
   ["db", "UML-Klassendiagramm", "Zeigt Klassen mit Attributen und Methoden sowie Beziehungen (Assoziation, Vererbung, Komposition)."],
+  ["db", "NULL", "Kein Wert, sondern „unbekannt“; prüfen mit IS NULL, ersetzen mit COALESCE."],
+  ["db", "View", "Gespeicherte Abfrage, die sich wie eine Tabelle nutzen lässt."],
+  ["db", "Index", "Verzeichnis, mit dem die Datenbank Zeilen schneller findet; kostet Speicher und Schreibzeit."],
+  ["db", "Transaktion", "Mehrere Änderungen, die ganz oder gar nicht ausgeführt werden (BEGIN, COMMIT, ROLLBACK; ACID)."],
+  ["db", "Self-Join", "Eine Tabelle wird mit sich selbst verbunden, z. B. Mitarbeiter und Vorgesetzte."],
 ];

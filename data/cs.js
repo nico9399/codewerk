@@ -135,6 +135,24 @@
         mc("Zugriff auf zahlen[5] in einem Array. Welche Laufzeit?", ["O(1)", "O(n)", "O(log n)", "O(n²)"], "Direkter Zugriff über den Index ist konstant schnell."),
       ]);
     },
+    csFill() {
+      const cases = [
+        () => { const n = R(5, 12); return { code: `int summe = 0;\nfor (int i = 1; i ___ ${n}; i++)\n    summe += i;\n// summe soll 1 + 2 + … + ${n} sein`, right: "<=", wrong: ["<", ">=", "=="], why: `Mit &lt;= läuft i bis einschließlich ${n}. Mit &lt; würde ${n} fehlen.` }; },
+        () => ({ code: `int x = 14;\nif (x ___ 2 == 0)\n    Console.WriteLine("gerade");`, right: "%", wrong: ["/", "*", "+"], why: "Der Rest (%) bei Division durch 2 ist bei geraden Zahlen 0." }),
+        () => ({ code: `___ preis = 19.99m;\n// Geldbetrag ohne Rundungsfehler`, right: "decimal", wrong: ["int", "bool", "string"], why: "decimal rechnet genau, das m am Ende markiert eine decimal-Zahl." }),
+        () => ({ code: `string name = "Nico";\nConsole.WriteLine("Hallo " ___ name);`, right: "+", wrong: ["-", "*", "&&"], why: "Texte werden mit + verbunden." }),
+        () => ({ code: `int[] werte = { 4, 9, 2 };\nint letzter = werte[___];`, right: "werte.Length - 1", wrong: ["werte.Length", "3", "-1"], why: "Der letzte Index ist Length − 1 (hier 2)." }),
+        () => ({ code: `static ___ Verdoppeln(int x)\n{\n    return x * 2;\n}`, right: "int", wrong: ["void", "string", "bool"], why: "Die Methode gibt eine ganze Zahl zurück, also Rückgabetyp int. void hieße: gibt nichts zurück." }),
+        () => ({ code: `bool aufLager = bestand > 0 ___ gesperrt == false;\n// auf Lager UND nicht gesperrt`, right: "&&", wrong: ["||", "==", "!"], why: "&& ist das logische Und." }),
+        () => ({ code: `while (versuche ___ 3)\n{\n    versuche++;\n}\n// genau 3 Durchläufe, Start bei 0`, right: "<", wrong: ["<=", ">", "!="], why: "Bei Start 0 und &lt; 3 laufen 0, 1, 2: genau 3 Durchläufe." }),
+        () => ({ code: `Artikel a = ___ Artikel();`, right: "new", wrong: ["create", "class", "this"], why: "Objekte werden mit new erzeugt." }),
+        () => ({ code: `static int Fak(int n)\n{\n    if (n <= 1) ___ 1;\n    return n * Fak(n - 1);\n}`, right: "return", wrong: ["break", "continue", "exit"], why: "Der Abbruchfall gibt mit return direkt 1 zurück." }),
+        () => ({ code: `class Gabelstapler ___ Fahrzeug\n{\n}\n// Gabelstapler erbt von Fahrzeug`, right: ":", wrong: ["extends", "->", "="], why: "In C# steht für Vererbung ein Doppelpunkt (Java nutzt extends)." }),
+        () => ({ code: `List<string> namen = new List<string>();\nnamen.___("Lea");`, right: "Add", wrong: ["Push", "Append", "Insert()"], why: "Listen bekommen mit Add ein neues Element." }),
+      ];
+      const c = pick(cases)();
+      return mcU(`Was gehört in die Lücke ___?${code(c.code)}`, `<code>${esc(c.right)}</code>`, c.wrong.map((w) => `<code>${esc(w)}</code>`), c.why);
+    },
     csBinSearch() {
       const arr = Array.from(new Set(Array.from({ length: 15 }, () => R(1, 99)))).sort((a, b) => a - b);
       const target = pick(arr); let lo = 0, hi = arr.length - 1, steps = 0;
@@ -234,6 +252,25 @@
         ], ["csBigO", "csBinSearch", "csBigO", "csWhile", "csBinSearch", "csBigO",
           mc("Warum funktioniert die binäre Suche nur auf sortierten Daten?", ["Nur dann weiß man, in welcher Hälfte der Wert liegen muss", "Weil sie sonst zu schnell ist", "Weil unsortierte Daten verboten sind", "Sie funktioniert immer"], "Die Entscheidung links/rechts setzt Sortierung voraus."),
           "csBinSearch"]),
+      ],
+    },
+    {
+      id: "c6", title: "Code selbst zusammenbauen", desc: "Zeilen ordnen und Lücken füllen: der Schritt vom Lesen zum Schreiben", exam: true,
+      lessons: [
+        L("c6-ordnen", "Code in die richtige Reihenfolge", [
+          { h: "So funktioniert es", html: `<p>Du bekommst die Zeilen eines Programms durcheinander. Tippe sie in der richtigen Reihenfolge an. Tippst du eine gewählte Zeile erneut an, wandert sie zurück.</p><p>So übst du den <b>Aufbau</b> von Programmen, ohne dich um Tippfehler zu kümmern.</p>` },
+          { h: "Worauf achten?", html: `<ol><li>Variablen müssen <b>vor</b> ihrer Nutzung deklariert sein.</li><li>Zu jeder öffnenden <b>{</b> gehört eine schließende <b>}</b>.</li><li>Die Einrückung zeigt, was in einem Block steht.</li><li>Ausgaben nach einer Schleife stehen <b>nach</b> der schließenden Klammer.</li></ol>` },
+        ], [
+          { t: "order", q: "Bringe die Zeilen in die richtige Reihenfolge: Das Programm soll die Summe von 1 bis 10 ausgeben.", lines: ["int summe = 0;", "for (int i = 1; i <= 10; i++)", "{", "    summe += i;", "}", "Console.WriteLine(summe);"], sol: "Erst die Variable anlegen, dann die Schleife mit ihrem Block, zum Schluss die Ausgabe." },
+          { t: "order", q: "Ordne die Zeilen: Wenn der Bestand unter 10 liegt, soll „Nachbestellen“ ausgegeben werden, sonst „OK“.", lines: ["int bestand = 7;", "if (bestand < 10)", "    Console.WriteLine(\"Nachbestellen\");", "else", "    Console.WriteLine(\"OK\");"], sol: "Variable, Bedingung, Anweisung für wahr, else, Anweisung für falsch." },
+          { t: "order", q: "Ordne die Zeilen zu einer Methode, die das Maximum zweier Zahlen zurückgibt.", lines: ["static int Max(int a, int b)", "{", "    if (a > b)", "        return a;", "    return b;", "}"], sol: "Methodenkopf, Block öffnen, Vergleich, beide return-Fälle, Block schließen." },
+          { t: "order", q: "Ordne die Zeilen: Alle Zahlen eines Arrays ausgeben, die gerade sind.", lines: ["int[] zahlen = { 3, 8, 5, 12 };", "foreach (int z in zahlen)", "{", "    if (z % 2 == 0)", "        Console.WriteLine(z);", "}"], sol: "Array anlegen, foreach-Schleife, darin die Prüfung mit Modulo." },
+          { t: "order", q: "Ordne die Zeilen: Zählen, wie oft eine Zahl halbiert werden kann, bis sie 1 ist.", lines: ["int x = 64;", "int schritte = 0;", "while (x > 1)", "{", "    x = x / 2;", "    schritte++;", "}", "Console.WriteLine(schritte);"], sol: "Beide Variablen zuerst, dann die while-Schleife, die Ausgabe nach dem Block." },
+          { t: "order", q: "Ordne die Zeilen zu einer Klasse mit Feld und Methode.", lines: ["class Konto", "{", "    public decimal Saldo;", "    public void Einzahlen(decimal betrag)", "    {", "        Saldo += betrag;", "    }", "}"], sol: "Klassenkopf, Block, Feld, Methodenkopf, Methodenblock, Blöcke schließen." },
+        ]),
+        L("c6-luecken", "Lücken im Code füllen", [
+          { h: "Lückentexte", html: `<p>Hier fehlt im Code ein Stück (markiert mit <code>___</code>). Wähle, was dort stehen muss, damit das Programm tut, was es soll.</p><p>Das trainiert genau die Stellen, an denen Anfänger oft Fehler machen: Bedingungen, Grenzen, Datentypen.</p>` },
+        ], ["csFill", "csFill", "csFill", "csFill", "csFill", "csFill", "csFill", "csFill"]),
       ],
     },
   ];

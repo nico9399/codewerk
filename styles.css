@@ -398,3 +398,17 @@ textarea.tinput { resize: vertical; }
 .ktimer { position: sticky; top: 0; z-index: 5; margin: -6px 0 8px; display: flex; gap: 6px; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-text); border-radius: 12px; padding: 6px 12px; font-size: .9375rem; }
 .ktimer .ic { width: 18px; height: 18px; }
 .card.row .tag { margin: 0 4px 0 0; }
+.pgout { margin-top: 14px; }
+.ordsel { list-style: decimal; margin: 0 0 12px; padding: 10px 10px 10px 34px; min-height: 56px; border: 2px dashed var(--line); border-radius: 14px; background: var(--bg); }
+.ordsel.ok { border: 2px solid var(--good); } .ordsel.bad { border: 2px solid var(--bad); }
+.ordsel li + li { margin-top: 6px; }
+.ordempty { list-style: none; margin-left: -24px; }
+.ordpool { display: grid; gap: 8px; }
+.ordline { display: block; width: 100%; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); white-space: pre; overflow-x: auto; }
+.ordline code { background: none; padding: 0; font-size: .9375rem; }
+.ordsel .ordline { background: var(--accent-soft); border-color: transparent; }
+.ordline:disabled { cursor: default; }
+.row2.wrap { flex-wrap: wrap; margin: 4px 0 6px; }
+.mini-sel { width: auto; min-height: 40px; padding: 6px 8px; font-size: .875rem; }
+select.tinput { appearance: auto; }
+.lrow .tag + .tag { margin-left: 6px; }
