@@ -7,6 +7,7 @@
   const AREAS = window.CW_AREAS;
   const MATHE = AREAS.find((a) => a.id === "mathe");
   const areaById = (id) => AREAS.find((a) => a.id === id);
+  const PL_T = MATHE.placement.topics.length, PL_N = MATHE.placement.topics.reduce((n, t) => n + t.q.length, 0);
 
   // Bereiche, die in späteren Schritten kommen
   const PLANNED = [];
@@ -213,7 +214,7 @@
   function heroFor(area) {
     const nl = nextLesson(area.id);
     if (area.id === "mathe" && !S.place) {
-      return `<section class="hero"><p class="eyebrow">Erster Schritt</p><h2>Mathe-Einstufungstest</h2><p>28 Aufgaben aus 14 Themen, ca. 15–20 Minuten. Danach weißt du, wo deine Lücken sind, und bekommst deinen Lernpfad.</p><button class="btn inv" data-act="placement">Test starten</button><button class="link inv-link" data-act="skipPlacement">Erst mal ohne Test lernen</button></section>`;
+      return `<section class="hero"><p class="eyebrow">Erster Schritt</p><h2>Mathe-Einstufungstest</h2><p>${PL_N} Aufgaben aus ${PL_T} Themen, ca. 20 Minuten. Danach weißt du, wo deine Lücken sind, und bekommst deinen Lernpfad.</p><button class="btn inv" data-act="placement">Test starten</button><button class="link inv-link" data-act="skipPlacement">Erst mal ohne Test lernen</button></section>`;
     }
     if (nl) {
       const st = area.id === "mathe" ? topicState(nl.topic) : null;
@@ -221,6 +222,21 @@
       return `<section class="hero"><p class="eyebrow">Weiter lernen · ${area.short}</p><h2>${nl.title}</h2><p>${nl.unit.title} · ${nl.learn.length} Erklärungen, ${nEx} Aufgaben${st === "auffrischen" ? " · laut Test: auffrischen" : st === "lernen" ? " · laut Test: neu lernen" : ""}</p><button class="btn inv" data-act="lesson" data-id="${nl.id}">Lektion starten</button></section>`;
     }
     return `<section class="hero"><p class="eyebrow">${area.short}</p><h2>Alle verfügbaren Lektionen geschafft</h2><p>Halte das Wissen frisch mit gemischtem Training. Weitere Inhalte folgen.</p><button class="btn inv" data-act="mixed">Gemischt üben</button></section>`;
+  }
+  function todayCard() {
+    const rows = [];
+    const plan = S.weekPlan || [60, 60, 60, 60, 60, 120, 0], di = (new Date().getDay() + 6) % 7;
+    const minToday = (S.sessions || []).filter((x) => x.d === today()).reduce((a, x) => a + x.min, 0);
+    const ansToday = ((S.log || {})[today()] || {}).n || 0;
+    if (plan[di]) rows.push(`<li>${icon("cal", "tint")}<span class="grow">Lernzeit heute <b>${minToday} von ${plan[di]} min</b>${ansToday ? ` · ${ansToday} Antworten` : ""}</span><button class="link sm" data-act="tab" data-tab="study">Timer</button></li>`);
+    const cs = cardStats(); const nCards = cs.due.length + Math.min(cs.newLeft, cs.fresh0.length);
+    if (nCards) rows.push(`<li>${icon("book", "tint")}<span class="grow"><b>${nCards} Karteikarten</b> ${cs.due.length ? `(${cs.due.length} fällig)` : "neu"}</span><button class="link sm" data-act="cards">Los</button></li>`);
+    const w = weakList();
+    if (w.length) rows.push(`<li>${icon("redo", "tint")}<span class="grow"><b>Schwächen:</b> ${esc([...new Set(w.map((x) => x.lesson.title))].slice(0, 2).join(", "))}</span><button class="link sm" data-act="weak">Üben</button></li>`);
+    const dl = allDeadlines().find((x) => x.date >= today() && daysUntil(x.date) <= 21);
+    if (dl) rows.push(`<li>${icon("target", "tint")}<span class="grow"><b>${esc(dl.title)}</b> · ${daysUntil(dl.date) === 0 ? "heute" : "in " + daysUntil(dl.date) + " Tagen"}</span></li>`);
+    if (!rows.length) return "";
+    return `<section class="card today"><h2 class="sec0">Heute dran</h2><ul>${rows.join("")}</ul></section>`;
   }
   function viewHome() {
     const focus = areaById(S.focus) || MATHE;
@@ -231,6 +247,7 @@
     const mist = S.mist.length;
     show(`${top("Codewerk", streakChip())}
       ${heroFor(focus)}
+      ${todayCard()}
       ${onl ? `<button class="card row next2" data-act="lesson" data-id="${onl.id}">${icon(other.icon || "math", "tint")}<span class="grow"><span class="muted small block">Auch dran · ${other.short}</span><b>${onl.title}</b></span>${icon("chev", "chev")}</button>` : ""}
       <section class="grid2">
         <div class="card stat"><span class="big">${d > 0 ? d : 0}</span><span class="muted small">Tage bis Studienstart (1. April 2027)</span></div>
@@ -264,7 +281,7 @@
         <ol class="lessons">${u.lessons.map((l, i) => {
           const st = S.les[l.id]; const ts = area.id === "mathe" ? topicState(l.topic) : null;
           const ns = scored(l).length;
-          const badge = st?.done ? `<span class="tag good">${icon("check")}Geschafft · ${st.best}/${ns}</span>`
+          const badge = st?.done ? `<span class="tag good">${icon("check")}Geschafft · ${st.best}/${st.n || ns}</span>`
             : rec && rec.id === l.id ? `<span class="tag acc">Empfohlen</span>`
             : ts === "sicher" ? `<span class="tag">Test: sicher</span>` : ts === "auffrischen" ? `<span class="tag warm">Test: auffrischen</span>` : "";
           return `<li><button class="lrow${st?.done ? " done" : ""}" data-act="lesson" data-id="${l.id}"><span class="num" aria-hidden="true">${st?.done ? icon("check") : i + 1}</span><span class="grow"><b>${l.title}</b>${badge}</span>${icon("chev", "chev")}</button></li>`;
@@ -285,11 +302,14 @@
       <div class="stack">
         <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
         ${(() => { const cs = cardStats(); return `<button class="card row" data-act="cards">${icon("book", "tint")}<span class="grow"><b>Karteikarten</b><span class="muted small block">${cs.due.length} fällig · ${cs.newLeft ? Math.min(cs.newLeft, cs.fresh0.length) + " neue heute" : "Neue Karten morgen wieder"} · ${cs.known}/${cs.cards.length} sicher</span></span>${icon("chev", "chev")}</button><button class="link" data-act="cardsManage">Eigene Karten verwalten</button>`; })()}
+        ${(() => { const w = weakList(); return `<button class="card row" data-act="weak" ${w.length ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Schwächen-Training</b><span class="muted small block">${w.length ? `${[...new Set(w.map((x) => x.lesson.title))].length} Themen mit unter 65 % richtig` : "Wird aktiv, sobald die App Schwächen erkennt"}</span></span>${icon("chev", "chev")}</button>`; })()}
         <button class="card row" data-act="mistakes" ${S.mist.length ? "" : "disabled"}>${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${S.mist.length ? `${S.mist.length} ${S.mist.length === 1 ? "Aufgabe" : "Aufgaben"}. Richtig gelöst verschwinden sie.` : "Keine offenen Fehler"}</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placementResult" ${S.place && S.place.res ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Ergebnis Einstufungstest</b><span class="muted small block">${S.place && S.place.date ? "Vom " + new Date(S.place.date).toLocaleDateString("de-DE") : "Noch nicht gemacht"}</span></span>${icon("chev", "chev")}</button>
       </div>
+      <h2 class="sec">Probeklausuren</h2>
+      <div class="stack">${KLAUS.map((k) => { const h = (S.klaus && S.klaus[k.id]) || []; const last = h[h.length - 1]; return `<button class="card row" data-act="klausur" data-id="${k.id}">${icon("target", "tint")}<span class="grow"><b>${esc(k.title)}</b><span class="muted small block">${k.n} Aufgaben · ${k.min} Min.${last ? ` · zuletzt ${Math.round(last.c / last.n * 100)} %` : ""}</span></span>${icon("chev", "chev")}</button>`; }).join("")}</div>
       ${AREAS.map((a) => `<h2 class="sec">Gezielt üben · ${a.short}</h2>
-      <div class="stack">${allLessons(a.id).map((l) => `<button class="card row slim" data-act="drill" data-id="${l.id}"><span class="grow">${l.title}</span>${icon("chev", "chev")}</button>`).join("")}</div>`).join("")}`);
+      <div class="stack">${allLessons(a.id).map((l) => `<button class="card row slim" data-act="drill" data-id="${l.id}"><span class="grow">${l.title}</span>${S.les[l.id]?.done ? `<span class="tag good">Vertiefen</span>` : ""}${icon("chev", "chev")}</button>`).join("")}</div>`).join("")}`);
   }
 
   // ---------- Mehr ----------
@@ -298,7 +318,7 @@
       <div class="stack">
         <button class="card row" data-act="stats">${icon("mix", "tint")}<span class="grow"><b>Statistik</b><span class="muted small block">Antworten, Lernzeit, Serien, Fortschritt</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="glossar">${icon("book", "tint")}<span class="grow"><b>Glossar</b><span class="muted small block">${(window.CW_GLOSSAR || []).length} Fachbegriffe mit Suche</span></span>${icon("chev", "chev")}</button>
-        <button class="card row" data-act="placement">${icon("target", "tint")}<span class="grow"><b>Einstufungstest ${S.place && S.place.res ? "wiederholen" : "machen"}</b><span class="muted small block">28 Aufgaben, neue Zahlen</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="placement">${icon("target", "tint")}<span class="grow"><b>Einstufungstest ${S.place && S.place.res ? "wiederholen" : "machen"}</b><span class="muted small block">${PL_N} Aufgaben, neue Zahlen</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="export">${icon("save", "tint")}<span class="grow"><b>Sicherung speichern</b><span class="muted small block">Lernstand als Datei sichern</span></span></button>
         <label class="card row" for="importFile">${icon("load", "tint")}<span class="grow"><b>Sicherung laden</b><span class="muted small block">Lernstand aus Datei wiederherstellen</span></span></label>
         <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
@@ -352,33 +372,99 @@
   }
   function endSession() { setTab(tab); }
 
+  const exL = (spec, area, lid) => { const e = makeEx(spec, area); e._l = lid; return e; };
   function startLesson(id) {
     const l = lessonById(id); if (!l) return;
     S.focus = l.area.id; save();
-    startSession({ kind: "lesson", title: l.title, lessonId: id, areaId: l.area.id, learn: l.learn, items: l.ex.map((e) => makeEx(e, l.area)) });
+    const gens = l.ex.filter((e) => typeof e === "string");
+    const items = l.ex.filter((e) => typeof e === "string" || e.t !== "mission").map((e) => exL(e, l.area, l.id));
+    // Lektionen mit Zufallsaufgaben bekommen 4 Zusatzaufgaben (12 statt 8)
+    if (gens.length) { const extra = shuffle(gens).slice(0, 4); while (extra.length < 4) extra.push(gens[extra.length % gens.length]); items.push(...extra.map((g) => exL(g, l.area, l.id))); }
+    l.ex.filter((e) => typeof e !== "string" && e.t === "mission").forEach((e) => items.push(exL(e, l.area, l.id)));
+    startSession({ kind: "lesson", title: l.title, lessonId: id, areaId: l.area.id, learn: l.learn, items });
   }
   function startDrill(id) {
+    // „Vertiefen“: 8 Aufgaben dieser Lektion + 4 aus früheren Lektionen derselben Einheit (verschränktes Üben)
     const l = lessonById(id); if (!l) return;
-    const gens = l.ex.filter((e) => typeof e === "string");
-    const fixed = l.ex.filter((e) => typeof e !== "string" && e.t !== "mission");
-    const items = gens.length ? Array.from({ length: 8 }, (_, i) => makeEx(gens[i % gens.length], l.area)) : fixed.map((e) => makeEx(e, l.area));
-    startSession({ kind: "drill", title: l.title, drillId: id, items: shuffle(items) });
+    const unitLs = l.unit.lessons, idx = unitLs.findIndex((x) => x.id === id), earlier = unitLs.slice(0, idx);
+    const own = l.ex.filter((e) => typeof e === "string" || e.t !== "mission");
+    const gens = own.filter((e) => typeof e === "string");
+    const base = gens.length ? Array.from({ length: 8 }, (_, i) => gens[i % gens.length]) : shuffle(own).slice(0, 8);
+    const items = base.map((e) => exL(e, l.area, l.id));
+    const pool = earlier.flatMap((x) => scored(x).map((e) => [e, x.id]));
+    shuffle(pool).slice(0, 4).forEach(([e, lid]) => items.push(exL(e, l.area, lid)));
+    startSession({ kind: "drill", title: "Vertiefen: " + l.title, drillId: id, items: shuffle(items) });
   }
   function startMixed() {
     const ls = allLessons().filter((l) => S.les[l.id]?.done);
     if (!ls.length) return toast("Schaffe zuerst eine Lektion.");
-    const pool = ls.flatMap((l) => scored(l).map((e) => [e, l.area]));
+    const pool = ls.flatMap((l) => scored(l).map((e) => [e, l]));
     const picked = shuffle(pool).slice(0, 10);
-    const items = Array.from({ length: Math.min(10, Math.max(picked.length, 10)) }, (_, i) => { const [e, a] = picked[i % picked.length]; return makeEx(e, a); });
+    const items = Array.from({ length: 10 }, (_, i) => { const [e, l] = picked[i % picked.length]; return exL(e, l.area, l.id); });
     startSession({ kind: "mixed", title: "Gemischtes Training", items });
   }
   function startExam(unitId) {
     const area = AREAS.find((a) => a.units.some((u) => u.id === unitId));
     const unit = area.units.find((u) => u.id === unitId);
     const src = unit.master ? area.units.filter((u) => !u.master) : [unit];
-    const pool = src.flatMap((u) => u.lessons.flatMap((l) => scored(l)));
-    const items = shuffle(pool).slice(0, unit.master ? 20 : 10).map((e) => makeEx(e, area));
+    const pool = src.flatMap((u) => u.lessons.flatMap((l) => scored(l).map((e) => [e, l.id])));
+    const items = shuffle(pool).slice(0, unit.master ? 20 : 10).map(([e, lid]) => exL(e, area, lid));
     startSession({ kind: "exam", title: unit.master ? "Meisterprüfung" : "Prüfung " + unit.title.split("·")[0].trim(), unitId, passMin: unit.master ? 0.85 : 0.8, items });
+  }
+  // ---------- Probeklausuren ----------
+  const KLAUS = window.CW_KLAUSUREN || [];
+  function startKlausur(id) {
+    const k = KLAUS.find((x) => x.id === id); if (!k) return;
+    const pool = [];
+    for (const [aid, units] of k.from) { const area = areaById(aid); area.units.filter((u) => units.includes(u.id)).forEach((u) => u.lessons.forEach((l) => scored(l).filter((e) => typeof e === "string" || e.t !== "sql").forEach((e) => pool.push([e, area, l.id])))); }
+    // je Lektion höchstens 2 Aufgaben, damit die Klausur breit streut
+    const per = {}, picked = [];
+    for (const it of shuffle(pool)) { if ((per[it[2]] || 0) >= 2) continue; per[it[2]] = (per[it[2]] || 0) + 1; picked.push(it); if (picked.length >= k.n) break; }
+    const items = picked.map(([e, a, lid]) => exL(e, a, lid));
+    startSession({ kind: "klausur", title: "Probeklausur " + k.id, klausurId: id, phase: "kintro", items, deadline: null });
+  }
+  let kTimer = null;
+  function kTick() {
+    clearInterval(kTimer);
+    kTimer = setInterval(() => {
+      const s = session; if (!s || s.kind !== "klausur" || !s.deadline || s.phase === "end") { clearInterval(kTimer); return; }
+      const left = Math.max(0, s.deadline - Date.now());
+      const el = document.getElementById("ktime"); if (el) el.textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+      if (left <= 0) { clearInterval(kTimer); for (let i = 0; i < s.items.length; i++) if (s.results[i] == null) s.results[i] = false; s.timeUp = true; s.phase = "end"; finish(); renderSession(); }
+    }, 1000);
+  }
+  // ---------- Schwächen ----------
+  const genLesson = {};
+  AREAS.forEach((a) => a.units.forEach((u) => u.lessons.forEach((l) => l.ex.forEach((e) => { if (typeof e === "string" && !genLesson[e]) genLesson[e] = l; }))));
+  function perfKey(ex) { return ex.gen ? "g:" + ex.gen : ex._l ? "l:" + ex._l : null; }
+  function notePerf(ex, ok) {
+    const k = perfKey(ex); if (!k) return;
+    S.perf = S.perf || {}; const p0 = S.perf[k] || { n: 0, ok: 0 };
+    // gleitend: ältere Ergebnisse zählen weniger
+    p0.n = p0.n * 0.85 + 1; p0.ok = p0.ok * 0.85 + (ok ? 1 : 0); p0.t = today(); S.perf[k] = p0;
+  }
+  function weakList() {
+    const out = [];
+    for (const [k, p0] of Object.entries(S.perf || {})) {
+      if (p0.n < 2.5 || p0.ok / p0.n >= 0.65) continue;
+      let lesson, spec, area;
+      if (k.startsWith("g:")) { spec = k.slice(2); lesson = genLesson[spec] && lessonById(genLesson[spec].id); }
+      else lesson = lessonById(k.slice(2));
+      if (!lesson) continue;
+      out.push({ k, spec, lesson, area: lesson.area, rate: p0.ok / p0.n });
+    }
+    return out.sort((x, y) => x.rate - y.rate);
+  }
+  function startWeak() {
+    const w = weakList().slice(0, 5);
+    if (!w.length) return toast("Gerade keine Schwächen erkannt. Stark!");
+    const items = [];
+    for (let i = 0; items.length < 10 && i < 30; i++) {
+      const x = w[i % w.length];
+      if (x.spec) items.push(exL(x.spec, x.area, x.lesson.id));
+      else { const pool = scored(x.lesson).filter((e) => typeof e !== "string"); if (pool.length) items.push(exL(pool[Math.floor(Math.random() * pool.length)], x.area, x.lesson.id)); }
+    }
+    startSession({ kind: "weak", title: "Schwächen-Training", items: shuffle(items) });
   }
   function startMistakes() {
     if (!S.mist.length) return toast("Keine offenen Fehler.");
@@ -395,9 +481,17 @@
     const s = session;
     if (s.kind === "cards") return renderCard();
     const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span></header>`;
+    if (s.phase === "kintro") {
+      const k = KLAUS.find((x) => x.id === s.klausurId);
+      return show(`${head("Start", 0)}<section class="card prose"><h2 class="ptitle">Probeklausur ${esc(k.title)}</h2>
+        <p><b>${s.items.length} Aufgaben · ${k.min} Minuten.</b> ${esc(k.note)}</p>
+        <p>Wie in der echten Klausur gibt es während der Bearbeitung <b>keine Rückmeldung</b>. Die Auswertung kommt am Ende.</p>
+        <p class="muted small">Das ist ein Übungsformat dieser App, keine offizielle Klausur. Echte Klausuren können anders aufgebaut sein, z. B. mit Rechenwegen und offenen Aufgaben.</p></section>
+        <button class="btn" data-act="kbegin">Klausur starten</button>`, ".ptitle");
+    }
     if (s.phase === "intro") {
       return show(`${head("Start", 0)}<section class="card prose"><h2 class="ptitle">Einstufungstest Mathe</h2>
-        <p>Du bekommst 28 Aufgaben aus 14 Themen, vom Bruchrechnen bis zu Ableitungen und Logik. Danach empfiehlt dir die App, wo du anfangen sollst.</p>
+        <p>Du bekommst ${PL_N} Aufgaben aus ${PL_T} Themen, vom Bruchrechnen bis zu Ableitungen, Logik und Wahrscheinlichkeit. Danach empfiehlt dir die App, wo du anfangen sollst.</p>
         <p>Rechne auf Papier mit, ein Taschenrechner ist erlaubt (bei Logarithmen und Zinseszins nötig).</p>
         <p><b>Ehrlich bleiben:</b> Wenn du etwas nicht weißt, tippe auf „Weiß ich nicht“. Raten verfälscht deinen Lernpfad.</p>
         <button class="btn" data-act="begin">Los geht's</button>`, ".ptitle");
@@ -413,6 +507,7 @@
     const offset = s.learn ? s.learn.length : 0;
     const total = offset + s.items.length;
     const label = `Aufgabe ${s.i + 1}/${s.items.length}`;
+    const kLeft = s.kind === "klausur" && s.deadline ? Math.max(0, s.deadline - Date.now()) : null;
     let inputHtml;
     if (ex.t === "mc") {
       inputHtml = `<fieldset class="opts"><legend class="sr-only">Antwort auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</fieldset>`;
@@ -427,12 +522,12 @@
       inputHtml = `<label for="ans" class="sr-only">Deine Antwort</label><div class="ansrow"><input id="ans" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${ex.t === "frac" ? "z. B. 3/4" : "Antwort"}">${ex.unit ? `<span class="aunit">${ex.unit}</span>` : ""}</div>
         <div class="keys" aria-label="Sonderzeichen"><button data-key="-" aria-label="Minus">−</button><button data-key="/" aria-label="Bruchstrich">/</button><button data-key="," aria-label="Komma">,</button></div>`;
     }
-    show(`${head(label, (offset + s.i) / total)}
+    show(`${kLeft != null ? `<p class="ktimer" role="timer">${icon("cal")}Restzeit <b id="ktime">${Math.floor(kLeft / 60000)}:${String(Math.floor(kLeft / 1000) % 60).padStart(2, "0")}</b></p>` : ""}${head(label, (offset + s.i) / total)}
       <section class="card qcard"><p class="eyebrow dark">${esc(s.title)}${s.kind === "placement" ? " · " + esc(MATHE.placement.topics.find((t) => t.id === ex._topic).name) : ""}</p>
         <div class="q${ex.t === "mission" ? " mission" : ""}" role="heading" aria-level="2" tabindex="-1">${ex.q}</div>${inputHtml}
         <div id="fb" class="fb" aria-live="polite"></div></section>
       <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" ? "disabled" : ""}>Prüfen</button>
-      <button class="link center block" data-act="idk">Weiß ich nicht</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
+      <button class="link center block" data-act="idk">${s.kind === "klausur" ? "Überspringen" : "Weiß ich nicht"}</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
     const inp = document.getElementById("ans");
     if (inp) {
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && (inp.tagName !== "TEXTAREA" || e.ctrlKey || e.metaKey)) { e.preventDefault(); doCheck(); } });
@@ -469,7 +564,11 @@
     const s = session;
     if (res.invalid) { feedback(res); return; }
     s.answered = res; s.results[s.i] = res.ok;
-    logAnswer(res.ok);
+    logAnswer(res.ok); notePerf(ex, res.ok);
+    if (s.kind === "klausur") {
+      if (!res.ok) { const copy = JSON.parse(JSON.stringify(ex)); S.mist.unshift({ id: Date.now() + "-" + s.i, ex: copy, from: s.title, date: today() }); S.mist = S.mist.slice(0, 60); }
+      markDay(); save(); nextItem(); return;
+    }
     // Fehler merken bzw. entfernen
     if (s.kind === "mistakes") {
       if (res.ok) S.mist = S.mist.filter((x) => x.id !== ex._mid);
@@ -526,10 +625,13 @@
     s.score = c; s.n = n;
     if (s.kind === "lesson") {
       const st = S.les[s.lessonId] || { done: false, best: 0, tries: 0 };
-      st.tries++; st.best = Math.max(st.best, c); st.last = today();
+      st.tries++; st.n = n; st.best = Math.max(Math.min(st.best, n), c); st.last = today();
       s.passed = n === 0 || c / n >= 0.7;
       if (s.passed && !st.done) { st.done = true; st.date = today(); s.firstPass = true; }
       S.les[s.lessonId] = st;
+      S.xp += c;
+    } else if (s.kind === "klausur") {
+      S.klaus = S.klaus || {}; (S.klaus[s.klausurId] = S.klaus[s.klausurId] || []).push({ d: today(), c, n });
       S.xp += c;
     } else if (s.kind === "exam") {
       const st = S.exams[s.unitId] || { passed: false, best: 0, n };
@@ -548,6 +650,7 @@
   function renderEnd() {
     const s = session; const c = s.score, n = s.n;
     if (s.kind === "placement") return renderPlacementResult(true);
+    if (s.kind === "klausur") return renderKlausurEnd();
     const area = s.areaId ? areaById(s.areaId) : null;
     const nxt = area ? nextLesson(area.id) : null;
     let title, text;
@@ -571,11 +674,25 @@
         ${s.kind === "lesson" && s.passed && nxt ? `<button class="btn" data-act="lesson" data-id="${nxt.id}">Nächste Lektion: ${nxt.title}</button>` : ""}
         ${s.kind === "lesson" && s.passed && !nxt && area && area.units.some((u) => u.exam && !S.exams[u.id]?.passed && u.lessons.every((l) => S.les[l.id]?.done)) ? `<button class="btn" data-act="exam" data-id="${area.units.find((u) => u.exam && !S.exams[u.id]?.passed && u.lessons.every((l) => S.les[l.id]?.done)).id}">Zur Stufenprüfung</button>` : ""}
         ${s.kind === "exam" && !s.passed ? `<button class="btn" data-act="exam" data-id="${s.unitId}">Nochmal versuchen</button>` : ""}
+        ${s.kind === "lesson" && s.passed ? `<button class="btn ghost" data-act="drill" data-id="${s.lessonId}">Vertiefen (12 gemischte Aufgaben)</button>` : ""}
         ${s.kind === "drill" ? `<button class="btn" data-act="drill" data-id="${s.drillId}">Nochmal</button>` : ""}
         <button class="btn ghost" data-act="quitNow">Fertig</button>
       </div>`, ".ptitle");
   }
 
+  function renderKlausurEnd() {
+    const s = session, k = KLAUS.find((x) => x.id === s.klausurId), c = s.score, n = s.n, pct = Math.round(c / n * 100);
+    const byL = {};
+    s.items.forEach((ex, i) => { const l = lessonById(ex._l); if (!l) return; const b0 = byL[l.id] || (byL[l.id] = { l, c: 0, n: 0 }); b0.n++; if (s.results[i]) b0.c++; });
+    const weak = Object.values(byL).filter((x) => x.c < x.n).sort((a, b) => a.c / a.n - b.c / b.n);
+    const hist = (S.klaus && S.klaus[k.id]) || [];
+    show(`<section class="endcard"><div class="score" aria-hidden="true"><span>${pct}</span><small>%</small></div>
+      <h2 class="ptitle" tabindex="-1">${s.timeUp ? "Zeit abgelaufen" : "Klausur abgegeben"}</h2><p>${c} von ${n} Aufgaben richtig.</p>
+      <p class="muted small">Faustregel vieler Klausuren: ab etwa 50 % bestanden. Die genaue Grenze legt das jeweilige Modul fest.</p></section>
+      ${weak.length ? `<h2 class="sec">Das solltest du wiederholen</h2><div class="stack">${weak.map((x) => `<button class="card row slim" data-act="lesson" data-id="${x.l.id}"><span class="grow">${esc(x.l.title)}<span class="muted small block">${x.c} von ${x.n} richtig</span></span>${icon("chev", "chev")}</button>`).join("")}</div>` : `<p class="center">Keine Schwächen in dieser Klausur. Stark!</p>`}
+      ${hist.length > 1 ? `<h2 class="sec">Deine Versuche</h2><ul class="card reslist">${hist.slice(-6).reverse().map((h) => `<li><span class="grow">${fmtDate(h.d)}</span><b>${Math.round(h.c / h.n * 100)} %</b></li>`).join("")}</ul>` : ""}
+      <div class="stack" style="margin-top:14px"><button class="btn ghost" data-act="quitNow">Fertig</button></div>`, ".ptitle");
+  }
   function renderPlacementResult(fromSession) {
     const p = S.place;
     if (!p || !p.res) return toast("Noch kein Ergebnis vorhanden.");
@@ -590,7 +707,7 @@
     show(`<header class="shead"><button class="iconbtn" data-act="quitNow" aria-label="Schließen">${icon("x")}</button><div class="grow"></div></header>
       <section class="endcard"><div class="score" aria-hidden="true"><span>${p.score}</span><small>/${p.n}</small></div>
       <h2 class="ptitle" tabindex="-1">Dein Mathe-Stand</h2>
-      <p>${weak === 0 ? "Stark! In allen Themen sicher." : `${weak} von 14 Themen brauchen Übung. Das ist normal und genau dafür ist die App da.`}</p></section>
+      <p>${weak === 0 ? "Stark! In allen Themen sicher." : `${weak} von ${PL_T} Themen brauchen Übung. Das ist normal und genau dafür ist die App da.`}</p></section>
       <ul class="card reslist">${rows}</ul>
       <p class="muted small">„Sicher“ heißt: beide Aufgaben richtig. Die Lektionen bleiben trotzdem alle offen.</p>
       <div class="stack">${nl ? `<button class="btn" data-act="lesson" data-id="${nl.id}">Empfohlen: ${nl.title}</button>` : ""}<button class="btn ghost" data-act="quitNow">Zum Start</button></div>`, ".ptitle");
@@ -851,6 +968,9 @@
       case "begin": session.phase = "ex"; renderSession(); break;
       case "lesson": startLesson(id); break;
       case "exam": startExam(id); break;
+      case "klausur": startKlausur(id); break;
+      case "kbegin": session.phase = "ex"; session.deadline = Date.now() + KLAUS.find((x) => x.id === session.klausurId).min * 60000; renderSession(); kTick(); break;
+      case "weak": startWeak(); break;
       case "area": pathArea = id; setTab("path"); break;
       case "pathArea": pathArea = id; viewPath(); break;
       case "mopt": {

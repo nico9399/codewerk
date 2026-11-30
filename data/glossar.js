@@ -26,6 +26,13 @@ window.CW_GLOSSAR = [
   ["mathe", "Determinante (2×2)", "a·d − b·c; ist sie 0, hat das Gleichungssystem keine eindeutige Lösung."],
   ["mathe", "Laplace-Wahrscheinlichkeit", "Günstige ÷ mögliche Ergebnisse, wenn alle gleich wahrscheinlich sind."],
   ["mathe", "Erwartungswert", "Σ Wert · Wahrscheinlichkeit; der Durchschnitt auf lange Sicht."],
+  ["mathe", "Binomialkoeffizient", "(n über k) = n!/(k!·(n−k)!): Anzahl der Möglichkeiten, k aus n ohne Reihenfolge auszuwählen."],
+  ["mathe", "Binomialverteilung", "Anzahl Erfolge bei n unabhängigen Versuchen mit Erfolgswahrscheinlichkeit p; E(X) = n·p."],
+  ["mathe", "Normalverteilung", "Glockenkurve mit μ und σ; Faustregel ±1σ ≈ 68 %, ±2σ ≈ 95 %, ±3σ ≈ 99,7 %."],
+  ["mathe", "z-Wert", "z = (x − μ)/σ: Abstand vom Mittelwert in Standardabweichungen."],
+  ["mathe", "Konfidenzintervall", "Bereich um den Schätzwert, z. B. x̄ ± 1,96·σ/√n für 95 %."],
+  ["mathe", "Nullhypothese", "Ausgangsannahme eines Tests (H₀); wird verworfen, wenn p < α."],
+  ["mathe", "Fehler 1. Art", "H₀ wird verworfen, obwohl sie wahr ist (Wahrscheinlichkeit α)."],
   // KI
   ["ki", "LLM", "Large Language Model: Sprachmodell, das Text Token für Token anhand gelernter Wahrscheinlichkeiten erzeugt."],
   ["ki", "Token", "Textstück (oft Wortteil), mit dem ein Modell rechnet; Einheit für Kontextlänge und Kosten."],
