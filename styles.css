@@ -290,3 +290,25 @@ details .sol { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) { #app { padding-top: 32px; } }
 .grid2 + .card.row { margin-top: 10px; }
+
+/* ---------- Schritt 2: KI-Kurs ---------- */
+.next2 { margin-top: 10px; }
+.next2 b { font-weight: 680; }
+button.achip { cursor: pointer; min-height: 40px; }
+.hint { color: var(--muted); font-size: .9375rem; margin: -6px 0 12px; }
+.opts.multi .opt { display: flex; align-items: flex-start; gap: 12px; }
+.opts.multi .box { width: 22px; height: 22px; flex: none; margin-top: 3px; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; }
+.opts.multi .opt.sel .box { background: var(--accent); border-color: var(--accent); }
+.opts.multi .opt.sel .box::after { content: ""; width: 10px; height: 5px; border: solid var(--accent-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg) translate(1px, -1px); }
+.opt.missed { border-color: var(--good); border-style: dashed; }
+.opt.missed::after { content: " ← fehlte"; font-weight: 700; color: var(--good-ink); }
+.opts.multi .opt.right::after, .opts.multi .opt.wrong::after { margin-left: auto; }
+.prompt { background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+.lrow.exam .num { background: var(--accent-soft); color: var(--accent-text); }
+.lrow.exam .num .ic { width: 18px; height: 18px; }
+.lrow.exam.done .num { background: var(--good); color: #fff; }
+table.mini td { vertical-align: top; }
+.unit.dim { padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: var(--radius); background: transparent; }
+.unit.dim h3 { font-size: 1.0625rem; }
+.q.mission { font-size: 1.0625rem; font-weight: 500; line-height: 1.55; }
+.q.mission b { font-weight: 750; }

@@ -6,10 +6,10 @@
   const STUDY_START = "2027-04-01";
   const AREAS = window.CW_AREAS;
   const MATHE = AREAS.find((a) => a.id === "mathe");
+  const areaById = (id) => AREAS.find((a) => a.id === id);
 
   // Bereiche, die in späteren Schritten kommen
   const PLANNED = [
-    { id: "ki", title: "KI-Meisterkurs", desc: "8 Stufen vom Prompt bis zu Agenten", icon: "spark" },
     { id: "wi", title: "BWL und Wirtschaftsinformatik", desc: "Grundbegriffe für Semester 1", icon: "brief" },
     { id: "cs", title: "Programmieren mit C#", desc: "Grundlage für Grundlagen der Informatik 1", icon: "code" },
     { id: "db", title: "Datenbanken und Modellierung", desc: "SQL, ER-Modell, UML, BPMN, ERP", icon: "db" },
@@ -43,7 +43,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // ---------- Speicher ----------
-  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [] });
+  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [], exams: {}, focus: "mathe" });
   let S;
   function load() {
     try { const raw = localStorage.getItem(STORE_KEY); S = raw ? Object.assign(fresh(), JSON.parse(raw)) : fresh(); }
@@ -64,31 +64,34 @@
   function daysUntil(iso) { const a = new Date(today() + "T00:00:00"), b = new Date(iso + "T00:00:00"); return Math.round((b - a) / 864e5); }
 
   // ---------- Lernstand-Helfer ----------
-  const allLessons = () => MATHE.units.flatMap((u) => u.lessons.map((l) => Object.assign({ unit: u }, l)));
+  const allLessons = (areaId) => AREAS.filter((a) => !areaId || a.id === areaId)
+    .flatMap((a) => a.units.flatMap((u) => u.lessons.map((l) => Object.assign({ unit: u, area: a }, l))));
   const lessonById = (id) => allLessons().find((l) => l.id === id);
+  const scored = (l) => l.ex.filter((e) => typeof e === "string" || e.t !== "mission");
   const topicState = (topic) => {
     if (!S.place || !S.place.res[topic]) return null;
     const r = S.place.res[topic];
     return r.c === r.n ? "sicher" : r.c > 0 ? "auffrischen" : "lernen";
   };
-  function nextLesson() {
-    const ls = allLessons();
+  function nextLesson(areaId = "mathe") {
+    const ls = allLessons(areaId);
     return ls.find((l) => !S.les[l.id]?.done && topicState(l.topic) !== "sicher") || ls.find((l) => !S.les[l.id]?.done) || null;
   }
-  const doneCount = () => allLessons().filter((l) => S.les[l.id]?.done).length;
+  const doneCount = (areaId) => allLessons(areaId).filter((l) => S.les[l.id]?.done).length;
 
   // ---------- Aufgaben erzeugen ----------
-  function makeEx(spec) {
-    const ex = typeof spec === "string" ? Object.assign({ gen: spec }, MATHE.gen[spec]()) : JSON.parse(JSON.stringify(spec));
-    if (ex.t === "mc") {
+  function makeEx(spec, area = MATHE) {
+    const ex = typeof spec === "string" ? Object.assign({ gen: spec }, area.gen[spec]()) : JSON.parse(JSON.stringify(spec));
+    if (ex.t === "mc" || ex.t === "multi") {
       const order = shuffle(ex.opts.map((_, i) => i));
       ex.opts = order.map((i) => ex.opts[i]);
-      ex.a = order.indexOf(ex.a);
+      ex.a = ex.t === "mc" ? order.indexOf(ex.a) : ex.a.map((i) => order.indexOf(i)).sort((x, y) => x - y);
     }
     return ex;
   }
   function answerText(ex) {
     if (ex.t === "mc") return ex.opts[ex.a];
+    if (ex.t === "multi") return ex.a.map((i) => ex.opts[i]).join("<br>");
     if (ex.t === "frac") { const [n, d] = ex.a; return d === 1 ? m(n) : `${m(n)}/${d}`; }
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
@@ -96,6 +99,7 @@
   // Ergebnis: {ok, msg} oder {invalid, msg}
   function check(ex, input) {
     if (ex.t === "mc") return { ok: input === ex.a };
+    if (ex.t === "multi") { const sel = [...input].sort((x, y) => x - y); return { ok: sel.length === ex.a.length && sel.every((v, i) => v === ex.a[i]) }; }
     if (ex.t === "num") {
       const v = parse(input);
       if (Number.isNaN(v)) return { invalid: true, msg: "Bitte gib eine Zahl ein, z. B. 12,5 oder −3." };
@@ -154,55 +158,67 @@
   const bar = (p, label) => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}" aria-label="${label}"><i style="width:${Math.round(p * 100)}%"></i></div>`;
 
   // ---------- Start ----------
-  function viewHome() {
-    const total = allLessons().length, done = doneCount();
-    const nl = nextLesson();
-    const d = daysUntil(STUDY_START);
-    let hero;
-    if (!S.place) {
-      hero = `<section class="hero"><p class="eyebrow">Erster Schritt</p><h2>Mathe-Einstufungstest</h2><p>28 Aufgaben aus 14 Themen, ca. 15–20 Minuten. Danach weißt du, wo deine Lücken sind, und bekommst deinen Lernpfad.</p><button class="btn inv" data-act="placement">Test starten</button><button class="link inv-link" data-act="skipPlacement">Erst mal ohne Test lernen</button></section>`;
-    } else if (nl) {
-      const st = topicState(nl.topic);
-      hero = `<section class="hero"><p class="eyebrow">Weiter lernen · Mathe</p><h2>${nl.title}</h2><p>${nl.unit.title} · ${nl.learn.length} Erklärungen, ${nl.ex.length} Aufgaben${st === "auffrischen" ? " · laut Test: auffrischen" : st === "lernen" ? " · laut Test: neu lernen" : ""}</p><button class="btn inv" data-act="lesson" data-id="${nl.id}">Lektion starten</button></section>`;
-    } else {
-      hero = `<section class="hero"><p class="eyebrow">Mathe · Teil 1</p><h2>Alle Lektionen geschafft</h2><p>Halte das Wissen frisch mit gemischtem Training. Die nächsten Mathe-Themen und der KI-Meisterkurs folgen.</p><button class="btn inv" data-act="mixed">Gemischt üben</button></section>`;
+  function heroFor(area) {
+    const nl = nextLesson(area.id);
+    if (area.id === "mathe" && !S.place) {
+      return `<section class="hero"><p class="eyebrow">Erster Schritt</p><h2>Mathe-Einstufungstest</h2><p>28 Aufgaben aus 14 Themen, ca. 15–20 Minuten. Danach weißt du, wo deine Lücken sind, und bekommst deinen Lernpfad.</p><button class="btn inv" data-act="placement">Test starten</button><button class="link inv-link" data-act="skipPlacement">Erst mal ohne Test lernen</button></section>`;
     }
+    if (nl) {
+      const st = area.id === "mathe" ? topicState(nl.topic) : null;
+      const nEx = nl.ex.length;
+      return `<section class="hero"><p class="eyebrow">Weiter lernen · ${area.short}</p><h2>${nl.title}</h2><p>${nl.unit.title} · ${nl.learn.length} Erklärungen, ${nEx} Aufgaben${st === "auffrischen" ? " · laut Test: auffrischen" : st === "lernen" ? " · laut Test: neu lernen" : ""}</p><button class="btn inv" data-act="lesson" data-id="${nl.id}">Lektion starten</button></section>`;
+    }
+    return `<section class="hero"><p class="eyebrow">${area.short}</p><h2>Alle verfügbaren Lektionen geschafft</h2><p>Halte das Wissen frisch mit gemischtem Training. Weitere Inhalte folgen.</p><button class="btn inv" data-act="mixed">Gemischt üben</button></section>`;
+  }
+  function viewHome() {
+    const focus = areaById(S.focus) || MATHE;
+    const other = AREAS.find((a) => a.id !== focus.id);
+    const onl = other && nextLesson(other.id);
+    const d = daysUntil(STUDY_START);
+    const total = allLessons().length, done = doneCount();
     const mist = S.mist.length;
     show(`${top("Codewerk", streakChip())}
-      ${hero}
+      ${heroFor(focus)}
+      ${onl ? `<button class="card row next2" data-act="lesson" data-id="${onl.id}">${icon(other.icon || "math", "tint")}<span class="grow"><span class="muted small block">Auch dran · ${other.short}</span><b>${onl.title}</b></span>${icon("chev", "chev")}</button>` : ""}
       <section class="grid2">
         <div class="card stat"><span class="big">${d > 0 ? d : 0}</span><span class="muted small">Tage bis Studienstart (1. April 2027)</span></div>
-        <div class="card stat"><span class="big">${done}/${total}</span><span class="muted small">Mathe-Lektionen geschafft</span>${bar(done / total, "Fortschritt Mathe")}</div>
+        <div class="card stat"><span class="big">${done}/${total}</span><span class="muted small">Lektionen geschafft</span>${bar(done / total, "Fortschritt gesamt")}</div>
       </section>
       ${mist ? `<button class="card row" data-act="mistakes">${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${mist} ${mist === 1 ? "Aufgabe wartet" : "Aufgaben warten"} auf eine zweite Chance</span></span>${icon("chev", "chev")}</button>` : ""}
       <h2 class="sec">Deine Bereiche</h2>
       <div class="stack">
-        <button class="card row" data-act="tab" data-tab="path">${icon("math", "tint")}<span class="grow"><b>Mathe</b><span class="muted small block">${MATHE.desc}</span></span><span class="chip lvl">${done}/${total}</span></button>
+        ${AREAS.map((a) => `<button class="card row" data-act="area" data-id="${a.id}">${icon(a.icon || "math", "tint")}<span class="grow"><b>${a.title}</b><span class="muted small block">${a.desc}</span></span><span class="chip lvl">${doneCount(a.id)}/${allLessons(a.id).length}</span></button>`).join("")}
         ${PLANNED.map((p) => `<div class="card row dim" aria-disabled="true">${icon(p.icon)}<span class="grow"><b>${p.title}</b><span class="muted small block">${p.desc}</span></span><span class="chip">Bald</span></div>`).join("")}
       </div>
-      <p class="muted small center foot">Stand Mathe-Inhalte: typischer Stoff der Wirtschaftsmathematik. Abgleich mit der Modulbeschreibung 31101 folgt.</p>`);
+      <p class="muted small center foot">Mathe: typischer Stoff der Wirtschaftsmathematik, Abgleich mit Modul 31101 folgt. KI-Werkzeugkunde: Stand 30.11.2026.</p>`);
   }
 
   // ---------- Lernpfad ----------
+  let pathArea = "mathe";
   function viewPath() {
-    const rec = nextLesson();
-    const unitHtml = MATHE.units.map((u) => {
+    const area = areaById(pathArea) || MATHE;
+    const rec = nextLesson(area.id);
+    const unitHtml = area.units.map((u) => {
       if (u.soon) return `<section class="unit dim"><div class="unit-h"><h3>${u.title}</h3><span class="chip">${u.soon}</span></div><p class="muted small">${u.desc}</p></section>`;
       const done = u.lessons.filter((l) => S.les[l.id]?.done).length;
+      const ex = S.exams[u.id];
+      const examRow = u.exam ? `<li><button class="lrow exam${ex?.passed ? " done" : ""}" data-act="exam" data-id="${u.id}"><span class="num" aria-hidden="true">${ex?.passed ? icon("check") : icon("target")}</span><span class="grow"><b>Stufenprüfung</b>${ex?.passed ? `<span class="tag good">${icon("check")}Bestanden · ${ex.best}/${ex.n}</span>` : done === u.lessons.length ? `<span class="tag acc">Bereit</span>` : `<span class="tag">Nach allen Lektionen empfohlen</span>`}</span>${icon("chev", "chev")}</button></li>` : "";
       return `<section class="unit"><div class="unit-h"><h3>${u.title}</h3><span class="chip lvl">${done}/${u.lessons.length}</span></div><p class="muted small">${u.desc}</p>
         <ol class="lessons">${u.lessons.map((l, i) => {
-          const st = S.les[l.id]; const ts = topicState(l.topic);
-          const badge = st?.done ? `<span class="tag good">${icon("check")}Geschafft · ${st.best}/${l.ex.length}</span>`
+          const st = S.les[l.id]; const ts = area.id === "mathe" ? topicState(l.topic) : null;
+          const ns = scored(l).length;
+          const badge = st?.done ? `<span class="tag good">${icon("check")}Geschafft · ${st.best}/${ns}</span>`
             : rec && rec.id === l.id ? `<span class="tag acc">Empfohlen</span>`
             : ts === "sicher" ? `<span class="tag">Test: sicher</span>` : ts === "auffrischen" ? `<span class="tag warm">Test: auffrischen</span>` : "";
           return `<li><button class="lrow${st?.done ? " done" : ""}" data-act="lesson" data-id="${l.id}"><span class="num" aria-hidden="true">${st?.done ? icon("check") : i + 1}</span><span class="grow"><b>${l.title}</b>${badge}</span>${icon("chev", "chev")}</button></li>`;
-        }).join("")}</ol></section>`;
+        }).join("")}${examRow}</ol></section>`;
     }).join("");
     show(`${top("Lernpfad")}
-      <div class="areas" role="list">
-        <span class="achip on" role="listitem">${icon("math")}Mathe</span>
-        ${PLANNED.slice(0, 4).map((p) => `<span class="achip" role="listitem" aria-disabled="true">${icon(p.icon)}${p.title.split(" ")[0] === "Programmieren" ? "C#" : p.title.split(" ")[0]}<small>bald</small></span>`).join("")}
+      <div class="areas" role="tablist" aria-label="Bereich wählen">
+        ${AREAS.map((a) => `<button class="achip${a.id === area.id ? " on" : ""}" role="tab" aria-selected="${a.id === area.id}" data-act="pathArea" data-id="${a.id}">${icon(a.icon || "math")}${a.short}</button>`).join("")}
+        ${PLANNED.slice(0, 3).map((p) => `<span class="achip" aria-disabled="true">${icon(p.icon)}${p.id === "cs" ? "C#" : p.id === "wi" ? "BWL/WI" : "Datenbanken"}<small>bald</small></span>`).join("")}
       </div>
+      ${area.id === "ki" ? `<p class="muted small">Stufe 1–3 sind da. Jede Stufe endet mit einer Prüfung (10 Fragen, ab 80 % bestanden). Praxis-Missionen machst du in Claude und hakst sie hier ab.</p>` : ""}
       ${unitHtml}`);
   }
 
@@ -211,12 +227,12 @@
     const doneL = allLessons().filter((l) => S.les[l.id]?.done);
     show(`${top("Üben")}
       <div class="stack">
-        <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben mit neuen Zahlen aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="mistakes" ${S.mist.length ? "" : "disabled"}>${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${S.mist.length ? `${S.mist.length} ${S.mist.length === 1 ? "Aufgabe" : "Aufgaben"}. Richtig gelöst verschwinden sie.` : "Keine offenen Fehler"}</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placementResult" ${S.place && S.place.res ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Ergebnis Einstufungstest</b><span class="muted small block">${S.place && S.place.date ? "Vom " + new Date(S.place.date).toLocaleDateString("de-DE") : "Noch nicht gemacht"}</span></span>${icon("chev", "chev")}</button>
       </div>
-      <h2 class="sec">Thema gezielt üben</h2>
-      <div class="stack">${allLessons().map((l) => `<button class="card row slim" data-act="drill" data-id="${l.id}"><span class="grow">${l.title}</span>${icon("chev", "chev")}</button>`).join("")}</div>`);
+      ${AREAS.map((a) => `<h2 class="sec">Gezielt üben · ${a.short}</h2>
+      <div class="stack">${allLessons(a.id).map((l) => `<button class="card row slim" data-act="drill" data-id="${l.id}"><span class="grow">${l.title}</span>${icon("chev", "chev")}</button>`).join("")}</div>`).join("")}`);
   }
 
   // ---------- Mehr ----------
@@ -237,9 +253,9 @@
       </div>
       <h2 class="sec">Über Codewerk</h2>
       <div class="card prose small">
-        <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen.</p>
+        <p>Lern- und Studien-App zur Vorbereitung auf den B.Sc. Wirtschaftsinformatik an der FernUni Hagen, mit KI-Meisterkurs.</p>
         <p>Dein Lernstand bleibt nur auf diesem Gerät. Speichere ab und zu eine Sicherung.</p>
-        <p class="muted">Version 0.1 · Schritt 1 von 7: Mathe Teil 1</p>
+        <p class="muted">Version 0.2 · Schritt 2 von 7: KI-Meisterkurs Stufe 1–3</p>
       </div>`);
     document.getElementById("importFile").addEventListener("change", importFile);
   }
@@ -259,6 +275,7 @@
       try {
         const d = JSON.parse(r.result);
         if (!d || d.v !== 1 || typeof d.les !== "object") throw new Error();
+        d.exams = d.exams || {};
         if (!confirm("Aktuellen Lernstand durch die Sicherung ersetzen?")) return;
         S = Object.assign(fresh(), d); save(); toast("Sicherung geladen."); render();
       } catch (err) { toast("Die Datei ist keine gültige Codewerk-Sicherung."); }
@@ -278,20 +295,30 @@
 
   function startLesson(id) {
     const l = lessonById(id); if (!l) return;
-    startSession({ kind: "lesson", title: l.title, lessonId: id, learn: l.learn, items: l.ex.map(makeEx) });
+    S.focus = l.area.id; save();
+    startSession({ kind: "lesson", title: l.title, lessonId: id, areaId: l.area.id, learn: l.learn, items: l.ex.map((e) => makeEx(e, l.area)) });
   }
   function startDrill(id) {
     const l = lessonById(id); if (!l) return;
-    const specs = l.ex.filter((s) => typeof s === "string");
-    const items = Array.from({ length: 8 }, (_, i) => makeEx(specs[i % specs.length]));
-    startSession({ kind: "drill", title: l.title, items: shuffle(items) });
+    const gens = l.ex.filter((e) => typeof e === "string");
+    const fixed = l.ex.filter((e) => typeof e !== "string" && e.t !== "mission");
+    const items = gens.length ? Array.from({ length: 8 }, (_, i) => makeEx(gens[i % gens.length], l.area)) : fixed.map((e) => makeEx(e, l.area));
+    startSession({ kind: "drill", title: l.title, drillId: id, items: shuffle(items) });
   }
   function startMixed() {
     const ls = allLessons().filter((l) => S.les[l.id]?.done);
     if (!ls.length) return toast("Schaffe zuerst eine Lektion.");
-    const specs = ls.flatMap((l) => l.ex.filter((s) => typeof s === "string"));
-    const items = Array.from({ length: 10 }, () => makeEx(specs[Math.floor(Math.random() * specs.length)]));
+    const pool = ls.flatMap((l) => scored(l).map((e) => [e, l.area]));
+    const picked = shuffle(pool).slice(0, 10);
+    const items = Array.from({ length: Math.min(10, Math.max(picked.length, 10)) }, (_, i) => { const [e, a] = picked[i % picked.length]; return makeEx(e, a); });
     startSession({ kind: "mixed", title: "Gemischtes Training", items });
+  }
+  function startExam(unitId) {
+    const area = AREAS.find((a) => a.units.some((u) => u.id === unitId));
+    const unit = area.units.find((u) => u.id === unitId);
+    const pool = unit.lessons.flatMap((l) => scored(l));
+    const items = shuffle(pool).slice(0, 10).map((e) => makeEx(e, area));
+    startSession({ kind: "exam", title: "Prüfung " + unit.title.split("·")[0].trim(), unitId, items });
   }
   function startMistakes() {
     if (!S.mist.length) return toast("Keine offenen Fehler.");
@@ -329,16 +356,20 @@
     let inputHtml;
     if (ex.t === "mc") {
       inputHtml = `<fieldset class="opts"><legend class="sr-only">Antwort auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</fieldset>`;
+    } else if (ex.t === "multi") {
+      inputHtml = `<p class="hint">Mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
+    } else if (ex.t === "mission") {
+      inputHtml = `<p class="hint">Mach die Aufgabe in Claude und hake ab, was du erledigt hast. Missionen werden nicht bewertet.</p><fieldset class="opts multi"><legend class="sr-only">Checkliste</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
     } else {
       inputHtml = `<label for="ans" class="sr-only">Deine Antwort</label><div class="ansrow"><input id="ans" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${ex.t === "frac" ? "z. B. 3/4" : "Antwort"}">${ex.unit ? `<span class="aunit">${ex.unit}</span>` : ""}</div>
         <div class="keys" aria-label="Sonderzeichen"><button data-key="-" aria-label="Minus">−</button><button data-key="/" aria-label="Bruchstrich">/</button><button data-key="," aria-label="Komma">,</button></div>`;
     }
     show(`${head(label, (offset + s.i) / total)}
       <section class="card qcard"><p class="eyebrow dark">${esc(s.title)}${s.kind === "placement" ? " · " + esc(MATHE.placement.topics.find((t) => t.id === ex._topic).name) : ""}</p>
-        <h2 class="q" tabindex="-1">${ex.q}</h2>${inputHtml}
+        <h2 class="q${ex.t === "mission" ? " mission" : ""}" tabindex="-1">${ex.q}</h2>${inputHtml}
         <div id="fb" class="fb" aria-live="polite"></div></section>
-      <div id="actions" class="stack"><button class="btn" data-act="check" ${ex.t === "mc" ? "disabled" : ""}>Prüfen</button>
-      <button class="link center block" data-act="idk">Weiß ich nicht</button></div>`, ex.t === "mc" ? ".q" : null);
+      <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" ? "disabled" : ""}>Prüfen</button>
+      <button class="link center block" data-act="idk">Weiß ich nicht</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
     const inp = document.getElementById("ans");
     if (inp) {
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doCheck(); } });
@@ -352,8 +383,10 @@
     const s = session; const ex = s.items[s.i];
     if (s.answered) return;
     let res;
+    if (ex.t === "mission") { s.results[s.i] = null; markDay(); save(); nextItem(); return; }
     if (idk) res = { ok: false, idk: true };
     else if (ex.t === "mc") { if (s.chosen == null) return; res = check(ex, s.chosen); }
+    else if (ex.t === "multi") { if (!s.multi || !s.multi.size) return; res = check(ex, [...s.multi]); }
     else {
       const v = document.getElementById("ans").value;
       if (!v.trim()) { feedback({ invalid: true, msg: "Bitte gib zuerst eine Antwort ein." }); return; }
@@ -364,7 +397,7 @@
     // Fehler merken bzw. entfernen
     if (s.kind === "mistakes") {
       if (res.ok) S.mist = S.mist.filter((x) => x.id !== ex._mid);
-    } else if (!res.ok && s.kind !== "placement") {
+    } else if (!res.ok && s.kind !== "placement" && s.kind !== "exam") {
       const copy = JSON.parse(JSON.stringify(ex)); delete copy._mid;
       S.mist.unshift({ id: Date.now() + "-" + s.i, ex: copy, from: s.title, date: today() });
       S.mist = S.mist.slice(0, 60);
@@ -376,6 +409,12 @@
     $app.querySelectorAll(".keys button").forEach((b) => (b.disabled = true));
     $app.querySelectorAll(".opt").forEach((b, i) => {
       b.disabled = true;
+      if (ex.t === "multi") {
+        const should = ex.a.includes(i), did = s.multi && s.multi.has(i);
+        if (should) b.classList.add(did ? "right" : "missed");
+        else if (did) b.classList.add("wrong");
+        return;
+      }
       if (i === ex.a) b.classList.add("right");
       else if (i === s.chosen && !res.ok) b.classList.add("wrong");
     });
@@ -388,7 +427,7 @@
   function feedback(res, ex) {
     const fb = document.getElementById("fb");
     if (res.invalid) { fb.className = "fb note"; fb.innerHTML = `<p>${esc(res.msg)}</p>`; return; }
-    const placement = session.kind === "placement";
+    const placement = session.kind === "placement" || session.kind === "exam";
     if (res.ok) {
       fb.className = "fb good";
       fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${placement ? "" : `<details><summary>Lösungsweg ansehen</summary><div class="sol">${ex.sol}</div></details>`}`;
@@ -400,22 +439,28 @@
 
   function nextItem() {
     const s = session;
-    s.answered = null; s.chosen = null;
+    s.answered = null; s.chosen = null; s.multi = null;
     if (s.i < s.items.length - 1) { s.i++; renderSession(); }
     else { s.phase = "end"; finish(); renderSession(); }
   }
 
   function finish() {
     const s = session;
-    const c = s.results.filter(Boolean).length, n = s.items.length;
-    s.score = c;
+    const c = s.results.filter((r) => r === true).length, n = s.items.filter((e) => e.t !== "mission").length;
+    s.score = c; s.n = n;
     if (s.kind === "lesson") {
       const st = S.les[s.lessonId] || { done: false, best: 0, tries: 0 };
       st.tries++; st.best = Math.max(st.best, c); st.last = today();
-      s.passed = c / n >= 0.7;
+      s.passed = n === 0 || c / n >= 0.7;
       if (s.passed && !st.done) { st.done = true; st.date = today(); s.firstPass = true; }
       S.les[s.lessonId] = st;
       S.xp += c;
+    } else if (s.kind === "exam") {
+      const st = S.exams[s.unitId] || { passed: false, best: 0, n };
+      s.passed = c / n >= 0.8;
+      st.best = Math.max(st.best, c); st.n = n; st.last = today();
+      if (s.passed && !st.passed) { st.passed = true; st.date = today(); s.firstPass = true; }
+      S.exams[s.unitId] = st; S.xp += c;
     } else if (s.kind === "placement") {
       const res = {};
       s.items.forEach((ex, i) => { res[ex._topic] = res[ex._topic] || { c: 0, n: 0 }; res[ex._topic].n++; if (s.results[i]) res[ex._topic].c++; });
@@ -425,23 +470,31 @@
   }
 
   function renderEnd() {
-    const s = session; const c = s.score, n = s.items.length;
+    const s = session; const c = s.score, n = s.n;
     if (s.kind === "placement") return renderPlacementResult(true);
+    const area = s.areaId ? areaById(s.areaId) : null;
+    const nxt = area ? nextLesson(area.id) : null;
     let title, text;
     if (s.kind === "lesson") {
       title = s.passed ? (s.firstPass ? "Lektion geschafft!" : "Stark wiederholt!") : "Fast geschafft";
+      if (n === 0) title = "Lektion abgeschlossen";
       text = s.passed ? `Du hast ${c} von ${n} Aufgaben richtig gelöst.` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * 0.7)}. Schau dir die Erklärungen nochmal an und versuch es mit neuen Zahlen.`;
+    } else if (s.kind === "exam") {
+      title = s.passed ? (s.firstPass ? "Stufe bestanden!" : "Wieder bestanden") : "Noch nicht bestanden";
+      text = s.passed ? `${c} von ${n} richtig. Stark!` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * 0.8)}. Wiederhole die Lektionen mit den meisten Fehlern und versuch es nochmal.`;
     } else if (s.kind === "mistakes") {
       title = c === n ? "Alle Fehler behoben" : "Gut gemacht"; text = `${c} von ${n} jetzt richtig. ${S.mist.length ? `Noch ${S.mist.length} im Fehlertrainer.` : "Der Fehlertrainer ist leer."}`;
     } else { title = "Training beendet"; text = `${c} von ${n} richtig.`; }
-    const wrong = s.items.length - c;
+    const wrong = n - c;
     show(`<section class="endcard"><div class="score" aria-hidden="true"><span>${c}</span><small>/${n}</small></div>
       <h2 class="ptitle" tabindex="-1">${title}</h2><p>${text}</p>
-      ${wrong && s.kind !== "mistakes" ? `<p class="muted small">${wrong} ${wrong === 1 ? "Aufgabe liegt" : "Aufgaben liegen"} jetzt im Fehlertrainer.</p>` : ""}</section>
+      ${wrong && s.kind !== "mistakes" && s.kind !== "exam" ? `<p class="muted small">${wrong} ${wrong === 1 ? "Aufgabe liegt" : "Aufgaben liegen"} jetzt im Fehlertrainer.</p>` : ""}</section>
       <div class="stack">
-        ${s.kind === "lesson" && !s.passed ? `<button class="btn" data-act="lesson" data-id="${s.lessonId}">Nochmal mit neuen Zahlen</button>` : ""}
-        ${s.kind === "lesson" && s.passed && nextLesson() ? `<button class="btn" data-act="lesson" data-id="${nextLesson().id}">Nächste Lektion: ${nextLesson().title}</button>` : ""}
-        ${s.kind === "drill" ? `<button class="btn" data-act="drill" data-id="${allLessons().find((l) => l.title === s.title).id}">Nochmal</button>` : ""}
+        ${s.kind === "lesson" && !s.passed ? `<button class="btn" data-act="lesson" data-id="${s.lessonId}">${s.areaId === "mathe" ? "Nochmal mit neuen Zahlen" : "Nochmal versuchen"}</button>` : ""}
+        ${s.kind === "lesson" && s.passed && nxt ? `<button class="btn" data-act="lesson" data-id="${nxt.id}">Nächste Lektion: ${nxt.title}</button>` : ""}
+        ${s.kind === "lesson" && s.passed && !nxt && area && area.units.some((u) => u.exam && !S.exams[u.id]?.passed && u.lessons.every((l) => S.les[l.id]?.done)) ? `<button class="btn" data-act="exam" data-id="${area.units.find((u) => u.exam && !S.exams[u.id]?.passed && u.lessons.every((l) => S.les[l.id]?.done)).id}">Zur Stufenprüfung</button>` : ""}
+        ${s.kind === "exam" && !s.passed ? `<button class="btn" data-act="exam" data-id="${s.unitId}">Nochmal versuchen</button>` : ""}
+        ${s.kind === "drill" ? `<button class="btn" data-act="drill" data-id="${s.drillId}">Nochmal</button>` : ""}
         <button class="btn ghost" data-act="quitNow">Fertig</button>
       </div>`, ".ptitle");
   }
@@ -485,6 +538,17 @@
       case "skipPlacement": S.place = { skipped: true, date: null, res: null }; save(); render(); break;
       case "begin": session.phase = "ex"; renderSession(); break;
       case "lesson": startLesson(id); break;
+      case "exam": startExam(id); break;
+      case "area": pathArea = id; setTab("path"); break;
+      case "pathArea": pathArea = id; viewPath(); break;
+      case "mopt": {
+        if (session.answered) return;
+        const i = +t.dataset.i; session.multi = session.multi || new Set();
+        if (session.multi.has(i)) session.multi.delete(i); else session.multi.add(i);
+        const on = session.multi.has(i); t.classList.toggle("sel", on); t.setAttribute("aria-pressed", on);
+        const cb = $app.querySelector('#actions [data-act="check"]'); if (cb && session.items[session.i].t === "multi") cb.disabled = !session.multi.size;
+        break;
+      }
       case "drill": startDrill(id); break;
       case "mixed": startMixed(); break;
       case "mistakes": startMistakes(); break;
@@ -513,8 +577,8 @@
   $tab.addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) setTab(b.dataset.tab); });
 
   load();
-  if (!S.place) S.place = null;
+  S.exams = S.exams || {}; S.focus = S.focus || "mathe";
   setTab("home");
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-  window.__cw = { get S() { return S; }, makeEx, check, MATHE };
+  window.__cw = { get S() { return S; }, makeEx, check, MATHE, AREAS };
 })();
