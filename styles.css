@@ -418,3 +418,4 @@ table.tt th, table.tt td { border: 1px solid var(--line); padding: 6px 8px; text
 table.tt.wide th, table.tt.wide td { padding: 6px 4px; font-size: .875rem; min-width: 0; }
 table.tt th { background: var(--surface-2, rgba(127,127,127,.08)); font-weight: 600; }
 table.tt { max-width: 100%; display: block; overflow-x: auto; }
+.nowrap { white-space: nowrap; }
