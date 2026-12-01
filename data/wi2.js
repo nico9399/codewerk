@@ -1,0 +1,103 @@
+// Codewerk – BWL/WI Teil 3: Lücken zu 31071 (Informationsmanagement, IT-Controlling, Anwendungssysteme, BI, Wissensmanagement, Aufwandsschätzung)
+(function () {
+  const { R, pick, num } = window.U;
+  const W = window.CW_AREAS.find((a) => a.id === "wi");
+  const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
+  const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
+  const L = (id, title, learn, ex) => ({ id, title, topic: id, learn, ex });
+  const fmt = (x) => num(Math.round(x * 100) / 100);
+
+  Object.assign(W.gen, {
+    itRoi() {
+      const k = R(4, 40) * 5000, n = Math.round(k * (1 + R(5, 60) / 100) / 1000) * 1000, roi = ((n - k) / k) * 100;
+      return { t: "num", q: `Ein neues Lagerverwaltungssystem kostet über 3 Jahre ${num(k)} € und bringt in dieser Zeit Einsparungen von ${num(n)} €. Wie hoch ist der ROI in %? <span class="muted small">(1 Nachkommastelle)</span>`, a: Math.round(roi * 10) / 10, tol: 0.06, unit: "%",
+        sol: `ROI = (Nutzen − Kosten) / Kosten = (${num(n)} − ${num(k)}) / ${num(k)} = ${fmt(roi / 100)} → <b>${fmt(Math.round(roi * 10) / 10)} %</b>` };
+    },
+    itAmort() {
+      const s = R(2, 12) * 2500, i = s * R(3, 16) / 2, t = i / s;
+      return { t: "num", q: `Eine Software kostet einmalig ${num(i)} € und spart jedes Jahr ${num(s)} € ein. Nach wie vielen Jahren hat sie sich amortisiert? <span class="muted small">(2 Nachkommastellen)</span>`, a: Math.round(t * 100) / 100, tol: 0.011, unit: "Jahre",
+        sol: `Amortisationsdauer = Investition / jährliche Einsparung = ${num(i)} / ${num(s)} = <b>${fmt(t)} Jahre</b> (statische Rechnung, ohne Zinsen)` };
+    },
+    itTco() {
+      const lic = R(2, 20) * 1000, run = R(1, 10) * 500, y = R(3, 6), train = R(1, 8) * 1000;
+      return { t: "num", q: `Total Cost of Ownership über ${y} Jahre: Lizenz einmalig ${num(lic)} €, Schulung einmalig ${num(train)} €, Betrieb und Wartung ${num(run)} € pro Jahr. Wie hoch ist die TCO?`, a: lic + train + run * y, unit: "€",
+        sol: `TCO = alle Kosten über die Nutzungsdauer: ${num(lic)} + ${num(train)} + ${y} · ${num(run)} = <b>${num(lic + train + run * y)} €</b><br>Der Kaufpreis ist oft nur ein kleiner Teil.` };
+    },
+    pert() {
+      const o = R(2, 10), mm = o + R(1, 8), p = mm + R(2, 15), e = (o + 4 * mm + p) / 6;
+      return { t: "num", q: `Dreipunktschätzung (PERT) für ein Arbeitspaket: optimistisch ${o} Tage, wahrscheinlich ${mm} Tage, pessimistisch ${p} Tage. Wie hoch ist der Erwartungswert? <span class="muted small">(2 Nachkommastellen)</span>`, a: Math.round(e * 100) / 100, tol: 0.011, unit: "Tage",
+        sol: `E = (o + 4m + p) / 6 = (${o} + 4·${mm} + ${p}) / 6 = ${o + 4 * mm + p} / 6 = <b>${fmt(e)} Tage</b>` };
+    },
+    biLevel() {
+      const items = [
+        ["Wie viel Umsatz hatten wir letzten Monat je Filiale?", 0],
+        ["Warum ist der Ausschuss in Halle B im Oktober gestiegen?", 1],
+        ["Wie viele Pumpen werden wir nächstes Quartal voraussichtlich verkaufen?", 2],
+        ["Welche Bestellmenge minimiert unsere Lager- und Bestellkosten?", 3],
+        ["Welche Artikel hatten im letzten Jahr die meisten Reklamationen?", 0],
+        ["Welche Kunden werden wahrscheinlich abspringen?", 2],
+        ["Wie sollen wir die Aufträge auf die Maschinen verteilen, damit alles pünktlich fertig wird?", 3],
+      ];
+      const [q, a] = pick(items), opts = ["Deskriptiv (Was ist passiert?)", "Diagnostisch (Warum ist es passiert?)", "Prädiktiv (Was wird passieren?)", "Präskriptiv (Was sollen wir tun?)"];
+      return { t: "mc", q: `Welche Art von Analytics beantwortet diese Frage?<br>„${q}“`, opts, a, fixedOrder: true, sol: `${opts[a]}. Die vier Stufen bauen aufeinander auf und werden nach unten hin anspruchsvoller.` };
+    },
+  });
+
+  W.units.push({
+    id: "w3", title: "WI vertieft: Management, BI, Entwicklung", desc: "Informationsmanagement, IT-Controlling, Anwendungssysteme, BI, Wissensmanagement, Aufwandsschätzung (31071)", exam: true,
+    lessons: [
+      L("w3-im", "Informationsmanagement und IT-Strategie", [
+        { h: "Aufgabe", html: `<p>Das <b>Informationsmanagement</b> plant, steuert und kontrolliert den Einsatz von Information und IT im Unternehmen, damit sie die Unternehmensziele bestmöglich unterstützen.</p><p><b>IT-Strategie und Alignment:</b> Die IT-Strategie wird aus der Unternehmensstrategie abgeleitet und mit ihr abgestimmt (Business-IT-Alignment). Beispiel: Will ein Betrieb schneller liefern, braucht er eine IT, die Bestände in Echtzeit zeigt.</p>` },
+        { h: "Governance, Compliance, Architektur", html: `<p><b>IT-Governance:</b> Regeln, Verantwortlichkeiten und Entscheidungswege für die IT (Wer entscheidet worüber?). Ein bekanntes Rahmenwerk ist COBIT.</p><p><b>Compliance:</b> Einhaltung von Gesetzen, Verträgen und internen Regeln, z. B. DSGVO oder Aufbewahrungspflichten.</p><p><b>Unternehmensarchitektur</b> (Enterprise Architecture): der Gesamtplan, wie Geschäftsprozesse, Daten, Anwendungen und Technik zusammenhängen.</p>` },
+      ], [
+        mc("Was bedeutet Business-IT-Alignment?", ["Die IT ist auf die Ziele und die Strategie des Unternehmens abgestimmt", "Alle Rechner haben dasselbe Betriebssystem", "Die IT-Abteilung sitzt neben der Geschäftsführung", "Die IT bestimmt die Unternehmensstrategie allein"], "Die IT soll das Geschäft unterstützen und neue Möglichkeiten eröffnen, nicht Selbstzweck sein."),
+        mc("Die Firma muss Rechnungen 10 Jahre aufbewahren. Welcher Bereich ist das?", ["Compliance", "IT-Controlling", "Business Intelligence", "Wissensmanagement"], "Gesetzliche Pflichten einhalten heißt Compliance. (Konkrete Fristen immer im aktuellen Recht prüfen.)"),
+        mc("Wer darf über neue Software entscheiden, und nach welchen Regeln? Das legt fest …", ["die IT-Governance", "das ERP-System", "die Firewall", "die Datenbank"], "Governance regelt Zuständigkeiten und Entscheidungswege."),
+        mc("Was beschreibt eine Unternehmensarchitektur?", ["Wie Prozesse, Daten, Anwendungen und Technik zusammenhängen", "Das Firmengebäude", "Das Organigramm allein", "Die Farben der Website"], "Sie hilft, Doppelarbeit und Systemwildwuchs zu vermeiden."),
+        mc("Welches Rahmenwerk ist für IT-Governance bekannt?", ["COBIT", "SQL", "BPMN", "HTML"], "BPMN modelliert Prozesse, SQL fragt Datenbanken ab."),
+      ]),
+      L("w3-controlling", "IT-Controlling: Kosten und Nutzen", [
+        { h: "Wozu?", html: `<p><b>IT-Controlling</b> sorgt dafür, dass IT wirtschaftlich eingesetzt wird: Kosten planen und überwachen, Nutzen bewerten, Projekte priorisieren.</p>` },
+        { h: "Wichtige Kennzahlen", html: `<p><b>TCO</b> (Total Cost of Ownership): alle Kosten über die Nutzungsdauer, nicht nur der Kaufpreis (Schulung, Betrieb, Wartung, Ausfälle).</p><p><b>ROI</b> = (Nutzen − Kosten) / Kosten</p><p><b>Amortisationsdauer</b> = Investition / jährliche Einsparung (statisch, ohne Zinsen)</p><p>Schwierig: Viele Nutzen sind „weich“ (schnellere Auskunft, weniger Fehler) und schwer in Euro zu fassen.</p>` },
+      ], ["itRoi", "itAmort", "itTco", "itRoi", "itAmort", "itTco",
+        mc("Warum ist der Nutzen von IT oft schwer zu messen?", ["Viele Vorteile wie Zeitersparnis oder bessere Entscheidungen lassen sich schwer in Euro ausdrücken", "Weil IT nie Nutzen bringt", "Weil Kosten geheim sind", "Weil es keine Kennzahlen gibt"], "Man spricht von qualitativen oder „weichen“ Nutzenfaktoren."),
+      ]),
+      L("w3-anwendung", "Anwendungssysteme: SCM, PLM, CRM, E-Commerce", [
+        { h: "Überblick", html: `<p><b>ERP</b>: integrierte Kernprozesse (Einkauf, Lager, Produktion, Vertrieb, Finanzen).<br><b>SCM</b> (Supply Chain Management): plant den Waren- und Informationsfluss über Unternehmensgrenzen hinweg, mit Lieferanten und Kunden.<br><b>PLM</b> (Product Lifecycle Management): verwaltet Produktdaten von der Idee über Konstruktion bis zur Entsorgung.<br><b>CRM</b>: Kundenbeziehungen, Vertrieb, Service, Marketing.<br><b>E-Commerce / M-Commerce</b>: Handel über das Internet bzw. mobile Geräte.</p>` },
+        { h: "Auswahl und Einführung", html: `<p>Typischer Ablauf: Anforderungen erheben → Marktübersicht → Lastenheft und Ausschreibung → Angebote bewerten (z. B. Nutzwertanalyse) → Test → Einführung mit Schulung und Datenübernahme.</p><p>Grundfrage: Standardsoftware anpassen oder Prozesse an die Software anpassen? Starke Anpassungen machen spätere Updates teuer.</p>` },
+      ], [
+        mc("Welches System verwaltet die Konstruktionsdaten und Versionen eines Produkts über seinen Lebenszyklus?", ["PLM", "CRM", "SCM", "BI"], "PLM begleitet das Produkt von der Entwicklung bis zum Auslauf."),
+        mc("Ein Hersteller stimmt Bestände und Liefertermine mit Lieferanten und Spediteuren ab. Welches System?", ["SCM", "PLM", "CRM", "Textverarbeitung"], "Supply Chain Management denkt über die Firmengrenze hinaus."),
+        mc("Warum sind starke Anpassungen an Standardsoftware riskant?", ["Updates und Wartung werden teuer und aufwendig", "Weil Anpassungen verboten sind", "Weil die Software dann schneller wird", "Gar nicht"], "Jede Eigenentwicklung muss bei neuen Versionen nachgezogen werden."),
+        mc("Womit vergleicht man mehrere Software-Angebote nach gewichteten Kriterien?", ["Nutzwertanalyse", "Zweierkomplement", "Breitensuche", "Normalisierung"], "Kriterien gewichten, Angebote bewerten, gewichtete Punkte summieren."),
+        mc("Was ist M-Commerce?", ["Handel über mobile Geräte wie Smartphones", "Handel nur mit Maschinen", "Ein Buchhaltungsmodul", "Ein Datenbanktyp"], "M steht für mobile."),
+      ]),
+      L("w3-bi", "Business Intelligence und Analytics", [
+        { h: "Vom Datenberg zur Entscheidung", html: `<p><b>Business Intelligence</b> (BI) sammelt Daten aus vielen Systemen, bereitet sie auf und stellt sie für Entscheidungen bereit.</p><p><b>ETL</b>: Extrahieren (aus ERP, CRM …), Transformieren (bereinigen, vereinheitlichen), Laden.<br><b>Data Warehouse</b>: zentrale, für Auswertungen optimierte Datenbasis mit Historie.<br><b>OLAP</b>: Daten mehrdimensional auswerten (z. B. Umsatz nach Produkt × Region × Monat), mit Drill-down und Slicing.</p>` },
+        { h: "Vier Stufen der Analytics", html: `<p><b>Deskriptiv:</b> Was ist passiert?<br><b>Diagnostisch:</b> Warum?<br><b>Prädiktiv:</b> Was wird passieren?<br><b>Präskriptiv:</b> Was sollen wir tun?</p><p>Entscheidungsunterstützungssysteme (DSS) helfen, Alternativen mit Modellen durchzurechnen.</p>` },
+      ], ["biLevel", "biLevel", "biLevel",
+        mc("Wofür steht ETL?", ["Extrahieren, Transformieren, Laden", "Erfassen, Testen, Löschen", "Export, Text, Liste", "Einkauf, Transport, Lager"], "So kommen Daten aus den operativen Systemen ins Data Warehouse."),
+        mc("Warum wertet man nicht direkt im ERP-System aus, sondern in einem Data Warehouse?", ["Es bündelt Daten aus vielen Quellen mit Historie und belastet das operative System nicht", "Weil ERP keine Daten hat", "Weil es billiger ist, Daten doppelt zu speichern", "Weil Auswertungen verboten sind"], "Operative Systeme sind für das Tagesgeschäft optimiert, das Warehouse für Analysen."),
+        mc("Du klickst im Bericht vom Jahresumsatz auf die einzelnen Monate. Wie heißt das?", ["Drill-down", "Rollback", "Join", "Backup"], "Drill-down geht in die Detailebene, Roll-up verdichtet wieder."),
+      ]),
+      L("w3-wissen", "Wissensmanagement", [
+        { h: "Implizit und explizit", html: `<p><b>Explizites Wissen</b> ist dokumentiert: Handbücher, Arbeitsanweisungen, Datenbanken.<br><b>Implizites Wissen</b> steckt in den Köpfen: Erfahrung, Gespür, „wie man es richtig macht“. Es ist schwer aufzuschreiben.</p><p>Problem: Geht ein erfahrener Kollege in Rente, geht sein implizites Wissen mit.</p>` },
+        { h: "Wissensspirale (SECI)", html: `<p>Ein bekanntes Modell von Nonaka und Takeuchi beschreibt vier Umwandlungen:<br><b>Sozialisation</b> (implizit → implizit, z. B. Zuschauen, Mitarbeiten)<br><b>Externalisierung</b> (implizit → explizit, z. B. Arbeitsanweisung schreiben)<br><b>Kombination</b> (explizit → explizit, z. B. Dokumente zusammenführen)<br><b>Internalisierung</b> (explizit → implizit, z. B. Gelerntes verinnerlichen)</p><p>Werkzeuge: Wikis, Dokumentenmanagement, Expertenverzeichnisse, zunehmend KI-Suche über Firmendokumente (RAG).</p>` },
+      ], [
+        mc("Ein Einrichter weiß aus Erfahrung, wie eine Maschine „klingt“, wenn etwas nicht stimmt. Was für Wissen ist das?", ["Implizites Wissen", "Explizites Wissen", "Daten", "Metadaten"], "Erfahrungswissen, das schwer aufzuschreiben ist."),
+        mc("Ein Meister schreibt seine Rüst-Tricks in eine Arbeitsanweisung. Welche SECI-Phase?", ["Externalisierung", "Sozialisation", "Kombination", "Internalisierung"], "Implizites Wissen wird explizit gemacht."),
+        mc("Ein Azubi lernt durch Mitarbeiten und Zuschauen beim Meister. Welche SECI-Phase?", ["Sozialisation", "Externalisierung", "Kombination", "Internalisierung"], "Implizites Wissen wird direkt weitergegeben, ohne Dokument."),
+        mc("Welches Werkzeug unterstützt Wissensmanagement direkt?", ["Ein Firmen-Wiki", "Eine Firewall", "Ein Drucker", "Ein Router"], "Wikis machen Wissen auffindbar und gemeinsam pflegbar."),
+      ]),
+      L("w3-aufwand", "Systementwicklung und Aufwandsschätzung", [
+        { h: "Vorgehensmodelle", html: `<p>Software wird nach einem Vorgehensmodell entwickelt: <b>Wasserfall</b> (Phasen nacheinander), <b>V-Modell</b> (jede Entwurfsphase hat eine passende Testphase) oder <b>agil</b> (z. B. Scrum mit kurzen Sprints).</p>` },
+        { h: "Aufwand schätzen", html: `<p>Typische Verfahren:<br><b>Expertenschätzung</b> (z. B. Delphi: mehrere Experten schätzen anonym, Runden bis zur Annäherung)<br><b>Analogieverfahren</b>: Vergleich mit ähnlichen früheren Projekten<br><b>Function-Point-Analyse</b>: Funktionsumfang (Eingaben, Ausgaben, Abfragen, Datenbestände) bewerten und in Aufwand umrechnen<br><b>Planning Poker</b> in agilen Teams</p><p><b>Dreipunktschätzung (PERT):</b> E = (optimistisch + 4 · wahrscheinlich + pessimistisch) / 6</p><p>Welche Verfahren im Studienheft genau vorkommen, bitte dort nachsehen.</p>` },
+      ], ["pert", "pert", "pert",
+        mc("Was bewertet die Function-Point-Analyse?", ["Den fachlichen Funktionsumfang einer Software", "Die Anzahl der Programmierer", "Die Bildschirmgröße", "Die Zahl der Codezeilen allein"], "Sie misst, was die Software leisten soll, unabhängig von der Programmiersprache."),
+        mc("Wie funktioniert die Delphi-Methode?", ["Mehrere Experten schätzen anonym, in mehreren Runden mit Rückmeldung", "Ein Chef legt den Aufwand fest", "Man würfelt", "Man zählt die Codezeilen"], "Anonymität verhindert, dass sich alle nach der lautesten Stimme richten."),
+        mc("Was ist das Besondere am V-Modell?", ["Jeder Entwurfsphase steht eine passende Testphase gegenüber", "Es hat keine Tests", "Es ist ein agiles Verfahren mit Sprints", "Es besteht nur aus einer Phase"], "Anforderungen ↔ Abnahmetest, Systementwurf ↔ Systemtest, usw."),
+        mc("Warum schätzt man mit drei Werten statt einem?", ["Um Unsicherheit und Risiken einzubeziehen", "Weil drei mehr ist", "Weil es Vorschrift ist", "Damit das Ergebnis kleiner wird"], "Der pessimistische Wert macht Risiken sichtbar."),
+      ]),
+    ],
+  });
+})();
