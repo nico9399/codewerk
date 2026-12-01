@@ -283,14 +283,14 @@
       const done = u.lessons.filter((l) => S.les[l.id]?.done).length;
       const ex = S.exams[u.id];
       const examRow = u.exam ? `<li><button class="lrow exam${ex?.passed ? " done" : ""}" data-act="exam" data-id="${u.id}"><span class="num" aria-hidden="true">${ex?.passed ? icon("check") : icon("target")}</span><span class="grow"><b>Stufenprüfung</b>${ex?.passed ? `<span class="tag good">${icon("check")}Bestanden · ${ex.best}/${ex.n}</span>` : done === u.lessons.length ? `<span class="tag acc">Bereit</span>` : `<span class="tag">Nach allen Lektionen empfohlen</span>`}</span>${icon("chev", "chev")}</button></li>` : "";
-      return `<section class="unit"><div class="unit-h"><h3>${u.title}</h3><span class="chip lvl">${done}/${u.lessons.length}</span></div><p class="muted small">${u.desc}</p>
+      return `<section class="unit"><div class="unit-h"><h3>${u.title}</h3><span class="chip lvl">${done}/${u.lessons.length}</span></div><p class="muted small">${u.desc}</p>${u.mod ? `<p class="modtag">${icon("book")}<span>Passt zu ${u.mod}</span></p>` : ""}
         <ol class="lessons">${u.lessons.map((l, i) => {
           const st = S.les[l.id]; const ts = area.id === "mathe" ? topicState(l.topic) : null;
           const ns = scored(l).length;
           const badge = st?.done ? `<span class="tag good">${icon("check")}Geschafft · ${st.best}/${st.n || ns}</span>`
             : rec && rec.id === l.id ? `<span class="tag acc">Empfohlen</span>`
             : ts === "sicher" ? `<span class="tag">Test: sicher</span>` : ts === "auffrischen" ? `<span class="tag warm">Test: auffrischen</span>` : "";
-          return `<li><button class="lrow${st?.done ? " done" : ""}" data-act="lesson" data-id="${l.id}"><span class="num" aria-hidden="true">${st?.done ? icon("check") : i + 1}</span><span class="grow"><b>${l.title}</b>${badge}</span>${icon("chev", "chev")}</button></li>`;
+          return `<li><button class="lrow${st?.done ? " done" : ""}" data-act="lesson" data-id="${l.id}"><span class="num" aria-hidden="true">${st?.done ? icon("check") : i + 1}</span><span class="grow"><b>${l.title}</b>${l.mod ? `<span class="muted small block">${l.mod}</span>` : ""}${badge}</span>${icon("chev", "chev")}</button></li>`;
         }).join("")}${examRow}</ol></section>`;
     }).join("");
     show(`${top("Lernpfad")}
