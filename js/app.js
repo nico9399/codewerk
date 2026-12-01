@@ -429,7 +429,9 @@
     for (const [aid, units] of k.from) { const area = areaById(aid); area.units.filter((u) => units.includes(u.id)).forEach((u) => u.lessons.forEach((l) => scored(l).filter((e) => typeof e === "string" || e.t !== "sql").forEach((e) => pool.push([e, area, l.id])))); }
     // je Lektion höchstens 2 Aufgaben, damit die Klausur breit streut
     const per = {}, picked = [];
-    for (const it of shuffle(pool)) { if ((per[it[2]] || 0) >= 2) continue; per[it[2]] = (per[it[2]] || 0) + 1; picked.push(it); if (picked.length >= k.n) break; }
+    const sh = shuffle(pool), used = new Set();
+    // erst höchstens 2 je Lektion, bei kleinen Modulen dann bis zu 4 auffüllen
+    for (const cap of [2, 4]) for (let i = 0; i < sh.length && picked.length < k.n; i++) { const it = sh[i]; if (used.has(i) || (per[it[2]] || 0) >= cap) continue; used.add(i); per[it[2]] = (per[it[2]] || 0) + 1; picked.push(it); }
     const items = picked.map(([e, a, lid]) => exL(e, a, lid));
     startSession({ kind: "klausur", title: "Probeklausur " + k.id, klausurId: id, phase: "kintro", items, deadline: null });
   }

@@ -18,7 +18,7 @@
     },
     mrpMulti() {
       const X = R(5, 40), a = R(1, 3), b = R(2, 4);
-      return { t: "num", q: `Stückliste: Eine Pumpe enthält ${a} Baugruppe(n) „Motor“. Jeder Motor enthält ${b} Lager. Wie viele Lager braucht man für ${X} Pumpen (ohne Lagerbestand)?`, a: X * a * b, unit: "Stück",
+      return { t: "num", q: `Stückliste: Ein Schaltschrank enthält ${a} ${a === 1 ? "Steuermodul" : "Steuermodule"}, jedes Steuermodul enthält ${b} Relais. Wie viele Relais braucht man für ${X} Schaltschränke (ohne Lagerbestand)?`, a: X * a * b, unit: "Stück",
         sol: `Stücklistenauflösung über die Stufen: ${X} · ${a} · ${b} = <b>${X * a * b}</b>` };
     },
     atp() {

@@ -11,7 +11,7 @@
     itRoi() {
       const k = R(4, 40) * 5000, n = Math.round(k * (1 + R(5, 60) / 100) / 1000) * 1000, roi = ((n - k) / k) * 100;
       return { t: "num", q: `Ein neues Lagerverwaltungssystem kostet über 3 Jahre ${num(k)} € und bringt in dieser Zeit Einsparungen von ${num(n)} €. Wie hoch ist der ROI in %? <span class="muted small">(1 Nachkommastelle)</span>`, a: Math.round(roi * 10) / 10, tol: 0.06, unit: "%",
-        sol: `ROI = (Nutzen − Kosten) / Kosten = (${num(n)} − ${num(k)}) / ${num(k)} = ${fmt(roi / 100)} → <b>${fmt(Math.round(roi * 10) / 10)} %</b>` };
+        sol: `ROI = (Nutzen − Kosten) / Kosten = (${num(n)} − ${num(k)}) / ${num(k)} ≈ ${num(Math.round(roi * 10) / 1000)} → <b>${fmt(Math.round(roi * 10) / 10)} %</b>` };
     },
     itAmort() {
       const s = R(2, 12) * 2500, i = s * R(3, 16) / 2, t = i / s;

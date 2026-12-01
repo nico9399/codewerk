@@ -78,12 +78,18 @@
     },
     amPigeon() {
       if (R(0, 1)) { const k = R(3, 9); return { t: "num", q: `In einer Schublade liegen Socken in ${k} Farben. Wie viele Socken musst du im Dunkeln mindestens ziehen, damit sicher zwei gleichfarbige dabei sind?`, a: k + 1, sol: `Schubfachprinzip: Mit ${k} Socken könnte jede eine andere Farbe haben. Die ${k + 1}. Socke erzwingt ein Paar.` }; }
-      const x = R(25, 200); return { t: "num", q: `Ein Betrieb hat ${x} Mitarbeiter. Wie viele haben mindestens im selben Monat Geburtstag (garantiert)?`, a: Math.ceil(x / 12), sol: `Verallgemeinertes Schubfachprinzip: ⌈${x} / 12⌉ = ${Math.ceil(x / 12)}` };
+      const x = R(25, 200); return { t: "num", q: `Ein Betrieb hat ${x} Mitarbeiter. Wie viele Mitarbeiter haben garantiert mindestens im selben Monat Geburtstag?`, a: Math.ceil(x / 12), sol: `Verallgemeinertes Schubfachprinzip: ⌈${x} / 12⌉ = ${Math.ceil(x / 12)}` };
     },
     amPascal() {
-      const n = R(5, 12), k = R(1, n - 1);
-      return mcU(`Welche Gleichung stimmt (Pascal-Regel)?`, `(${n} über ${k}) = (${n - 1} über ${k - 1}) + (${n - 1} über ${k})`,
-        [`(${n} über ${k}) = (${n - 1} über ${k}) · 2`, `(${n} über ${k}) = (${n - 1} über ${k - 1}) + (${n} über ${k - 1})`, `(${n} über ${k}) = (${n} über ${k + 1})`],
+      const n = R(5, 12), k = R(1, n - 1), C = (a, b) => (b < 0 || b > a ? 0 : nCr(a, b)), lhs = C(n, k);
+      const cands = [
+        [`(${n} über ${k}) = (${n - 1} über ${k}) · 2`, 2 * C(n - 1, k)],
+        [`(${n} über ${k}) = (${n - 1} über ${k - 1}) + (${n} über ${k - 1})`, C(n - 1, k - 1) + C(n, k - 1)],
+        [`(${n} über ${k}) = (${n - 1} über ${k - 1}) · (${n - 1} über ${k})`, C(n - 1, k - 1) * C(n - 1, k)],
+        [`(${n} über ${k}) = (${n - 1} über ${k}) + (${n - 2} über ${k})`, C(n - 1, k) + C(n - 2, k)],
+        [`(${n} über ${k}) = (${n + 1} über ${k}) − (${n} über ${k})`, C(n + 1, k) - C(n, k)],
+      ].filter(([, v]) => v !== lhs).map(([t]) => t).slice(0, 3);
+      return mcU(`Welche Gleichung stimmt (Pascal-Regel)?`, `(${n} über ${k}) = (${n - 1} über ${k - 1}) + (${n - 1} über ${k})`, cands,
         `Pascal: (n über k) = (n−1 über k−1) + (n−1 über k). Zahlen: ${nCr(n - 1, k - 1)} + ${nCr(n - 1, k)} = ${nCr(n, k)}`);
     },
     amSym() {
@@ -156,9 +162,10 @@
         sol: `relativer Fehler = |exakt − Näherung| / |exakt| = ${nm(Math.abs(x[0] - x[2]))} / ${nm(x[0])} ≈ ${nm(rel / 100)} ≈ <b>${nm(Math.round(rel * 100) / 100)} %</b>` };
     },
     amLU() {
-      const a = R(1, 4), l = RNZ(-3, 3), b = RNZ(-5, 5), d = RNZ(-9, 9), c = a * l, u = d - l * b;
+      let a, l, b, d, c, u;
+      do { a = R(1, 4); l = RNZ(-3, 3); b = RNZ(-5, 5); d = RNZ(-9, 9); c = a * l; u = d - l * b; } while (!u);
       return { t: "num", q: `Zerlege A = LU mit A = ${mat([[a, b], [c, d]])} (L untere Dreiecksmatrix mit Einsen auf der Diagonale). Welchen Wert hat u<sub>22</sub>?`, a: u,
-        sol: `Gauß-Elimination: l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>u<sub>22</sub> = ${m(d)} − l<sub>21</sub> · ${m(b)} = ${m(d)} − (${m(l * b)}) = <b>${m(u)}</b><br>L = ${mat([[1, 0], [l, 1]])} U = ${mat([[a, b], [0, u]])}` };
+        sol: `Gauß-Elimination: l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>u<sub>22</sub> = d − l<sub>21</sub> · b = ${m(d)} − ${l < 0 ? `(${m(l)})` : m(l)} · ${b < 0 ? `(${m(b)})` : m(b)} = <b>${m(u)}</b><br>L = ${mat([[1, 0], [l, 1]])} U = ${mat([[a, b], [0, u]])}` };
     },
     amNewton() {
       const a = pick([2, 3, 5, 7, 10, 12, 20]), x0 = Math.ceil(Math.sqrt(a)), x1 = (x0 + a / x0) / 2;

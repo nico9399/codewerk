@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Änderungen die Versionsnummer hochzählen.
-const CACHE = "codewerk-v16";
+const CACHE = "codewerk-v17";
 const FILES = ["./", "index.html", "styles.css", "js/util.js", "data/mathe.js", "data/mathe2.js", "data/mathe3.js", "data/mathe4.js", "data/mathe5.js", "data/ki.js", "data/ki2.js", "data/wi.js", "data/wi2.js", "data/wi3.js", "data/cs.js", "data/cs2.js", "data/ti.js", "data/am.js", "data/sec.js", "data/db.js", "data/db2.js", "data/glossar.js", "data/studium.js", "data/modmap.js", "data/klausuren.js", "data/extra.js", "js/app.js", "vendor/sql-wasm.js", "vendor/sql-wasm.wasm", "manifest.json", "fonts/bricolage.woff2", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

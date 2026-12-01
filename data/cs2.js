@@ -39,10 +39,11 @@
     },
     dpCoins() {
       const C = pick([[1, 3, 4], [1, 5, 6], [1, 4, 6], [1, 2, 5]]), amt = R(6, 20);
-      const best = [0]; for (let x = 1; x <= amt; x++) best[x] = Math.min(...C.filter((c) => c <= x).map((c) => best[x - c] + 1));
+      const best = [0], from = [0]; for (let x = 1; x <= amt; x++) { best[x] = Infinity; for (const c of C) if (c <= x && best[x - c] + 1 < best[x]) { best[x] = best[x - c] + 1; from[x] = c; } }
+      const used = []; for (let x = amt; x > 0; x -= from[x]) used.push(from[x]);
       let g = 0, rest = amt; for (const c of C.slice().sort((a, b) => b - a)) { g += Math.floor(rest / c); rest %= c; }
       return { t: "num", q: `Münzen mit den Werten ${C.join(", ")} (beliebig viele). Wie viele Münzen braucht man <b>mindestens</b> für den Betrag ${amt}?`, a: best[amt],
-        sol: `DP-Tabelle: min[x] = 1 + min(min[x − c]) über alle Münzen c ≤ x.<br>min[${amt}] = <b>${best[amt]}</b>${g !== best[amt] ? `<br>Achtung: Die gierige Methode (immer die größte Münze) bräuchte hier ${g} Münzen und ist nicht optimal.` : ""}` };
+        sol: `DP-Tabelle: min[x] = 1 + min(min[x − c]) über alle Münzen c ≤ x.<br>min[${amt}] = <b>${best[amt]}</b>, z. B. ${used.sort((p, q) => q - p).join(" + ")}${g !== best[amt] ? `<br>Achtung: Die gierige Methode (immer die größte Münze) bräuchte hier ${g} Münzen und ist nicht optimal.` : ""}` };
     },
     dpGrid() {
       const r = R(2, 5), c = R(2, 6); let p = 1; for (let i = 1; i <= r; i++) p = (p * (c + i)) / i;
@@ -74,7 +75,7 @@
       const [p, cands] = pick(P), re = new RegExp(`^(?:${p})$`), opts = shuffle(cands.slice()).slice(0, 4);
       const a = opts.map((s, i) => (re.test(s) ? i : -1)).filter((i) => i >= 0);
       if (!a.length) return CS.gen.regexMatch();
-      return { t: "multi", q: `Welche Wörter passen <b>vollständig</b> auf den regulären Ausdruck <code>${p}</code>?`, opts, a, fixedOrder: true,
+      return { t: "multi", q: `Regulärer Ausdruck: <code>${p}</code><br>Welche Wörter passen <b>vollständig</b> darauf?`, opts, a, fixedOrder: true,
         sol: `* = beliebig oft (auch 0-mal), + = mindestens einmal, ? = höchstens einmal, | = oder, [0-9] = eine Ziffer, {3} = genau 3-mal.<br>Passend: ${a.map((i) => opts[i]).join(", ")}` };
     },
   });

@@ -35,7 +35,8 @@
     tiRange() {
       const n = pick([4, 8, 16]);
       const lo = -(2 ** (n - 1)), hi = 2 ** (n - 1) - 1;
-      return mcU(`Welchen Zahlenbereich hat eine ${n}-Bit-Zahl im Zweierkomplement?`, `${lo} bis ${hi}`, [`0 bis ${2 ** n - 1}`, `${lo + 1} bis ${hi + 1}`, `${-hi} bis ${hi}`],
+      const mm = (v) => (v < 0 ? "−" + Math.abs(v) : String(v));
+      return mcU(`Welchen Zahlenbereich hat eine ${n}-Bit-Zahl im Zweierkomplement?`, `${mm(lo)} bis ${hi}`, [`0 bis ${2 ** n - 1}`, `${mm(lo + 1)} bis ${hi + 1}`, `${mm(-hi)} bis ${hi}`],
         `Von −2<sup>${n - 1}</sup> bis 2<sup>${n - 1}</sup> − 1. Es gibt eine negative Zahl mehr als positive, weil die 0 bei den „positiven“ mitzählt.`);
     },
     tiBinAdd() {
@@ -223,7 +224,7 @@
           mc("Wann nutzt man eher UDP statt TCP?", ["Bei Videotelefonie, wo Tempo wichtiger ist als jedes einzelne Paket", "Bei Überweisungen", "Beim Download einer Datei", "Nie"], "TCP garantiert Vollständigkeit und Reihenfolge, UDP ist schneller ohne Garantien."),
           mc("Wie viele Bit hat eine IPv4-Adresse?", ["32", "64", "128", "8"], "4 Blöcke zu je 8 Bit. IPv6 hat 128 Bit."),
           mc("Wie viele Schichten hat das OSI-Modell?", ["7", "4", "5", "3"], "OSI: 7 Schichten, TCP/IP-Modell: 4 Schichten."),
-          mc("Auf welcher Schicht arbeitet HTTP?", ["Anwendungsschicht", "Transportschicht", "Internetschicht", "Netzzugangsschicht"], "HTTP ist ein Anwendungsprotokoll und nutzt darunter TCP."),
+          mc("Auf welcher Schicht arbeitet HTTP?", ["Anwendungsschicht", "Transportschicht", "Internetschicht", "Netzzugangsschicht"], "HTTP ist ein Anwendungsprotokoll. Darunter nutzt es klassisch TCP (die neueste Version HTTP/3 läuft über QUIC auf UDP)."),
         ]),
         L("t3-algo", "Problem, Spezifikation, Algorithmus", [
           { h: "Spezifikation", html: `<p>Bevor man programmiert, beschreibt man das <b>Problem</b>: Welche Eingaben sind erlaubt (<b>Vorbedingung</b>) und was soll danach gelten (<b>Nachbedingung</b>)?</p><p>Beispiel Maximum: Eingabe eine nicht leere Liste von Zahlen. Ausgabe eine Zahl aus der Liste, die größer oder gleich allen anderen ist.</p>` },
