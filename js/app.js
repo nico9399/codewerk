@@ -51,6 +51,22 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
     catch (e) { toast("Speichern nicht möglich. Ist der Speicher voll oder privater Modus aktiv?"); }
   }
+  // Laufende Sitzung sichern, damit sie ein Neuladen der Seite übersteht (iOS beendet Hintergrund-Tabs)
+  const SESS_KEY = STORE_KEY + "-session";
+  function persistSession() {
+    try {
+      if (session && session.kind !== "cards" && session.kind !== "result" && session.phase !== "end") localStorage.setItem(SESS_KEY, JSON.stringify({ t: Date.now(), s: session }));
+      else localStorage.removeItem(SESS_KEY);
+    } catch (e) { /* Sicherung der Sitzung ist optional */ }
+  }
+  function takeSavedSession() {
+    try {
+      const raw = localStorage.getItem(SESS_KEY); localStorage.removeItem(SESS_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      return d && d.s && Date.now() - d.t < 7 * 864e5 ? d.s : null;
+    } catch (e) { return null; }
+  }
   function today(d = new Date()) { const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
   function logAnswer(ok) {
     const t = today(); S.log = S.log || {};
@@ -201,6 +217,7 @@
   let sub = null;
   function setTab(t) {
     tab = t; session = null; sub = null; studyEdit = null;
+    try { localStorage.removeItem(SESS_KEY); } catch (e) { /* egal */ }
     document.body.classList.remove("in-session");
     $tab.hidden = false;
     $tab.querySelectorAll("button").forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle("active", on); b.setAttribute("aria-current", on ? "page" : "false"); });
@@ -491,6 +508,7 @@
 
   function renderSession() {
     const s = session;
+    persistSession();
     if (s.kind === "cards") return renderCard();
     const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span></header>`;
     if (s.phase === "kintro") {
@@ -1153,7 +1171,17 @@
 
   load();
   S = Object.assign(fresh(), S);
+  const resumed = takeSavedSession();
   setTab("home");
+  if (resumed) {
+    session = resumed;
+    document.body.classList.add("in-session"); $tab.hidden = true;
+    if (session.kind === "klausur" && session.deadline) kTick();
+    renderSession();
+    toast("Weiter, wo du aufgehört hast.");
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { persistSession(); save(); } });
+  window.addEventListener("pagehide", () => { persistSession(); save(); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   window.__cw = { get S() { return S; }, makeEx, check, MATHE, AREAS };
 })();
