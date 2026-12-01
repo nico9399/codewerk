@@ -55,7 +55,7 @@
   const SESS_KEY = STORE_KEY + "-session";
   function persistSession() {
     try {
-      if (session && session.kind !== "cards" && session.kind !== "result" && session.phase !== "end") localStorage.setItem(SESS_KEY, JSON.stringify({ t: Date.now(), s: session }));
+      if (session && session.kind !== "cards" && session.kind !== "result" && session.phase !== "end") localStorage.setItem(SESS_KEY, JSON.stringify({ t: Date.now(), s: session }, (k, v) => (v instanceof Set ? [...v] : v)));
       else localStorage.removeItem(SESS_KEY);
     } catch (e) { /* Sicherung der Sitzung ist optional */ }
   }
@@ -64,7 +64,11 @@
       const raw = localStorage.getItem(SESS_KEY); localStorage.removeItem(SESS_KEY);
       if (!raw) return null;
       const d = JSON.parse(raw);
-      return d && d.s && Date.now() - d.t < 7 * 864e5 ? d.s : null;
+      if (!d || !d.s || Date.now() - d.t >= 7 * 864e5 || !Array.isArray(d.s.items)) return null;
+      const r = d.s;
+      if (r.multi != null) r.multi = new Set(Array.isArray(r.multi) ? r.multi : []);
+      r.busy = false;
+      return r;
     } catch (e) { return null; }
   }
   function today(d = new Date()) { const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }
@@ -88,7 +92,7 @@
   const lessonById = (id) => allLessons().find((l) => l.id === id);
   const scored = (l) => l.ex.filter((e) => typeof e === "string" || e.t !== "mission");
   const topicState = (topic) => {
-    if (!S.place || !S.place.res[topic]) return null;
+    if (!S.place || !S.place.res || !S.place.res[topic]) return null;
     const r = S.place.res[topic];
     return r.c === r.n ? "sicher" : r.c > 0 ? "auffrischen" : "lernen";
   };
@@ -497,7 +501,7 @@
   }
   function startMistakes() {
     if (!S.mist.length) return toast("Keine offenen Fehler.");
-    const items = S.mist.slice(0, 10).map((x) => Object.assign(JSON.parse(JSON.stringify(x.ex)), { _mid: x.id }));
+    const items = S.mist.filter((x) => x && x.ex).slice(0, 10).map((x) => Object.assign(JSON.parse(JSON.stringify(x.ex)), { _mid: x.id }));
     startSession({ kind: "mistakes", title: "Fehlertrainer", items });
   }
   function startPlacement() {
@@ -817,7 +821,8 @@
   }
   function stopTimer() {
     if (!S.timer) return;
-    const min = Math.round((Date.now() - S.timer.start) / 60000);
+    let min = Math.round((Date.now() - S.timer.start) / 60000);
+    if (min > 240) { min = 240; toast("Der Timer lief sehr lange. Gespeichert werden höchstens 4 Stunden."); }
     if (min >= 1) { S.sessions = S.sessions || []; S.sessions.push({ d: today(), min, area: S.timer.area }); if (S.sessions.length > 1500) S.sessions = S.sessions.slice(-1500); markDay(); }
     S.timer = null; save();
     toast(min >= 1 ? `${min} Minuten Lernzeit gespeichert.` : "Unter 1 Minute, nicht gespeichert.");
@@ -836,7 +841,7 @@
       const ms = STUDY.modules.filter((x) => modSem(x) === sem);
       if (!ms.length) return "";
       return `<h3 class="semh">${sem}. Semester <span class="muted small">· ${semName(sem)}</span></h3><ul class="lessons modlist">${ms.map((x) => {
-        const st = modState(x.id); const lab = STUDY.statuses.find((s0) => s0[0] === st.st)[1];
+        const st = modState(x.id); const lab = (STUDY.statuses.find((s0) => s0[0] === st.st) || STUDY.statuses[0])[1];
         const cls = st.st === "bestanden" ? "good" : st.st === "angemeldet" ? "acc" : st.st === "geplant" ? "" : "warm";
         const eaOpen = (st.ea || []).filter((e) => e.st === "offen").length, eaOk = (st.ea || []).filter((e) => e.st === "bestanden").length;
         return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span>${(st.ea || []).length ? `<span class="tag">EA ${eaOk}/${st.ea.length}${eaOpen ? " · " + eaOpen + " offen" : ""}</span>` : ""}${st.klausur ? `<span class="tag">Klausur ${fmtDate(st.klausur)}</span>` : ""}</span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
@@ -1086,6 +1091,9 @@
     const t = e.target.closest("[data-act]");
     if (!t || t.disabled) return;
     const act = t.dataset.act, id = t.dataset.id;
+    // Klicks auf veraltete Sitzungs-Knöpfe (z. B. Doppeltipp nach Ende der Runde) ignorieren
+    const SESSION_ACTS = ["begin", "kbegin", "lnext", "lprev", "opt", "mopt", "check", "idk", "next", "cardFlip", "cardYes", "cardNo", "ordPick", "ordBack", "quit", "quitNow"];
+    if (!session && SESSION_ACTS.includes(act)) return;
     switch (act) {
       case "tab": setTab(t.dataset.tab); break;
       case "placement": startPlacement(); break;
@@ -1108,7 +1116,7 @@
       }
       case "mopt": {
         if (session.answered) return;
-        const i = +t.dataset.i; session.multi = session.multi || new Set();
+        const i = +t.dataset.i; if (!(session.multi instanceof Set)) session.multi = new Set(Array.isArray(session.multi) ? session.multi : []);
         if (session.multi.has(i)) session.multi.delete(i); else session.multi.add(i);
         const on = session.multi.has(i); t.classList.toggle("sel", on); t.setAttribute("aria-pressed", on);
         const cb = $app.querySelector('#actions [data-act="check"]'); if (cb && session.items[session.i].t === "multi") cb.disabled = !session.multi.size;
