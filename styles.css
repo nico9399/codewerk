@@ -412,3 +412,9 @@ textarea.tinput { resize: vertical; }
 .mini-sel { width: auto; min-height: 40px; padding: 6px 8px; font-size: .875rem; }
 select.tinput { appearance: auto; }
 .lrow .tag + .tag { margin-left: 6px; }
+/* Wahrheitstabellen (Technische Informatik) */
+table.tt { border-collapse: collapse; margin: 8px 0 12px; font-variant-numeric: tabular-nums; font-size: 1rem; }
+table.tt th, table.tt td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; min-width: 2rem; }
+table.tt.wide th, table.tt.wide td { padding: 6px 4px; font-size: .875rem; min-width: 0; }
+table.tt th { background: var(--surface-2, rgba(127,127,127,.08)); font-weight: 600; }
+table.tt { max-width: 100%; display: block; overflow-x: auto; }
