@@ -3,7 +3,7 @@
 // Graphen (Breitensuche, Eulertouren, Valenzsequenzen, minimale aufspannende Bäume, bipartites Matching),
 // Zahlkodierung und Rundungsfehler, LU-/Cholesky-Zerlegung, Extremwerte, Newton-Verfahren, Simplex.
 (function () {
-  const { R, RNZ, pick, shuffle, m } = window.U;
+  const { R, RNZ, pick, shuffle, m, mat } = window.U;
   const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
   const mcF = (q, opts, a, sol) => ({ t: "mc", q, opts, a, sol, fixedOrder: true });
   const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
@@ -26,6 +26,21 @@
     E.sort((x, y) => (x.a + x.b).localeCompare(y.a + y.b));
     return { V, E };
   }
+  // Graph als SVG: Knoten im Kreis, Kanten als Linien, Gewichte mittig
+  const drawGraph = (g, w) => {
+    const W = 320, H = 230, cx = W / 2, cy = H / 2, r = 88, n = g.V.length, P = {};
+    g.V.forEach((v, i) => { const t = -Math.PI / 2 + (2 * Math.PI * i) / n; P[v] = [cx + r * Math.cos(t) * 1.25, cy + r * Math.sin(t)]; });
+    const lines = g.E.map((e) => { const [x1, y1] = P[e.a], [x2, y2] = P[e.b]; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
+    const wts = w ? g.E.map((e) => { const [x1, y1] = P[e.a], [x2, y2] = P[e.b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2; return `<g class="gw"><rect x="${mx - 11}" y="${my - 9}" width="22" height="18" rx="5"/><text x="${mx}" y="${my + 4.5}">${e.w}</text></g>`; }).join("") : "";
+    const nodes = g.V.map((v) => `<g class="gn"><circle cx="${P[v][0]}" cy="${P[v][1]}" r="14"/><text x="${P[v][0]}" y="${P[v][1] + 5}">${v}</text></g>`).join("");
+    return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph mit den Kanten ${g.E.map((e) => `${e.a}–${e.b}${w ? " Gewicht " + e.w : ""}`).join(", ")}"><g class="ge">${lines}</g>${wts}${nodes}</svg>`;
+  };
+  const drawBip = (Lft, Rgt, edges) => {
+    const W = 320, H = 40 + 46 * Math.max(Lft.length, Rgt.length), yL = (i) => 30 + i * 46, yR = (j) => 30 + j * 46;
+    const lines = edges.map(([i, j]) => `<line x1="95" y1="${yL(i)}" x2="225" y2="${yR(j)}"/>`).join("");
+    const lab = (x, y, t, anchor) => `<g class="gn"><circle cx="${x}" cy="${y}" r="7"/><text class="lbl" x="${anchor === "end" ? x - 12 : x + 12}" y="${y + 5}" style="text-anchor:${anchor}">${t}</text></g>`;
+    return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Zuordnungsgraph"><g class="ge">${lines}</g>${Lft.map((t, i) => lab(95, yL(i), t, "end")).join("")}${Rgt.map((t, j) => lab(225, yR(j), t, "start")).join("")}</svg>`;
+  };
   const edgeList = (g, w) => g.E.map((e) => `<span class="nowrap">${e.a}–${e.b}${w ? ` (${e.w})` : ""}</span>`).join(", ");
   const adj = (g) => { const A = {}; g.V.forEach((v) => (A[v] = [])); g.E.forEach((e) => { A[e.a].push(e.b); A[e.b].push(e.a); }); Object.values(A).forEach((l) => l.sort()); return A; };
   const deg = (g) => { const A = adj(g); return g.V.map((v) => A[v].length); };
@@ -92,7 +107,7 @@
         while (q.length) { const v = q.shift(); for (const w of A[v]) if (dist[w] == null) { dist[w] = dist[v] + 1; q.push(w); order.push(w); } }
         const far = g.V.filter((v) => dist[v] >= 2); if (!far.length) continue;
         const t = pick(far);
-        return { t: "num", q: `Graph mit den Kanten:<br>${edgeList(g)}<br>Wie viele Kanten hat ein kürzester Weg von A nach ${t}? <span class="muted small">(Breitensuche)</span>`, a: dist[t],
+        return { t: "num", q: `${drawGraph(g, false)}<span class="muted small block">Kanten: ${edgeList(g)}</span>Wie viele Kanten hat ein kürzester Weg von A nach ${t}? <span class="muted small">(Breitensuche)</span>`, a: dist[t],
           sol: `Breitensuche ab A, Schicht für Schicht:<br>${[...new Set(Object.values(dist))].sort().map((d) => `Abstand ${d}: ${g.V.filter((v) => dist[v] === d).join(", ")}`).join("<br>")}<br>→ ${t} hat Abstand <b>${dist[t]}</b>` };
       }
     },
@@ -122,7 +137,7 @@
       const taken = [];
       for (const e of g.E.slice().sort((x, y) => x.w - y.w)) { const a = find(e.a), b = find(e.b); if (a !== b) { parent[a] = b; taken.push(e); } }
       const sum = taken.reduce((s, e) => s + e.w, 0);
-      return { t: "num", q: `Gewichteter Graph, Kanten mit Gewicht in Klammern:<br>${edgeList(g, true)}<br>Wie groß ist das Gesamtgewicht eines minimalen aufspannenden Baums?`, a: sum,
+      return { t: "num", q: `${drawGraph(g, true)}<span class="muted small block">Kanten (Gewicht): ${edgeList(g, true)}</span>Wie groß ist das Gesamtgewicht eines minimalen aufspannenden Baums?`, a: sum,
         sol: `Kruskal: Kanten nach Gewicht sortieren, jede nehmen, die keinen Kreis schließt:<br>${taken.map((e) => `${e.a}–${e.b} (${e.w})`).join(", ")}<br>Summe = <b>${sum}</b> (${g.V.length} Knoten → ${g.V.length - 1} Kanten)` };
     },
     amMatching() {
@@ -131,7 +146,7 @@
       let best = 0, bestM = [];
       const rec = (i, used, cur) => { if (i === L2.length) { if (cur.length > best) { best = cur.length; bestM = cur.slice(); } return; } rec(i + 1, used, cur); for (const j of can[i]) if (!used.has(j)) { used.add(j); cur.push([i, j]); rec(i + 1, used, cur); cur.pop(); used.delete(j); } };
       rec(0, new Set(), []);
-      return { t: "num", q: `Wer kann welche Aufgabe übernehmen?<br>${L2.map((p, i) => `${p}: ${can[i].map((j) => J[j]).join(", ")}`).join("<br>")}<br>Jede Person höchstens eine Aufgabe, jede Aufgabe höchstens eine Person. Wie viele Aufgaben lassen sich maximal gleichzeitig besetzen?`, a: best,
+      return { t: "num", q: `Wer kann welche Aufgabe übernehmen?${drawBip(L2, J, can.flatMap((js, i) => js.map((j) => [i, j])))}<span class="muted small block">${L2.map((p, i) => `${p}: ${can[i].map((j) => J[j]).join(", ")}`).join(" · ")}</span>Jede Person höchstens eine Aufgabe, jede Aufgabe höchstens eine Person. Wie viele Aufgaben lassen sich maximal gleichzeitig besetzen?`, a: best,
         sol: `Maximales Matching im bipartiten Graphen (Personen | Aufgaben), z. B.:<br>${bestM.map(([i, j]) => `${L2[i]} → ${J[j]}`).join("<br>")}<br>→ <b>${best}</b>` };
     },
     amErr() {
@@ -142,8 +157,8 @@
     },
     amLU() {
       const a = R(1, 4), l = RNZ(-3, 3), b = RNZ(-5, 5), d = RNZ(-9, 9), c = a * l, u = d - l * b;
-      return { t: "num", q: `Zerlege A = LU mit A = [[${m(a)}, ${m(b)}], [${m(c)}, ${m(d)}]] (L untere Dreiecksmatrix mit Einsen auf der Diagonale). Welchen Wert hat u<sub>22</sub>?`, a: u,
-        sol: `Gauß-Elimination: l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>u<sub>22</sub> = ${m(d)} − l<sub>21</sub> · ${m(b)} = ${m(d)} − (${m(l * b)}) = <b>${m(u)}</b><br>L = [[1, 0], [${m(l)}, 1]], U = [[${m(a)}, ${m(b)}], [0, ${m(u)}]]` };
+      return { t: "num", q: `Zerlege A = LU mit A = ${mat([[a, b], [c, d]])} (L untere Dreiecksmatrix mit Einsen auf der Diagonale). Welchen Wert hat u<sub>22</sub>?`, a: u,
+        sol: `Gauß-Elimination: l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>u<sub>22</sub> = ${m(d)} − l<sub>21</sub> · ${m(b)} = ${m(d)} − (${m(l * b)}) = <b>${m(u)}</b><br>L = ${mat([[1, 0], [l, 1]])} U = ${mat([[a, b], [0, u]])}` };
     },
     amNewton() {
       const a = pick([2, 3, 5, 7, 10, 12, 20]), x0 = Math.ceil(Math.sqrt(a)), x1 = (x0 + a / x0) / 2;
@@ -155,7 +170,7 @@
       do { x = RNZ(-5, 5); y = RNZ(-5, 5); p = 2 * x + y; q = x + 2 * y; } while (!p || !q);
       const ask = R(0, 1);
       return { t: "num", q: `f(x, y) = x² + xy + y² ${p < 0 ? "+" : "−"} ${Math.abs(p) === 1 ? "" : Math.abs(p)}x ${q < 0 ? "+" : "−"} ${Math.abs(q) === 1 ? "" : Math.abs(q)}y. Bei welchem ${ask ? "y" : "x"} liegt der stationäre Punkt?`, a: ask ? y : x,
-        sol: `Gradient = 0:<br>∂f/∂x = 2x + y ${p < 0 ? "+" : "−"} ${Math.abs(p)} = 0<br>∂f/∂y = x + 2y ${q < 0 ? "+" : "−"} ${Math.abs(q)} = 0<br>→ x = ${m(x)}, y = ${m(y)}<br>Hesse-Matrix [[2, 1], [1, 2]] ist positiv definit → Minimum.` };
+        sol: `Gradient = 0:<br>∂f/∂x = 2x + y ${p < 0 ? "+" : "−"} ${Math.abs(p)} = 0<br>∂f/∂y = x + 2y ${q < 0 ? "+" : "−"} ${Math.abs(q)} = 0<br>→ x = ${m(x)}, y = ${m(y)}<br>Hesse-Matrix ${mat([[2, 1], [1, 2]])} ist positiv definit → Minimum.` };
     },
     amLP() {
       for (;;) {
@@ -279,8 +294,8 @@
           { h: "Notwendige Bedingung", html: `<p>In einem lokalen Extremum ohne Nebenbedingungen ist der <b>Gradient null</b>: alle partiellen Ableitungen sind 0. Solche Punkte heißen stationär.</p>` },
           { h: "Hinreichende Bedingung", html: `<p>Die <b>Hesse-Matrix</b> (zweite Ableitungen) entscheidet:<br>positiv definit → Minimum<br>negativ definit → Maximum<br>indefinit → Sattelpunkt</p><p>Bei 2×2: det &gt; 0 und f<sub>xx</sub> &gt; 0 → positiv definit. det &lt; 0 → Sattelpunkt.</p><p>Mit Nebenbedingungen kommen Lagrange-Multiplikatoren ins Spiel. Das kennst du teils schon aus 31101.</p>` },
         ], ["amCrit", "amCrit", "amCrit",
-          mcF("Die Hesse-Matrix in einem stationären Punkt ist [[2, 0], [0, −3]]. Was liegt vor?", ["Minimum", "Maximum", "Sattelpunkt", "Keine Aussage möglich"], 2, "Ein positiver und ein negativer Eigenwert → indefinit → Sattelpunkt. Kurz: det = −6 < 0."),
-          mcF("Die Hesse-Matrix in einem stationären Punkt ist [[−4, 1], [1, −2]]. Was liegt vor?", ["Minimum", "Maximum", "Sattelpunkt", "Keine Aussage möglich"], 1, "det = 8 − 1 = 7 > 0 und f<sub>xx</sub> = −4 < 0 → negativ definit → Maximum."),
+          mcF(`Die Hesse-Matrix in einem stationären Punkt ist ${mat([[2, 0], [0, -3]])}. Was liegt vor?`, ["Minimum", "Maximum", "Sattelpunkt", "Keine Aussage möglich"], 2, "Ein positiver und ein negativer Eigenwert → indefinit → Sattelpunkt. Kurz: det = −6 < 0."),
+          mcF(`Die Hesse-Matrix in einem stationären Punkt ist ${mat([[-4, 1], [1, -2]])}. Was liegt vor?`, ["Minimum", "Maximum", "Sattelpunkt", "Keine Aussage möglich"], 1, "det = 8 − 1 = 7 > 0 und f<sub>xx</sub> = −4 < 0 → negativ definit → Maximum."),
           mc("Was ist die notwendige Bedingung für ein lokales Extremum (ohne Nebenbedingungen)?", ["Gradient = 0", "Hesse-Matrix = 0", "f = 0", "Alle Variablen = 0"], "Notwendig heißt: Jedes solche Extremum erfüllt sie. Hinreichend wird es erst mit der Hesse-Matrix."),
         ]),
         L("a3-simplex", "Lineare Optimierung und Simplex", [

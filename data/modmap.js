@@ -8,7 +8,7 @@
     m8: "31101 · Einheiten 3–5",
     k1: "31071 · Einheit 3 (KI-Grundlagen)", k2: "31071 · Einheit 3 (Prompting)", k3: "31071 · Einheit 3",
     w1: "31001", w2: "31071 · Einheiten 1–4", w3: "31071 · Einheiten 2–5, 7", w4: "64111",
-    c1: "65001 (imperative Programmierung in C#)", c2: "65001", c3: "65001", c4: "65002 (Objektorientierung)", c5: "65002 (Rekursion, Algorithmen)", c6: "65001/65002", c7: "65002 (endliche Automaten)",
+    c1: "65001 (imperative Programmierung in C#)", c2: "65001", c3: "65001", c4: "65002 (Objektorientierung)", c5: "65002 (Rekursion, Algorithmen)", c6: "65001/65002", c7: "65002 (endliche Automaten)", c8: "65002 (dynamische Programmierung)",
     t1: "65001 (Daten und Codierung)", t2: "65001 (Schaltnetze, Schaltwerke)", t3: "65001 (Rechner, Netze, Algorithmusbegriff)",
     a1: "61411 (Diskrete Mathematik)", a2: "61411 (Graphen)", a3: "61411 (Numerik und Optimierung)",
     s1: "63017 (Sicherheit im Internet I)", s2: "65002 (Kryptographie) · 63017", s3: "63017 (Sicherheit im Internet I)",

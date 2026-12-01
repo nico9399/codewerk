@@ -75,5 +75,11 @@
     if (m) return [parseInt(s, 10), 1];
     return null;
   };
+  // Matrix als HTML mit Klammern; Zellen dürfen Zahlen oder fertige Strings sein
+  U.mat = (rows) => {
+    const f = (v) => (typeof v === "number" ? (v < 0 ? "−" + Math.abs(v) : String(v)) : v);
+    const label = "Matrix: " + rows.map((r) => r.map(f).join(", ")).join("; ");
+    return `<span class="mat" role="img" aria-label="${label}" style="grid-template-columns: repeat(${rows[0].length}, auto)">${rows.map((r) => r.map((v) => `<span aria-hidden="true">${f(v)}</span>`).join("")).join("")}</span>`;
+  };
   window.U = U;
 })();

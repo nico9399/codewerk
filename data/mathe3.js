@@ -61,13 +61,13 @@
     matMul() {
       const A = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]], B = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]];
       const i = R(0, 1), j = R(0, 1); const v = A[i][0] * B[0][j] + A[i][1] * B[1][j];
-      const mat = (X) => `<span class="mat"><span>${m(X[0][0])}</span><span>${m(X[0][1])}</span><span>${m(X[1][0])}</span><span>${m(X[1][1])}</span></span>`;
+      const mat = window.U.mat;
       return { t: "num", q: `A = ${mat(A)} B = ${mat(B)}<br>Welcher Wert steht in A · B in Zeile ${i + 1}, Spalte ${j + 1}?`, a: v,
         sol: `Zeile ${i + 1} von A mal Spalte ${j + 1} von B:<br>${pz(A[i][0])} · ${pz(B[0][j])} + ${pz(A[i][1])} · ${pz(B[1][j])} = ${m(v)}` };
     },
     det() {
       const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6);
-      return { t: "num", q: `Berechne die Determinante von <span class="mat"><span>${m(a)}</span><span>${m(b)}</span><span>${m(c)}</span><span>${m(d)}</span></span>`, a: a * d - b * c,
+      return { t: "num", q: `Berechne die Determinante von ${window.U.mat([[a, b], [c, d]])}`, a: a * d - b * c,
         sol: `det = a·d − b·c = ${pz(a)} · ${pz(d)} − ${pz(b)} · ${pz(c)} = ${m(a * d - b * c)}<br>Ist die Determinante 0, hat das zugehörige Gleichungssystem keine eindeutige Lösung.` };
     },
     probDice() {

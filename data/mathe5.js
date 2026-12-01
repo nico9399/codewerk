@@ -1,6 +1,6 @@
 // Codewerk – Mathe Teil 8: Lücken zu 31101 (Einheiten 3–5: Rn-Optimierung, uneigentliche Integrale, Lineare Algebra & Optimierung)
 (function () {
-  const { R, RNZ, pick, simp, F, m } = window.U;
+  const { R, RNZ, pick, simp, F, m, mat } = window.U;
   const M = window.CW_AREAS.find((a) => a.id === "mathe");
   const G = M.gen;
   const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
@@ -52,9 +52,10 @@
         const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6), D = det2(a, b, c, d);
         if (!D || Math.abs(D) === 1) continue;
         const pos = R(0, 3), ent = [d, -b, -c, a][pos], names = ["oben links", "oben rechts", "unten links", "unten rechts"];
+        if (!ent) continue;
         const ans = simp(ent, D);
-        return { t: "frac", simplest: true, q: `A = [[${m(a)}, ${m(b)}], [${m(c)}, ${m(d)}]]. Welcher Eintrag steht in A<sup>−1</sup> ${names[pos]}? <span class="muted small">(als gekürzter Bruch)</span>`, a: ans,
-          sol: `A<sup>−1</sup> = 1/det · [[d, −b], [−c, a]], det = ${pz(a)}·${pz(d)} − ${pz(b)}·${pz(c)} = ${m(D)}<br>Eintrag ${names[pos]}: ${m(ent)} / ${m(D)} = ${F(ans[0], ans[1])}` };
+        return { t: "frac", simplest: true, q: `A = ${mat([[a, b], [c, d]])} Welcher Eintrag steht in A<sup>−1</sup> ${names[pos]}? <span class="muted small">(als gekürzter Bruch)</span>`, a: ans,
+          sol: `A<sup>−1</sup> = 1/det · ${mat([["d", "−b"], ["−c", "a"]])}, det = ${pz(a)}·${pz(d)} − ${pz(b)}·${pz(c)} = ${m(D)}<br>Eintrag ${names[pos]}: ${m(ent)} / ${m(D)} = ${F(ans[0], ans[1])}` };
       }
     },
     improper() {
@@ -95,7 +96,7 @@
       ]),
       L("m8-inverse", "Inverse Matrix", "lgs", [
         { h: "Was ist die Inverse?", html: `<p>A<sup>−1</sup> ist die Matrix mit A · A<sup>−1</sup> = E (Einheitsmatrix). Sie existiert genau dann, wenn det(A) ≠ 0.</p><p>Damit löst man Ax = b als x = A<sup>−1</sup>b.</p>` },
-        { h: "2×2-Formel", html: `<p>A = [[a, b], [c, d]] → A<sup>−1</sup> = 1/(ad − bc) · [[d, −b], [−c, a]]</p><p>Merkhilfe: Diagonale tauschen, Nebendiagonale mit Minus, durch die Determinante teilen.</p><p>Größere Matrizen invertiert man mit dem Gauß-Jordan-Verfahren: [A | E] umformen zu [E | A<sup>−1</sup>].</p>` },
+        { h: "2×2-Formel", html: `<p>A = ${mat([["a", "b"], ["c", "d"]])} → A<sup>−1</sup> = 1/(ad − bc) · ${mat([["d", "−b"], ["−c", "a"]])}</p><p>Merkhilfe: Diagonale tauschen, Nebendiagonale mit Minus, durch die Determinante teilen.</p><p>Größere Matrizen invertiert man mit dem Gauß-Jordan-Verfahren: [A | E] umformen zu [E | A<sup>−1</sup>].</p>` },
       ], ["inv2", "inv2", "inv2", "inv2",
         mc("Wann ist eine quadratische Matrix invertierbar?", ["Wenn ihre Determinante ungleich 0 ist", "Wenn alle Einträge positiv sind", "Immer", "Wenn sie symmetrisch ist"], "det(A) = 0 bedeutet: Zeilen sind linear abhängig, eine Inverse gibt es nicht."),
       ]),

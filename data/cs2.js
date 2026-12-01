@@ -21,6 +21,34 @@
   const word = (n) => [...Array(n)].map(() => pick(["a", "b"])).join("");
 
   Object.assign(CS.gen, {
+    dpFib() {
+      const n = R(8, 30); const f = [0, 1]; for (let i = 2; i <= n; i++) f[i] = f[i - 1] + f[i - 2];
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`long[] f = new long[${n + 1}];\nf[0] = 0; f[1] = 1;\nfor (int i = 2; i <= ${n}; i++)\n    f[i] = f[i - 1] + f[i - 2];\nConsole.WriteLine(f[${n}]);`)}`, a: f[n],
+        sol: `Die Tabelle wird von unten aufgefüllt (Bottom-up): ${f.slice(0, Math.min(n + 1, 12)).join(", ")}${n > 11 ? ", …" : ""}<br>f[${n}] = <b>${f[n]}</b>. Jeder Wert wird nur einmal berechnet.` };
+    },
+    dpCalls() {
+      const n = R(4, 12); const F = [0, 1]; for (let i = 2; i <= n + 1; i++) F[i] = F[i - 1] + F[i - 2];
+      const calls = 2 * F[n + 1] - 1;
+      return { t: "num", q: `Wie oft wird <code>Fib</code> insgesamt aufgerufen, wenn man <code>Fib(${n})</code> startet?${code(`static long Fib(int n)\n{\n    if (n <= 1) return n;\n    return Fib(n - 1) + Fib(n - 2);\n}`)}`, a: calls,
+        sol: `Aufrufe A(n) = 1 + A(n−1) + A(n−2) mit A(0) = A(1) = 1. Das ergibt 2·F(n+1) − 1 = <b>${calls}</b>.<br>Die naive Rekursion rechnet dieselben Werte immer wieder. Mit Memoisierung (Ergebnisse merken) wären es nur rund ${n + 1} echte Berechnungen.` };
+    },
+    dpStairs() {
+      const n = R(4, 15); const w = [1, 1]; for (let i = 2; i <= n; i++) w[i] = w[i - 1] + w[i - 2];
+      return { t: "num", q: `Eine Treppe hat ${n} Stufen. Du gehst pro Schritt 1 oder 2 Stufen. Wie viele verschiedene Wege gibt es nach oben?`, a: w[n],
+        sol: `Wege(n) = Wege(n−1) + Wege(n−2): Der letzte Schritt war 1 oder 2 Stufen.<br>Tabelle: ${w.slice(0, n + 1).map((x, i) => `${i}: ${x}`).join(", ")}<br>→ <b>${w[n]}</b>` };
+    },
+    dpCoins() {
+      const C = pick([[1, 3, 4], [1, 5, 6], [1, 4, 6], [1, 2, 5]]), amt = R(6, 20);
+      const best = [0]; for (let x = 1; x <= amt; x++) best[x] = Math.min(...C.filter((c) => c <= x).map((c) => best[x - c] + 1));
+      let g = 0, rest = amt; for (const c of C.slice().sort((a, b) => b - a)) { g += Math.floor(rest / c); rest %= c; }
+      return { t: "num", q: `Münzen mit den Werten ${C.join(", ")} (beliebig viele). Wie viele Münzen braucht man <b>mindestens</b> für den Betrag ${amt}?`, a: best[amt],
+        sol: `DP-Tabelle: min[x] = 1 + min(min[x − c]) über alle Münzen c ≤ x.<br>min[${amt}] = <b>${best[amt]}</b>${g !== best[amt] ? `<br>Achtung: Die gierige Methode (immer die größte Münze) bräuchte hier ${g} Münzen und ist nicht optimal.` : ""}` };
+    },
+    dpGrid() {
+      const r = R(2, 5), c = R(2, 6); let p = 1; for (let i = 1; i <= r; i++) p = (p * (c + i)) / i;
+      return { t: "num", q: `In einem Lager-Raster gehst du von links oben nach rechts unten, nur nach rechts oder unten. Es sind ${c} Schritte nach rechts und ${r} nach unten. Wie viele Wege gibt es?`, a: Math.round(p),
+        sol: `Wege[i][j] = Wege[i−1][j] + Wege[i][j−1], am Rand jeweils 1. Ergebnis = (${r + c} über ${r}) = <b>${Math.round(p)}</b>` };
+    },
     dfaAccept() {
       for (let t = 0; ; t++) {
         const M = dfa(), w = word(R(3, 6)), r = run(M, w), ok = M.acc.has(r.end);
@@ -74,6 +102,25 @@
         mc("Was gibt der Code aus der Erklärung für das Wort „ab“ aus?", ["False", "True", "q1", "Fehler"], "q0 —a→ q1 —b→ q0. Endzustand q0, also False."),
         mc("Ein Bestellstatus kann nur „offen → in Arbeit → geliefert“ durchlaufen. Wie modelliert man das passend?", ["Als Zustandsautomat mit erlaubten Übergängen", "Als Zufallszahl", "Als Sortieralgorithmus", "Gar nicht"], "Unerlaubte Übergänge (z. B. geliefert → offen) lassen sich so verhindern."),
         mc("Welches C#-Sprachmittel passt gut zu Zustandsübergängen?", ["switch (bzw. switch-Ausdruck)", "Nur while(true)", "Arrays von Strings ohne Logik", "try/catch"], "Je Zustand und Eingabe ein Fall, der den Folgezustand liefert."),
+      ]),
+    ],
+  });
+  CS.units.push({
+    id: "c8", title: "Dynamische Programmierung", desc: "Teilprobleme merken statt neu rechnen: Memoisierung und Tabellen (GdI 2)", exam: true,
+    lessons: [
+      L("c8-idee", "Die Idee: Teilergebnisse merken", [
+        { h: "Problem der naiven Rekursion", html: `<p>Die rekursive Fibonacci-Funktion ruft sich doppelt auf und rechnet dieselben Werte immer wieder: Fib(30) braucht über 2,6 Millionen Aufrufe.</p>${code(`static long Fib(int n)\n{\n    if (n <= 1) return n;\n    return Fib(n - 1) + Fib(n - 2);\n}`)}` },
+        { h: "Dynamische Programmierung", html: `<p><b>Dynamische Programmierung</b> (DP) löst ein Problem über kleinere, sich <b>überlappende Teilprobleme</b> und speichert jedes Teilergebnis, damit es nur einmal berechnet wird.</p><p><b>Top-down (Memoisierung):</b> rekursiv, aber Ergebnisse in einem Dictionary merken.<br><b>Bottom-up:</b> eine Tabelle von klein nach groß füllen.</p>${code(`var memo = new Dictionary<int, long>();\nlong Fib(int n)\n{\n    if (n <= 1) return n;\n    if (memo.ContainsKey(n)) return memo[n];\n    return memo[n] = Fib(n - 1) + Fib(n - 2);\n}`)}` },
+      ], ["dpCalls", "dpFib", "dpCalls", "dpFib",
+        mc("Wann lohnt sich dynamische Programmierung?", ["Wenn sich Teilprobleme überlappen und mehrfach berechnet würden", "Immer, bei jedem Programm", "Nur bei Sortieralgorithmen", "Nie in C#"], "Ohne Überlappung (z. B. bei Mergesort) bringt Merken nichts."),
+        mc("Was ist Memoisierung?", ["Bereits berechnete Ergebnisse speichern und wiederverwenden", "Code auswendig lernen", "Variablen löschen", "Eine Schleife rückwärts laufen lassen"], "Typisch mit einem Dictionary oder Array."),
+        mc("Wie wächst die Laufzeit von Fibonacci mit Bottom-up-Tabelle?", ["Linear, O(n)", "Exponentiell", "Quadratisch, O(n²)", "Konstant"], "Jeder Wert wird genau einmal aus zwei Vorgängern berechnet."),
+      ]),
+      L("c8-tabellen", "Tabellen füllen: Treppen, Münzen, Wege", [
+        { h: "Rezept", html: `<p>1. <b>Teilproblem</b> festlegen (z. B. Wege bis Stufe i)<br>2. <b>Rekursionsformel</b> finden (Wege(i) = Wege(i−1) + Wege(i−2))<br>3. <b>Startwerte</b> setzen<br>4. Tabelle in der richtigen Reihenfolge füllen</p>` },
+        { h: "Münzwechsel", html: `<p>Mindestanzahl Münzen für Betrag x: min[x] = 1 + min(min[x − c]) über alle Münzen c ≤ x.</p><p>Wichtig: Die „gierige“ Methode (immer die größte Münze) ist nicht immer optimal. Bei Münzen 1, 3, 4 und Betrag 6 nimmt sie 4 + 1 + 1 (3 Münzen), optimal ist 3 + 3 (2 Münzen).</p>` },
+      ], ["dpStairs", "dpCoins", "dpGrid", "dpStairs", "dpCoins", "dpGrid", "dpCoins",
+        mc("Warum ist die gierige Münzwahl nicht immer optimal?", ["Eine große Münze jetzt kann später zu mehr kleinen Münzen zwingen", "Weil große Münzen verboten sind", "Sie ist immer optimal", "Weil sie zu langsam ist"], "DP prüft alle Möglichkeiten über die Tabelle, gierig nur die lokal beste."),
       ]),
     ],
   });
