@@ -54,8 +54,8 @@
     gleichgewicht() {
       const pS = R(2, 8), b = R(1, 3), d = R(1, 3); const a = pS * (b + d) + R(0, 0);
       // Nachfrage x = a − b·p ; Angebot x = d·p ... Gleichgewicht a − b p = d p → p = a/(b+d)
-      return { t: "num", q: `Nachfrage: x = ${a} − ${b}p. Angebot: x = ${d}p. Bei welchem Preis p ist der Markt im Gleichgewicht?`, a: pS,
-        sol: `Gleichgewicht: Angebot = Nachfrage<br>${a} − ${b}p = ${d}p → ${a} = ${b + d}p → p = ${pS}<br>Menge: x = ${d * pS}` };
+      return { t: "num", q: `Nachfrage: x = ${a} − ${b === 1 ? "" : b}p. Angebot: x = ${d === 1 ? "" : d}p. Bei welchem Preis p ist der Markt im Gleichgewicht?`, a: pS,
+        sol: `Gleichgewicht: Angebot = Nachfrage<br>${a} − ${b === 1 ? "" : b}p = ${d === 1 ? "" : d}p → ${a} = ${b + d}p → p = ${pS}<br>Menge: x = ${d * pS}` };
     },
     inflation() {
       const p0 = pick([100, 104.2, 110, 118.5]), r = pick([1.5, 2, 2.5, 3, 4, 6]); const p1 = Math.round(p0 * (1 + r / 100) * 10) / 10;

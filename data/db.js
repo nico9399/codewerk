@@ -51,7 +51,7 @@ INSERT INTO schichten VALUES (2,'2026-11-23','Früh',8),(3,'2026-11-23','Früh',
           { h: "Berechnete Spalten", html: `${code(`SELECT bezeichnung, preis * bestand AS lagerwert\nFROM artikel;`)}<p>Mit <b>AS</b> gibst du einer Spalte einen Namen.</p>` },
         ], [
           sql("Zeige Bezeichnung und Preis der <b>3 teuersten</b> Artikel, teuerster zuerst.", "SELECT bezeichnung, preis FROM artikel ORDER BY preis DESC LIMIT 3", "ORDER BY preis DESC LIMIT 3", { ordered: true }),
-          sql("In welchen <b>Orten</b> gibt es Kunden? Jeden Ort nur einmal, alphabetisch sortiert.", "SELECT DISTINCT ort FROM kunden ORDER BY ort", "DISTINCT entfernt Duplikate, ORDER BY sortiert.", { ordered: true }),
+          sql("In welchen <b>Orten</b> gibt es Kunden? Jeden Ort nur einmal, alphabetisch sortiert, Kunden ohne Ort weglassen.", "SELECT DISTINCT ort FROM kunden WHERE ort IS NOT NULL ORDER BY ort", "DISTINCT entfernt Duplikate, ORDER BY sortiert.", { ordered: true }),
           sql("Zeige für jeden Artikel Bezeichnung und <b>Lagerwert</b> (preis × bestand), höchster Lagerwert zuerst.", "SELECT bezeichnung, preis * bestand AS lagerwert FROM artikel ORDER BY lagerwert DESC", "Berechnete Spalte mit AS benennen und danach sortieren.", { ordered: true }),
           sql("Zeige alle Aufträge, <b>neueste zuerst</b>.", "SELECT * FROM auftraege ORDER BY datum DESC", "ORDER BY datum DESC", { ordered: true }),
           sql("Welcher Artikel hat den <b>niedrigsten Bestand</b>? Zeige nur die Bezeichnung.", "SELECT bezeichnung FROM artikel ORDER BY bestand LIMIT 1", "Aufsteigend sortieren und die erste Zeile nehmen. Alternative: Unterabfrage mit MIN.", { ordered: true }),

@@ -1,6 +1,6 @@
 // Codewerk – Mathe Teil 5: Einstieg in die Themen von Modul 31101 (Folgen, Rentenrechnung, Integrale, mehrere Variablen, Matrizen, Wahrscheinlichkeit)
 (function () {
-  const { R, RNZ, pick, simp, F, FS, m, num, eur, sup, poly } = window.U;
+  const { R, RNZ, pick, gcd, simp, F, FS, m, num, eur, sup, poly } = window.U;
   const M = window.CW_AREAS.find((a) => a.id === "mathe");
   const G = M.gen;
   const mcU = (q, right, wrongs, sol) => { const opts = [right]; for (const w of wrongs) if (!opts.includes(w)) opts.push(w); return { t: "mc", q, a: 0, opts, sol }; };
@@ -63,17 +63,17 @@
       const i = R(0, 1), j = R(0, 1); const v = A[i][0] * B[0][j] + A[i][1] * B[1][j];
       const mat = (X) => `<span class="mat"><span>${m(X[0][0])}</span><span>${m(X[0][1])}</span><span>${m(X[1][0])}</span><span>${m(X[1][1])}</span></span>`;
       return { t: "num", q: `A = ${mat(A)} B = ${mat(B)}<br>Welcher Wert steht in A · B in Zeile ${i + 1}, Spalte ${j + 1}?`, a: v,
-        sol: `Zeile ${i + 1} von A mal Spalte ${j + 1} von B:<br>${m(A[i][0])} · ${pz(B[0][j])} + ${m(A[i][1])} · ${pz(B[1][j])} = ${m(v)}` };
+        sol: `Zeile ${i + 1} von A mal Spalte ${j + 1} von B:<br>${pz(A[i][0])} · ${pz(B[0][j])} + ${pz(A[i][1])} · ${pz(B[1][j])} = ${m(v)}` };
     },
     det() {
       const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6);
       return { t: "num", q: `Berechne die Determinante von <span class="mat"><span>${m(a)}</span><span>${m(b)}</span><span>${m(c)}</span><span>${m(d)}</span></span>`, a: a * d - b * c,
-        sol: `det = a·d − b·c = ${m(a)} · ${pz(d)} − ${m(b)} · ${pz(c)} = ${m(a * d - b * c)}<br>Ist die Determinante 0, hat das zugehörige Gleichungssystem keine eindeutige Lösung.` };
+        sol: `det = a·d − b·c = ${pz(a)} · ${pz(d)} − ${pz(b)} · ${pz(c)} = ${m(a * d - b * c)}<br>Ist die Determinante 0, hat das zugehörige Gleichungssystem keine eindeutige Lösung.` };
     },
     probDice() {
       const s = R(2, 12); const ways = [...Array(6)].reduce((acc, _, i) => acc + [...Array(6)].filter((__, j) => i + j + 2 === s).length, 0);
       return { t: "frac", simplest: true, q: `Zwei faire Würfel werden geworfen. Wie groß ist die Wahrscheinlichkeit, dass die Augensumme ${s} ist? <span class="muted small">(als Bruch)</span>`, a: simp(ways, 36),
-        sol: `36 gleich wahrscheinliche Ergebnisse, davon ${ways} mit Summe ${s}.<br>P = ${F(ways, 36)} = ${FS(ways, 36)} (Laplace: günstige / mögliche)` };
+        sol: `36 gleich wahrscheinliche Ergebnisse, davon ${ways} mit Summe ${s}.<br>P = ${F(ways, 36)}${gcd(ways, 36) > 1 ? " = " + FS(ways, 36) : ""} (Laplace: günstige / mögliche)` };
     },
     probUrn() {
       const r = R(2, 8), b = R(2, 8);
@@ -119,7 +119,7 @@
       L("m6-wkeit", "Wahrscheinlichkeitsrechnung", "wkeit", [
         { h: "Laplace", html: `<p>Sind alle Ergebnisse gleich wahrscheinlich:</p><p class="ex">P = günstige Ergebnisse / mögliche Ergebnisse</p><p>Zwei Würfel: 36 Ergebnisse. Summe 7 gibt es 6-mal → P = 1/6</p>` },
         { h: "Regeln", html: `<table class="mini"><tr><td>Gegenereignis</td><td>P(nicht A) = 1 − P(A)</td></tr><tr><td>Pfadregel</td><td>entlang eines Pfades multiplizieren</td></tr><tr><td>Summenregel</td><td>Pfade zum gleichen Ergebnis addieren</td></tr></table><p class="tip">„Mindestens eins“ fast immer über das Gegenereignis rechnen.</p>` },
-        { h: "Erwartungswert", html: `<p>Der durchschnittliche Wert auf lange Sicht:</p><p class="ex">E = Σ Wert · Wahrscheinlichkeit</p><p>Wahrscheinlichkeitsrechnung ist die zweite Statistik-Einheit in Modul 31101.</p>` },
+        { h: "Erwartungswert", html: `<p>Der durchschnittliche Wert auf lange Sicht:</p><p class="ex">E = Σ Wert · Wahrscheinlichkeit</p><p>Wahrscheinlichkeitsrechnung gehört typischerweise zum Statistikteil von Modul 31101.</p>` },
       ], ["probDice", "probUrn", "probComp", "expect", "probDice", "probComp", "probUrn", "expect"]),
     ],
   });

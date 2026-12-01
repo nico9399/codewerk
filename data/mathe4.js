@@ -15,14 +15,14 @@
       return { t: "num", q: `Wie viele Möglichkeiten gibt es, ${n} verschiedene Aufträge in eine Reihenfolge zu bringen?`, a: fak(n),
         sol: `Permutation: n! = ${Array.from({ length: n }, (_, i) => n - i).join(" · ")} = ${fak(n)}` };
     },
-    binom() {
+    kombAuswahl() {
       const n = R(5, 12), k = R(2, Math.min(4, n - 1));
       return { t: "num", q: `Aus ${n} Bewerbern sollen ${k} zum Gespräch eingeladen werden (Reihenfolge egal). Wie viele Auswahlmöglichkeiten gibt es?`, a: nCr(n, k),
         sol: `Kombination ohne Wiederholung: (${n} über ${k}) = ${n}! / (${k}! · ${n - k}!) = ${nCr(n, k)}` };
     },
     variation() {
       const n = R(5, 10), k = R(2, 3); let v = 1; for (let i = 0; i < k; i++) v *= n - i;
-      return { t: "num", q: `${n} Läufer, wie viele Möglichkeiten gibt es für die Plätze 1 bis ${k} (Reihenfolge wichtig)?`, a: v,
+      return { t: "num", q: `${n} Läufer: Wie viele Möglichkeiten gibt es, die ersten ${k} Plätze zu belegen (Reihenfolge wichtig)?`, a: v,
         sol: `Reihenfolge wichtig, ohne Wiederholung: ${Array.from({ length: k }, (_, i) => n - i).join(" · ")} = ${v}` };
     },
     pin() {
@@ -39,7 +39,7 @@
     binomP() {
       const n = R(4, 8), k = R(0, Math.min(3, n)), p = pick([0.1, 0.2, 0.3, 0.5]);
       const v = nCr(n, k) * p ** k * (1 - p) ** (n - k);
-      return { t: "num", q: `Ein Teil ist mit ${num(p * 100)} % Wahrscheinlichkeit fehlerhaft. Wie groß ist die Wahrscheinlichkeit, dass von ${n} Teilen genau ${k} fehlerhaft sind? <span class="muted small">(in %, auf 2 Nachkommastellen)</span>`, a: Math.round(v * 10000) / 100, tol: 0.011, unit: "%",
+      return { t: "num", q: `Ein Teil ist mit ${num(p * 100)} % Wahrscheinlichkeit fehlerhaft. Wie groß ist die Wahrscheinlichkeit, dass von ${n} Teilen genau ${k} fehlerhaft ${k === 1 ? "ist" : "sind"}? <span class="muted small">(in %, auf 2 Nachkommastellen)</span>`, a: Math.round(v * 10000) / 100, tol: 0.011, unit: "%",
         sol: `Binomialverteilung: P(X = ${k}) = (${n} über ${k}) · ${num(p)}${sup(k)} · ${num(1 - p)}${sup(n - k)}<br>= ${nCr(n, k)} · ${num(p ** k, 6)} · ${num((1 - p) ** (n - k), 6)} = ${num(v * 100)} %` };
     },
     binomE() {
@@ -95,12 +95,12 @@
 
   const L = (id, title, topic, learn, ex) => ({ id, title, topic, learn, ex });
   M.units.push({
-    id: "m7", title: "Statistik vertieft", desc: "Kombinatorik, Binomial- und Normalverteilung, Konfidenzintervalle, Tests (Statistikteil von 31101)",
+    id: "m7", title: "Statistik vertieft", desc: "Kombinatorik, Binomial- und Normalverteilung, Konfidenzintervalle, Tests (typische Statistik-Grundlagen; mit dem Studienheft von 31101 abgleichen)",
     lessons: [
       L("m7-komb", "Kombinatorik", "wkeit", [
         { h: "Zählen ohne Abzählen", html: `<table class="mini"><tr><td></td><td><b>mit Reihenfolge</b></td><td><b>ohne Reihenfolge</b></td></tr><tr><td><b>ohne Wdh.</b></td><td>n!/(n−k)!</td><td>(n über k)</td></tr><tr><td><b>mit Wdh.</b></td><td>n<sup>k</sup></td><td>(n+k−1 über k)</td></tr></table><p>Alle n Elemente anordnen: n! (Fakultät)</p>` },
         { h: "Binomialkoeffizient", html: `<p class="ex">(n über k) = n! / (k! · (n − k)!)</p><p>„Wie viele Möglichkeiten gibt es, k aus n auszuwählen?“ Beispiel: (5 über 2) = 10</p>` },
-      ], ["fakult", "binom", "variation", "pin", "kombMc", "binom", "variation", "fakult"]),
+      ], ["fakult", "kombAuswahl", "variation", "pin", "kombMc", "kombAuswahl", "variation", "fakult"]),
       L("m7-vert", "Binomial- und Normalverteilung", "wkeit", [
         { h: "Binomialverteilung", html: `<p>n unabhängige Versuche, jeweils Erfolg mit Wahrscheinlichkeit p. X = Anzahl der Erfolge:</p><p class="ex">P(X = k) = (n über k) · p<sup>k</sup> · (1 − p)<sup>n−k</sup><br>E(X) = n · p</p><p>Beispiel: Ausschuss in einer Produktionscharge.</p>` },
         { h: "Normalverteilung", html: `<p>Glockenkurve mit Mittelwert μ und Standardabweichung σ. Viele Messwerte (Gewichte, Füllmengen) sind etwa normalverteilt.</p><p class="ex">z = (x − μ) / σ<br>P(X ≤ x) = Φ(z) aus der Tabelle</p><p>Faustregel: μ ± 1σ ≈ 68 %, ± 2σ ≈ 95 %, ± 3σ ≈ 99,7 %</p>` },
@@ -111,5 +111,5 @@
       ], ["konfInt", "testMc", "testZ", "konfInt", "testMc", "testZ", "testMc", "konfInt"]),
     ],
   });
-  M.placement.topics.push({ id: "wkeit", name: "Wahrscheinlichkeit", q: ["probDice", "binom"] });
+  M.placement.topics.push({ id: "wkeit", name: "Wahrscheinlichkeit", q: ["probDice", "kombAuswahl"] });
 })();

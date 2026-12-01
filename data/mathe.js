@@ -50,7 +50,7 @@
       while (b === d) [c, d] = rf([3, 4, 5, 6, 8, 10, 12]);
       const k = lcm(b, d), A = a * (k / b), C = c * (k / d);
       return { t: "frac", simplest: true, q: `${F(a, b)} − ${F(c, d)} = ?`, a: simp(A - C, k),
-        sol: `Hauptnenner ist ${k}.<br>${F(A, k)} − ${F(C, k)} = ${F(m(A - C), k)}` + (gcd(A - C, k) > 1 ? ` = ${FS(A - C, k)}` : "") + (A - C < 0 ? "<br>Das Ergebnis ist negativ, gib es z. B. als −1/6 ein." : "") };
+        sol: `Hauptnenner ist ${k}.<br>${F(A, k)} − ${F(C, k)} = ${F(m(A - C), k)}` + (gcd(A - C, k) > 1 ? ` = ${FS(A - C, k)}` : "") + (A - C < 0 ? `<br>Das Ergebnis ist negativ. Eingabe mit Minus davor: ${ftxt(A - C, k)}` : "") };
     },
     wholeMinusFrac() {
       const w = R(1, 4); const [a, b] = rf([3, 4, 5, 8]);
@@ -151,7 +151,7 @@
       const [b, p, q] = pick([[8, 2, 3], [27, 2, 3], [16, 3, 4], [4, 3, 2], [9, 3, 2], [25, 3, 2], [32, 2, 5], [8, 1, 3], [16, 1, 2], [81, 3, 4]]);
       const root = Math.round(b ** (1 / q));
       return { t: "num", q: `Berechne ${b}<sup>${p}/${q}</sup>`, a: root ** p,
-        sol: `Erst die ${q === 2 ? "Quadrat" : q + "."}wurzel: ${root}, dann hoch ${p}: ${root ** p}` };
+        sol: `Erst die ${q === 2 ? "Quadratwurzel" : q + ". Wurzel"}: ${root}, dann hoch ${p}: ${root ** p}` };
     },
 
     // ---------- Logarithmen ----------
@@ -311,7 +311,7 @@
       const a = RNZ(-4, 5), b = RNZ(-6, 6), c = R(-9, 9), x = RNZ(-4, 4);
       const val = a * x * x + b * x + c;
       return { t: "num", q: `Berechne ${poly([[a, "x²"], [b, "x"], [c, ""]])} für x = ${m(x)}`, a: val,
-        sol: `x = ${m(x)} einsetzen, Klammern setzen:<br>${m(a)} · (${m(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)} · (${m(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}<br>= ${m(a * x * x)} ${b * x < 0 ? "−" : "+"} ${Math.abs(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${m(val)}<br>Achtung: (${m(x)})² ist ${x * x}, nicht ${m(-(x * x))}.` };
+        sol: `x = ${m(x)} einsetzen, Klammern setzen:<br>${a === 1 ? "" : m(a) + " · "}(${m(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)} · (${m(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}<br>= ${m(a * x * x)} ${b * x < 0 ? "−" : "+"} ${Math.abs(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${m(val)}${x < 0 ? `<br>Achtung: (${m(x)})² ist ${x * x}, nicht ${m(-(x * x))}.` : ""}` };
     },
 
     // ---------- Lineare Gleichungen ----------
@@ -329,7 +329,7 @@
         sol: `x-Glieder nach links, Zahlen nach rechts:<br>${lin(a - c, 0)} = ${m(d - b)}<br>x = ${m(d - b)} : ${m(a - c)} = ${m(x)}` };
     },
     linBracket() {
-      const x = R(-6, 9), k = RNZ(-4, 5), p = R(-6, 6), c = RNZ(-5, 5);
+      const x = R(-6, 9), k = RNZ(-4, 5), p = RNZ(-6, 6), c = RNZ(-5, 5);
       if (k === c) return G.linBracket();
       const d = k * (x + p) - c * x;
       return { t: "num", q: `Löse: ${m(k)}(${lin(1, p)}) = ${lin(c, d)}`, a: x,

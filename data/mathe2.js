@@ -71,7 +71,7 @@
       const d = R(-6, 6), e = R(-9, 9), a = pick([1, 1, -1, 2]);
       const B = -2 * a * d, C = a * d * d + e;
       return { t: "num", q: `Bei welchem x liegt der Scheitelpunkt von f(x) = ${poly([[a, "x²"], [B, "x"], [C, ""]])}?`, a: d,
-        sol: `x<sub>S</sub> = −b / (2a) = ${m(-B)} / ${2 * a} = ${m(d)}<br>(Alternativ: f'(x) = 0 setzen.)` };
+        sol: `x<sub>S</sub> = −b / (2a) = ${m(-B)} / ${m(2 * a)} = ${m(d)}<br>(Alternativ: f'(x) = 0 setzen.)` };
     },
     vertexY() {
       const d = R(-5, 5), e = R(-9, 9);
@@ -110,9 +110,10 @@
     // ---------- Ableitungen ----------
     dPow() {
       const a = RNZ(-6, 8), n = R(2, 6);
-      const right = `${m(a * n)}x${n - 1 === 1 ? "" : sup(n - 1)}`;
-      return mcU(`f(x) = ${a === 1 ? "" : a === -1 ? "−" : m(a)}x${sup(n)}. Was ist f'(x)?`, right,
-        [`${m(a * n)}x${sup(n)}`, `${m(a)}x${n - 1 === 1 ? "" : sup(n - 1)}`, `${m(a * (n - 1))}x${n - 1 === 1 ? "" : sup(n - 1)}`],
+      const co = (v) => (v === 1 ? "" : v === -1 ? "−" : m(v)), e1 = n - 1 === 1 ? "" : sup(n - 1);
+      const right = `${co(a * n)}x${e1}`;
+      return mcU(`f(x) = ${co(a)}x${sup(n)}. Was ist f'(x)?`, right,
+        [`${co(a * n)}x${sup(n)}`, `${co(a)}x${e1}`, `${co(a * (n - 1))}x${e1}`],
         `Potenzregel: (x${sup("n")})' = n · x<sup>n−1</sup>. Der Faktor ${m(a)} bleibt stehen: ${m(a)} · ${n} = ${m(a * n)}`);
     },
     dPolyVal() {
@@ -120,7 +121,7 @@
       if (a === 0 && b === 0) return G.dPolyVal();
       const val = 3 * a * x * x + 2 * b * x + c;
       return { t: "num", q: `f(x) = ${poly([[a, "x³"], [b, "x²"], [c, "x"], [d, ""]])}. Berechne f'(${m(x)}).`, a: val,
-        sol: `f'(x) = ${poly([[3 * a, "x²"], [2 * b, "x"], [c, ""]])}<br>f'(${m(x)}) = ${m(val)}<br>Die Konstante ${m(d)} fällt beim Ableiten weg.` };
+        sol: `f'(x) = ${poly([[3 * a, "x²"], [2 * b, "x"], [c, ""]])}<br>f'(${m(x)}) = ${m(val)}<br>${""}` + (d ? `<br>Die Konstante ${m(d)} fällt beim Ableiten weg.` : "") };
     },
     dRules() {
       return pick([
@@ -134,7 +135,7 @@
       const a = R(1, 4), xs = R(-4, 8), c = R(-10, 20);
       const b = 2 * a * xs; // f(x) = -a x² + b x + c → Max bei b/(2a)
       return { t: "num", q: `An welcher Stelle x hat f(x) = ${poly([[-a, "x²"], [b, "x"], [c, ""]])} ihr Maximum?`, a: xs,
-        sol: `f'(x) = ${poly([[-2 * a, "x"], [b, ""]])} = 0 → x = ${b} / ${2 * a} = ${m(xs)}<br>f''(x) = ${m(-2 * a)} &lt; 0 → Maximum` };
+        sol: `f'(x) = ${poly([[-2 * a, "x"], [b, ""]])} = 0 → x = ${m(b)} / ${2 * a} = ${m(xs)}<br>f''(x) = ${m(-2 * a)} &lt; 0 → Maximum` };
     },
     extremeType() {
       const v = RNZ(-8, 8);
@@ -150,13 +151,13 @@
     profitMax() {
       const a = pick([0.5, 1, 2]), xs = R(10, 60), F0 = pick([100, 200, 500]);
       const db = 2 * a * xs; // G(x) = db x − a x² − F
-      return { t: "num", q: `Der Gewinn ist G(x) = ${num(db)}x − ${num(a)}x² − ${F0}. Bei welcher Menge x ist der Gewinn maximal?`, a: xs, unit: "Stück",
-        sol: `G'(x) = ${num(db)} − ${num(2 * a)}x = 0 → x = ${num(db)} / ${num(2 * a)} = ${xs}<br>G''(x) = −${num(2 * a)} &lt; 0 → Maximum` };
+      return { t: "num", q: `Der Gewinn ist G(x) = ${num(db)}x − ${a === 1 ? "" : num(a)}x² − ${F0}. Bei welcher Menge x ist der Gewinn maximal?`, a: xs, unit: "Stück",
+        sol: `G'(x) = ${num(db)} − ${2 * a === 1 ? "" : num(2 * a)}x = 0 → x = ${2 * a === 1 ? xs : num(db) + " / " + num(2 * a) + " = " + xs}<br>G''(x) = −${num(2 * a)} &lt; 0 → Maximum` };
     },
     marginalCost() {
       const a = pick([0.5, 1, 2]), k = R(2, 10), F0 = pick([100, 500]), x = R(5, 30);
-      return { t: "num", q: `K(x) = ${num(a)}x² + ${k}x + ${F0}. Wie hoch sind die Grenzkosten K'(x) bei x = ${x}?`, a: 2 * a * x + k, unit: "€",
-        sol: `K'(x) = ${num(2 * a)}x + ${k} → K'(${x}) = ${num(2 * a * x + k)}<br>Grenzkosten ≈ Kosten des nächsten Stücks.` };
+      return { t: "num", q: `K(x) = ${a === 1 ? "" : num(a)}x² + ${k}x + ${F0}. Wie hoch sind die Grenzkosten K'(x) bei x = ${x}?`, a: 2 * a * x + k, unit: "€",
+        sol: `K'(x) = ${2 * a === 1 ? "" : num(2 * a)}x + ${k} → K'(${x}) = ${num(2 * a * x + k)}<br>Grenzkosten ≈ Kosten des nächsten Stücks.` };
     },
 
     // ---------- Statistik ----------
@@ -190,7 +191,7 @@
       const grades = mods.map(() => pick([1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3]));
       const w = mods.reduce((a, x) => a + x[1], 0), s = mods.reduce((a, x, i) => a + x[1] * grades[i], 0);
       return { t: "num", q: `Gewichteter Notenschnitt: ${mods.map((x, i) => `${x[0]} ${num(grades[i], 1)} (${x[1]} ECTS)`).join(", ")}. <span class="muted small">(auf 2 Nachkommastellen)</span>`, a: Math.round(s / w * 100) / 100, tol: 0.011,
-        sol: `Σ(Note · ECTS) / Σ ECTS = ${num(s, 1)} / ${w} = ${num(s / w)}<br>So wird auch deine Bachelor-Note berechnet (gewichtet nach ECTS).` };
+        sol: `Σ(Note · ECTS) / Σ ECTS = ${num(s, 1)} / ${w} = ${num(s / w)}<br>Viele Prüfungsordnungen gewichten Noten nach ECTS. Die genaue Regel steht in deiner Prüfungsordnung.` };
     },
     statMc() {
       return pick([
@@ -299,7 +300,7 @@
       lessons: [
         L("m5-lage", "Mittelwert, Median, Modus", "statistik", [
           { h: "Drei Lagemaße", html: `<table class="mini"><tr><td><b>Mittelwert</b></td><td>Summe ÷ Anzahl</td></tr><tr><td><b>Median</b></td><td>mittlerer Wert der sortierten Liste</td></tr><tr><td><b>Modus</b></td><td>häufigster Wert</td></tr></table><p>Bei gerader Anzahl ist der Median das Mittel der beiden mittleren Werte.</p>` },
-          { h: "Wann welches Maß?", html: `<p>Der <b>Median</b> ist robust gegen Ausreißer (z. B. ein sehr hohes Gehalt). Der Mittelwert wird davon verzerrt.</p><p><b>Gewichteter Mittelwert:</b> Werte mit Gewichten. So wird deine Bachelornote aus den Modulnoten nach ECTS berechnet.</p>` },
+          { h: "Wann welches Maß?", html: `<p>Der <b>Median</b> ist robust gegen Ausreißer (z. B. ein sehr hohes Gehalt). Der Mittelwert wird davon verzerrt.</p><p><b>Gewichteter Mittelwert:</b> Werte mit Gewichten, z. B. Modulnoten gewichtet nach ECTS. Wie genau deine Gesamtnote berechnet wird, regelt die Prüfungsordnung.</p>` },
         ], ["mean", "median", "modus", "weighted", "statMc", "median", "mean", "weighted"]),
         L("m5-streu", "Streuung", "statistik", [
           { h: "Spannweite", html: `<p>Größter minus kleinster Wert. Einfach, aber sehr empfindlich für Ausreißer.</p>` },

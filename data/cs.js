@@ -107,7 +107,7 @@
     },
     csObject() {
       const s = R(10, 50), d = R(1, 9), k = R(1, 3);
-      return { t: "num", q: `Was gibt dieser Code aus?${code(`class Lager\n{\n    public int Bestand;\n    public void Einlagern(int menge) { Bestand += menge; }\n}\n\nLager l = new Lager();\nl.Bestand = ${s};\nfor (int i = 0; i < ${k}; i++)\n    l.Einlagern(${d});\nConsole.WriteLine(l.Bestand);`)}`, a: s + k * d,
+      return { t: "num", q: `Was gibt dieser Code aus?${code(`Lager l = new Lager();\nl.Bestand = ${s};\nfor (int i = 0; i < ${k}; i++)\n    l.Einlagern(${d});\nConsole.WriteLine(l.Bestand);\n\nclass Lager\n{\n    public int Bestand;\n    public void Einlagern(int menge) { Bestand += menge; }\n}`)}`, a: s + k * d,
         sol: `Das Objekt l startet mit Bestand ${s}. Einlagern(${d}) wird ${k}-mal aufgerufen: ${s} + ${k} · ${d} = ${s + k * d}` };
     },
     csFixMc() {
@@ -209,7 +209,7 @@
           { h: "Listen", html: `${code(`List<string> artikel = new List<string>();\nartikel.Add("Pumpe");\nartikel.Add("Ventil");\nConsole.WriteLine(artikel.Count); // 2`)}<p>Listen können wachsen und schrumpfen.</p>` },
         ], ["csArray", "csArrayLoop", "csArray", "csArrayLoop", "csFixMc", "csArrayLoop", "csArray", "csArrayLoop"]),
         L("c3-methoden", "Methoden", [
-          { h: "Methoden definieren", html: `${code(`static double Brutto(double netto)\n{\n    return netto * 1.19;\n}\n\nConsole.WriteLine(Brutto(100)); // 119`)}<p><b>Rückgabetyp</b> (double), <b>Name</b>, <b>Parameter</b> in Klammern. <code>void</code> heißt: gibt nichts zurück.</p>` },
+          { h: "Methoden definieren", html: `${code(`static decimal Brutto(decimal netto)\n{\n    return netto * 1.19m;\n}\n\nConsole.WriteLine(Brutto(100m)); // 119,00`)}<p class="muted small">Für Geld nimmt man decimal (Endung m). Mit double käme hier wegen Rundungsfehlern 118,99999999999999 heraus.</p><p><b>Rückgabetyp</b> (decimal), <b>Name</b>, <b>Parameter</b> in Klammern. <code>void</code> heißt: gibt nichts zurück.</p>` },
           { h: "Warum Methoden?", html: `<ol><li>Code nicht doppelt schreiben</li><li>Große Aufgaben in kleine teilen</li><li>Einzeln testen</li></ol><p>Wie VBA-Functions und Subs.</p>` },
         ], ["csMethod", "csMethod", "csArrayLoop", "csMethod", "csFixMc", "csMethod", "csIntDiv", "csMethod"]),
       ],
@@ -218,7 +218,7 @@
       id: "c4", title: "Objektorientierung", desc: "Klassen, Objekte, Vererbung (GdI 2)", exam: true,
       lessons: [
         L("c4-klassen", "Klassen und Objekte", [
-          { h: "Bauplan und Exemplar", html: `<p>Eine <b>Klasse</b> ist ein Bauplan, ein <b>Objekt</b> ein konkretes Exemplar davon.</p>${code(`class Artikel\n{\n    public string Name;\n    public int Bestand;\n\n    public void Einlagern(int menge)\n    {\n        Bestand += menge;\n    }\n}\n\nArtikel a = new Artikel();\na.Name = "Pumpe";\na.Einlagern(5);`)}` },
+          { h: "Bauplan und Exemplar", html: `<p>Eine <b>Klasse</b> ist ein Bauplan, ein <b>Objekt</b> ein konkretes Exemplar davon.</p>${code(`Artikel a = new Artikel();\na.Name = "Pumpe";\na.Einlagern(5);\n\nclass Artikel\n{\n    public string Name;\n    public int Bestand;\n\n    public void Einlagern(int menge)\n    {\n        Bestand += menge;\n    }\n}`)}<p class="muted small">Bei Programmen ohne Main-Methode (Top-Level-Anweisungen) müssen Klassen <b>nach</b> den Anweisungen stehen oder in einer eigenen Datei, sonst meldet der Compiler einen Fehler.</p>` },
           { h: "Kapselung", html: `<p>Daten sollten nicht beliebig von außen geändert werden. Mit <b>private</b> und <b>Properties</b> schützt man sie:</p>${code(`private int bestand;\npublic int Bestand\n{\n    get { return bestand; }\n}`)}<p>So kann der Bestand nur über Methoden wie Einlagern geändert werden.</p>` },
         ], ["csObject", "csObject",
           mc("Was ist der Unterschied zwischen Klasse und Objekt?", ["Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar", "Es gibt keinen", "Ein Objekt enthält mehrere Klassen", "Klassen sind nur für Zahlen"], "Aus einer Klasse kann man beliebig viele Objekte erzeugen."),
