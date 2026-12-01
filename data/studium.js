@@ -12,6 +12,7 @@ window.CW_STUDY = {
     { id: "61411", name: "Algorithmische Mathematik", sem: 2, ects: 10 },
     { id: "31171", name: "Überfachliche Kompetenzen (oder Wahlpflichtmodul)", sem: 2, ects: 10 },
     { id: "65002", name: "Grundlagen der Informatik 2", sem: 3, ects: 10 },
+    { id: "63017", name: "Datenbanken und Sicherheit im Internet (laut Fakultät MI Pflicht, Semester prüfen)", sem: 3, ects: 10 },
     { id: "31031", name: "Internes Rechnungswesen und funktionale Steuerung", sem: 3, ects: 10 },
     { id: "WP1", name: "1. Wahlpflichtmodul", sem: 3, ects: 10, editable: true },
     { id: "31751", name: "Modellierung betrieblicher Informationssysteme", sem: 4, ects: 10 },
