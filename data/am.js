@@ -4,6 +4,7 @@
 // Zahlkodierung und Rundungsfehler, LU-/Cholesky-Zerlegung, Extremwerte, Newton-Verfahren, Simplex.
 (function () {
   const { R, RNZ, pick, shuffle, m, mat } = window.U;
+  const pz = (x) => (x < 0 ? "(" + m(x) + ")" : String(x));
   const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
   const mcF = (q, opts, a, sol) => ({ t: "mc", q, opts, a, sol, fixedOrder: true });
   const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
@@ -63,22 +64,22 @@
     amGauss() {
       const n = R(10, 200);
       return { t: "num", q: `Berechne 1 + 2 + 3 + … + ${n}.`, a: (n * (n + 1)) / 2,
-        sol: `Gaußsche Summenformel (per Induktion beweisbar): n(n + 1)/2 = ${n} · ${n + 1} / 2 = ${(n * (n + 1)) / 2}` };
+        sol: `Trick von Gauß: Schreibe die Summe vorwärts und rückwärts untereinander.<br>1 + 2 + … + ${n}<br>${n} + ${n - 1} + … + 1<br>Jedes Paar übereinander ergibt ${n + 1}, und es gibt ${n} Paare. Das ist die doppelte Summe.<br>Formel: n(n + 1)/2 = ${n} · ${n + 1} / 2 = <b>${((n * (n + 1)) / 2).toLocaleString("de-DE")}</b><br>(Im Modul wird diese Formel per vollständiger Induktion bewiesen.)` };
     },
     amOdd() {
       const n = R(5, 40);
       return { t: "num", q: `Berechne 1 + 3 + 5 + … + ${2 * n - 1} (die ersten ${n} ungeraden Zahlen).`, a: n * n,
-        sol: `Die Summe der ersten n ungeraden Zahlen ist n² (klassisches Induktionsbeispiel): ${n}² = ${n * n}` };
+        sol: `Muster ausprobieren: 1 = 1², 1 + 3 = 4 = 2², 1 + 3 + 5 = 9 = 3², 1 + 3 + 5 + 7 = 16 = 4²<br>Regel: Die Summe der ersten n ungeraden Zahlen ist n². (Bild: Jede ungerade Zahl legt einen Winkel um ein Quadrat und macht es eine Reihe größer.)<br>1. Anzahl: ${2 * n - 1} ist die ${n}. ungerade Zahl, denn 2 · ${n} − 1 = ${2 * n - 1}<br>2. Summe: ${n}² = <b>${n * n}</b><br>(Klassisches Beispiel für einen Beweis per vollständiger Induktion.)` };
     },
     amProduct() {
       const kind = R(0, 2);
-      if (kind === 0) { const k = R(3, 6); return { t: "num", q: `Wie viele verschiedene PINs mit ${k} Ziffern (0–9) gibt es?`, a: 10 ** k, sol: `Produktregel: ${k}-mal 10 Möglichkeiten → 10<sup>${k}</sup> = ${10 ** k}` }; }
-      if (kind === 1) { const a = R(2, 5), b = R(2, 6), c = R(2, 4); return { t: "num", q: `Ein Menü hat ${a} Vorspeisen, ${b} Hauptgerichte und ${c} Desserts. Wie viele verschiedene Menüs (je eins von allem) gibt es?`, a: a * b * c, sol: `Produktregel: ${a} · ${b} · ${c} = ${a * b * c}` }; }
-      const n = R(3, 10); return { t: "num", q: `Wie viele Teilmengen hat eine Menge mit ${n} Elementen?`, a: 2 ** n, sol: `Jedes Element ist drin oder nicht: 2<sup>${n}</sup> = ${2 ** n}` };
+      if (kind === 0) { const k = R(3, 6); return { t: "num", q: `Wie viele verschiedene PINs mit ${k} Ziffern (0–9) gibt es?`, a: 10 ** k, sol: `Produktregel: Wenn mehrere Entscheidungen unabhängig nacheinander fallen, werden die Möglichkeiten malgenommen.<br>Jede der ${k} Stellen hat 10 Möglichkeiten (0 bis 9), Wiederholung erlaubt.<br>${Array(k).fill(10).join(" · ")} = 10<sup>${k}</sup> = <b>${(10 ** k).toLocaleString("de-DE")}</b>` }; }
+      if (kind === 1) { const a = R(2, 5), b = R(2, 6), c = R(2, 4); return { t: "num", q: `Ein Menü hat ${a} Vorspeisen, ${b} Hauptgerichte und ${c} Desserts. Wie viele verschiedene Menüs (je eins von allem) gibt es?`, a: a * b * c, sol: `Produktregel: Zu jeder Vorspeise passt jedes Hauptgericht, zu jeder dieser Kombinationen jedes Dessert. Also malnehmen.<br>1. Vorspeise und Hauptgericht: ${a} · ${b} = ${a * b} Kombinationen<br>2. Mit Dessert: ${a * b} · ${c} = <b>${a * b * c}</b>` }; }
+      const n = R(3, 10); return { t: "num", q: `Wie viele Teilmengen hat eine Menge mit ${n} Elementen?`, a: 2 ** n, sol: `Für jedes der ${n} Elemente gibt es genau 2 Möglichkeiten: in der Teilmenge oder nicht.<br>Produktregel: ${Array(n).fill(2).join(" · ")} = 2<sup>${n}</sup> = <b>${2 ** n}</b><br>Mitgezählt sind die leere Menge (nichts drin) und die ganze Menge (alles drin).` };
     },
     amPigeon() {
-      if (R(0, 1)) { const k = R(3, 9); return { t: "num", q: `In einer Schublade liegen Socken in ${k} Farben. Wie viele Socken musst du im Dunkeln mindestens ziehen, damit sicher zwei gleichfarbige dabei sind?`, a: k + 1, sol: `Schubfachprinzip: Mit ${k} Socken könnte jede eine andere Farbe haben. Die ${k + 1}. Socke erzwingt ein Paar.` }; }
-      const x = R(25, 200); return { t: "num", q: `Ein Betrieb hat ${x} Mitarbeiter. Wie viele Mitarbeiter haben garantiert mindestens im selben Monat Geburtstag?`, a: Math.ceil(x / 12), sol: `Verallgemeinertes Schubfachprinzip: ⌈${x} / 12⌉ = ${Math.ceil(x / 12)}` };
+      if (R(0, 1)) { const k = R(3, 9); return { t: "num", q: `In einer Schublade liegen Socken in ${k} Farben. Wie viele Socken musst du im Dunkeln mindestens ziehen, damit sicher zwei gleichfarbige dabei sind?`, a: k + 1, sol: `Schubfachprinzip: Verteilt man mehr Dinge als es Fächer gibt, landen in einem Fach mindestens zwei.<br>Hier sind die Farben die Fächer (${k} Stück).<br>1. Schlimmster Fall: Die ersten ${k} Socken haben alle verschiedene Farben. Noch kein Paar.<br>2. Die nächste Socke muss eine Farbe haben, die schon da ist.<br>Also mindestens <b>${k + 1}</b> Socken.` }; }
+      const x = R(25, 200); return { t: "num", q: `Ein Betrieb hat ${x} Mitarbeiter. Wie viele Mitarbeiter haben garantiert mindestens im selben Monat Geburtstag?`, a: Math.ceil(x / 12), sol: `Verallgemeinertes Schubfachprinzip: Verteilt man n Dinge auf k Fächer, hat ein Fach mindestens ⌈n/k⌉ Dinge (⌈ ⌉ = aufrunden).<br>Fächer sind die 12 Monate, Dinge die ${x} Mitarbeiter.<br>1. ${x} : 12 = ${nm(x / 12)}<br>2. ${x % 12 === 0 ? `Geht glatt auf: Bei gleichmäßiger Verteilung hat jeder Monat genau ${x / 12}.` : `Aufrunden: Selbst bei möglichst gleichmäßiger Verteilung (${Math.floor(x / 12)} pro Monat = ${Math.floor(x / 12) * 12}) bleiben ${x % 12} übrig, die in irgendeinem Monat dazukommen.`}<br>Also garantiert <b>${Math.ceil(x / 12)}</b> im selben Monat.` };
     },
     amPascal() {
       const n = R(5, 12), k = R(1, n - 1), C = (a, b) => (b < 0 || b > a ? 0 : nCr(a, b)), lhs = C(n, k);
@@ -90,22 +91,22 @@
         [`(${n} über ${k}) = (${n + 1} über ${k}) − (${n} über ${k})`, C(n + 1, k) - C(n, k)],
       ].filter(([, v]) => v !== lhs).map(([t]) => t).slice(0, 3);
       return mcU(`Welche Gleichung stimmt (Pascal-Regel)?`, `(${n} über ${k}) = (${n - 1} über ${k - 1}) + (${n - 1} über ${k})`, cands,
-        `Pascal: (n über k) = (n−1 über k−1) + (n−1 über k). Zahlen: ${nCr(n - 1, k - 1)} + ${nCr(n - 1, k)} = ${nCr(n, k)}`);
+        `Pascal-Regel: (n über k) = (n−1 über k−1) + (n−1 über k). Im Pascalschen Dreieck ist jede Zahl die Summe der zwei Zahlen darüber.<br>Warum: Wähle ${k} aus ${n}. Betrachte ein festes Element. Entweder es ist dabei (dann fehlen noch ${k - 1} aus den übrigen ${n - 1}) oder nicht (dann alle ${k} aus den übrigen ${n - 1}).<br>Mit Zahlen: ${nCr(n - 1, k - 1)} + ${nCr(n - 1, k)} = ${nCr(n, k)} = (${n} über ${k}) ✓<br>Die anderen Gleichungen ergeben mit Zahlen nicht ${nCr(n, k)}.`);
     },
     amSym() {
       const n = R(8, 20), k = R(n - 3, n - 1);
       return { t: "num", q: `Berechne (${n} über ${k}). <span class="muted small">Tipp: Symmetrie nutzen</span>`, a: nCr(n, k),
-        sol: `(n über k) = (n über n−k) → (${n} über ${n - k}) = ${nCr(n, k)}` };
+        sol: `Symmetrie: (n über k) = (n über n−k). Warum: ${k} von ${n} auswählen ist dasselbe, wie die ${n - k} auszuwählen, die übrig bleiben.<br>1. Umschreiben: (${n} über ${k}) = (${n} über ${n - k})<br>2. Das ist viel leichter: ${n - k === 1 ? `Aus ${n} genau 1 auswählen geht auf ${n} Arten → <b>${n}</b>` : `(${Array.from({ length: n - k }, (_, i) => n - i).join(" · ")}) / (${Array.from({ length: n - k }, (_, i) => n - k - i).join(" · ")})${n - k > 1 ? ` = ${Array.from({ length: n - k }, (_, i) => n - i).reduce((s, v) => s * v, 1)} / ${Array.from({ length: n - k }, (_, i) => i + 1).reduce((s, v) => s * v, 1)}` : ""} = <b>${nCr(n, k)}</b>`}` };
     },
     amHandshake() {
       const g = graph(R(5, 8), R(1, 5)), d = deg(g);
       return { t: "num", q: `Ein Graph hat die Knotengrade ${d.join(", ")}. Wie viele Kanten hat er?`, a: g.E.length,
-        sol: `Handschlaglemma: Summe aller Grade = 2 · Anzahl Kanten.<br>${d.join(" + ")} = ${d.reduce((s, x) => s + x, 0)} → ${d.reduce((s, x) => s + x, 0)} / 2 = ${g.E.length}` };
+        sol: `Der Grad eines Knotens = Anzahl Kanten an diesem Knoten.<br>Handschlaglemma: Jede Kante hat zwei Enden und zählt deshalb bei zwei Knoten mit. Also: Summe aller Grade = 2 · Anzahl Kanten.<br>1. Grade addieren: ${d.join(" + ")} = ${d.reduce((s, x) => s + x, 0)}<br>2. Durch 2 teilen: ${d.reduce((s, x) => s + x, 0)} / 2 = <b>${g.E.length}</b>` };
     },
     amComplete() {
       const n = R(4, 15);
       return { t: "num", q: `Wie viele Kanten hat der vollständige Graph K<sub>${n}</sub> (jeder Knoten mit jedem verbunden)?`, a: (n * (n - 1)) / 2,
-        sol: `n(n − 1)/2 = ${n} · ${n - 1} / 2 = ${(n * (n - 1)) / 2}` };
+        sol: `Jeder der ${n} Knoten ist mit allen ${n - 1} anderen verbunden → ${n} · ${n - 1} = ${n * (n - 1)} Kantenenden.<br>Dabei ist jede Kante doppelt gezählt (A–B und B–A ist dieselbe Kante), also durch 2 teilen.<br>Formel: n(n − 1)/2 = ${n} · ${n - 1} / 2 = <b>${(n * (n - 1)) / 2}</b><br>Das ist dasselbe wie „${n} über 2“: Jede Kante ist eine Auswahl von 2 Knoten.` };
     },
     amBfs() {
       for (;;) {
@@ -114,7 +115,7 @@
         const far = g.V.filter((v) => dist[v] >= 2); if (!far.length) continue;
         const t = pick(far);
         return { t: "num", q: `${drawGraph(g, false)}<span class="muted small block">Kanten: ${edgeList(g)}</span>Wie viele Kanten hat ein kürzester Weg von A nach ${t}? <span class="muted small">(Breitensuche)</span>`, a: dist[t],
-          sol: `Breitensuche ab A, Schicht für Schicht:<br>${[...new Set(Object.values(dist))].sort().map((d) => `Abstand ${d}: ${g.V.filter((v) => dist[v] === d).join(", ")}`).join("<br>")}<br>→ ${t} hat Abstand <b>${dist[t]}</b>` };
+          sol: `Breitensuche (BFS): Von A aus erst alle direkten Nachbarn besuchen (Abstand 1), dann deren noch unbesuchte Nachbarn (Abstand 2) usw. So findet man automatisch kürzeste Wege (in Kanten gezählt).<br>${[...new Set(Object.values(dist))].sort().map((d) => `Abstand ${d}: ${g.V.filter((v) => dist[v] === d).join(", ")}`).join("<br>")}<br>→ ${t} hat Abstand <b>${dist[t]}</b>` };
       }
     },
     amEuler() {
@@ -144,7 +145,7 @@
       for (const e of g.E.slice().sort((x, y) => x.w - y.w)) { const a = find(e.a), b = find(e.b); if (a !== b) { parent[a] = b; taken.push(e); } }
       const sum = taken.reduce((s, e) => s + e.w, 0);
       return { t: "num", q: `${drawGraph(g, true)}<span class="muted small block">Kanten (Gewicht): ${edgeList(g, true)}</span>Wie groß ist das Gesamtgewicht eines minimalen aufspannenden Baums?`, a: sum,
-        sol: `Kruskal: Kanten nach Gewicht sortieren, jede nehmen, die keinen Kreis schließt:<br>${taken.map((e) => `${e.a}–${e.b} (${e.w})`).join(", ")}<br>Summe = <b>${sum}</b> (${g.V.length} Knoten → ${g.V.length - 1} Kanten)` };
+        sol: `Minimaler aufspannender Baum: alle Knoten verbunden, kein Kreis, Summe der Gewichte so klein wie möglich.<br>Kruskal: Kanten vom leichtesten zum schwersten durchgehen. Eine Kante nehmen, wenn sie zwei noch nicht verbundene Teile verbindet. Schließt sie einen Kreis, überspringen.<br>Genommen:<br>${taken.map((e) => `${e.a}–${e.b} (${e.w})`).join(", ")}<br>Summe = <b>${sum}</b> (${g.V.length} Knoten → ${g.V.length - 1} Kanten)` };
     },
     amMatching() {
       const L2 = ["Anna", "Ben", "Cem", "Dana"].slice(0, R(3, 4)), J = ["Lager", "Prüfung", "Montage", "Versand"].slice(0, L2.length);
@@ -153,31 +154,31 @@
       const rec = (i, used, cur) => { if (i === L2.length) { if (cur.length > best) { best = cur.length; bestM = cur.slice(); } return; } rec(i + 1, used, cur); for (const j of can[i]) if (!used.has(j)) { used.add(j); cur.push([i, j]); rec(i + 1, used, cur); cur.pop(); used.delete(j); } };
       rec(0, new Set(), []);
       return { t: "num", q: `Wer kann welche Aufgabe übernehmen?${drawBip(L2, J, can.flatMap((js, i) => js.map((j) => [i, j])))}<span class="muted small block">${L2.map((p, i) => `${p}: ${can[i].map((j) => J[j]).join(", ")}`).join(" · ")}</span>Jede Person höchstens eine Aufgabe, jede Aufgabe höchstens eine Person. Wie viele Aufgaben lassen sich maximal gleichzeitig besetzen?`, a: best,
-        sol: `Maximales Matching im bipartiten Graphen (Personen | Aufgaben), z. B.:<br>${bestM.map(([i, j]) => `${L2[i]} → ${J[j]}`).join("<br>")}<br>→ <b>${best}</b>` };
+        sol: `Matching: Jede Person bekommt höchstens eine Aufgabe, jede Aufgabe höchstens eine Person, nur entlang der Linien. Gesucht ist die größte Anzahl solcher Paare.<br>Vorgehen: Mit den Personen anfangen, die am wenigsten Möglichkeiten haben. Steckt man fest, eine frühere Zuordnung umhängen (erweiternder Weg).<br>Eine beste Zuordnung:<br>${bestM.map(([i, j]) => `${L2[i]} → ${J[j]}`).join("<br>")}<br>→ <b>${best}</b>` };
     },
     amErr() {
       const x = pick([[Math.PI, "π", 3.14], [Math.SQRT2, "√2", 1.41], [Math.E, "e", 2.72], [1 / 3, "1/3", 0.33], [2 / 3, "2/3", 0.67]]);
       const rel = (Math.abs(x[0] - x[2]) / Math.abs(x[0])) * 100;
       return { t: "num", q: `${x[1]} wird durch ${nm(x[2])} angenähert. Wie groß ist der relative Fehler in %? <span class="muted small">(2 Nachkommastellen)</span>`, a: Math.round(rel * 100) / 100, tol: 0.011, unit: "%",
-        sol: `relativer Fehler = |exakt − Näherung| / |exakt| = ${nm(Math.abs(x[0] - x[2]))} / ${nm(x[0])} ≈ ${nm(rel / 100)} ≈ <b>${nm(Math.round(rel * 100) / 100)} %</b>` };
+        sol: `Absoluter Fehler = wie weit die Näherung daneben liegt. Relativer Fehler = dieser Abstand im Verhältnis zum echten Wert.<br>1. Exakter Wert: ${x[1]} ≈ ${nm(x[0])}<br>2. Absoluter Fehler: |${nm(x[0])} − ${nm(x[2])}| = ${nm(Math.abs(x[0] - x[2]))}<br>3. Relativ: ${nm(Math.abs(x[0] - x[2]))} / ${nm(x[0])} ≈ ${nm(rel / 100)}<br>4. In Prozent (· 100): ≈ <b>${nm(Math.round(rel * 100) / 100)} %</b>` };
     },
     amLU() {
       let a, l, b, d, c, u;
       do { a = R(1, 4); l = RNZ(-3, 3); b = RNZ(-5, 5); d = RNZ(-9, 9); c = a * l; u = d - l * b; } while (!u);
       return { t: "num", q: `Zerlege A = LU mit A = ${mat([[a, b], [c, d]])} (L untere Dreiecksmatrix mit Einsen auf der Diagonale). Welchen Wert hat u<sub>22</sub>?`, a: u,
-        sol: `Gauß-Elimination: l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>u<sub>22</sub> = d − l<sub>21</sub> · b = ${m(d)} − ${l < 0 ? `(${m(l)})` : m(l)} · ${b < 0 ? `(${m(b)})` : m(b)} = <b>${m(u)}</b><br>L = ${mat([[1, 0], [l, 1]])} U = ${mat([[a, b], [0, u]])}` };
+        sol: `Idee: U ist das Ergebnis der Gauß-Elimination (unter der Diagonale nur Nullen). L merkt sich, mit welchem Faktor man dafür abgezogen hat.<br>1. Faktor für Zeile 2: Unter der ${m(a)} soll 0 entstehen. l<sub>21</sub> = ${m(c)} / ${m(a)} = ${m(l)}<br>2. Zeile 2 minus ${m(l)} · Zeile 1: links ${m(c)} − ${pz(l)} · ${pz(a)} = 0, rechts u<sub>22</sub> = ${m(d)} − ${pz(l)} · ${pz(b)} = <b>${m(u)}</b><br>3. Ergebnis: L = ${mat([[1, 0], [l, 1]])} U = ${mat([[a, b], [0, u]])}<br>Probe: L · U ergibt wieder A (Zeile 2: ${m(l)} · ${pz(a)} = ${m(c)} und ${m(l)} · ${pz(b)} + ${pz(u)} = ${m(d)}).` };
     },
     amNewton() {
       const a = pick([2, 3, 5, 7, 10, 12, 20]), x0 = Math.ceil(Math.sqrt(a)), x1 = (x0 + a / x0) / 2;
       return { t: "num", q: `Newton-Verfahren für f(x) = x² − ${a} (also √${a}), Startwert x₀ = ${x0}. Berechne x₁. <span class="muted small">(4 Nachkommastellen)</span>`, a: Math.round(x1 * 1e4) / 1e4, tol: 0.0002,
-        sol: `x₁ = x₀ − f(x₀)/f'(x₀) = ${x0} − (${x0 * x0} − ${a}) / (2 · ${x0}) = ${nm(x1)}<br>Zum Vergleich √${a} ≈ ${nm(Math.sqrt(a))}: Newton konvergiert nahe der Lösung sehr schnell.` };
+        sol: `Newton-Idee: An der Stelle x₀ die Tangente anlegen und schauen, wo sie die x-Achse trifft. Das ist die bessere Näherung x₁.<br>Formel: x₁ = x₀ − f(x₀) / f'(x₀)<br>1. f(${x0}) = ${x0}² − ${a} = ${x0 * x0 - a}<br>2. Ableitung f'(x) = 2x, also f'(${x0}) = ${2 * x0}<br>3. x₁ = ${x0} − ${x0 * x0 - a} / ${2 * x0} = ${x0} − ${nm((x0 * x0 - a) / (2 * x0))} = <b>${nm(x1)}</b><br>Zum Vergleich √${a} ≈ ${nm(Math.sqrt(a))}: Schon ein Schritt bringt viel. Mit x₁ als neuem Start wird es noch genauer.` };
     },
     amCrit() {
       let x, y, p, q;
       do { x = RNZ(-5, 5); y = RNZ(-5, 5); p = 2 * x + y; q = x + 2 * y; } while (!p || !q);
       const ask = R(0, 1);
       return { t: "num", q: `f(x, y) = x² + xy + y² ${p < 0 ? "+" : "−"} ${Math.abs(p) === 1 ? "" : Math.abs(p)}x ${q < 0 ? "+" : "−"} ${Math.abs(q) === 1 ? "" : Math.abs(q)}y. Bei welchem ${ask ? "y" : "x"} liegt der stationäre Punkt?`, a: ask ? y : x,
-        sol: `Gradient = 0:<br>∂f/∂x = 2x + y ${p < 0 ? "+" : "−"} ${Math.abs(p)} = 0<br>∂f/∂y = x + 2y ${q < 0 ? "+" : "−"} ${Math.abs(q)} = 0<br>→ x = ${m(x)}, y = ${m(y)}<br>Hesse-Matrix ${mat([[2, 1], [1, 2]])} ist positiv definit → Minimum.` };
+        sol: `Stationärer Punkt: Dort sind beide partiellen Ableitungen 0 (die Fläche ist in jede Richtung flach).<br>1. Nach x ableiten (y wie eine Zahl): ∂f/∂x = 2x + y ${p < 0 ? "+" : "−"} ${Math.abs(p)} = 0 → 2x + y = ${m(p)}<br>2. Nach y ableiten (x wie eine Zahl): ∂f/∂y = x + 2y ${q < 0 ? "+" : "−"} ${Math.abs(q)} = 0 → x + 2y = ${m(q)}<br>3. Gleichungssystem lösen: zweite Gleichung mal 2 und von der ersten abziehen: −3y = ${m(p - 2 * q)} → y = ${m(y)}. Einsetzen: x = ${m(q)} − 2 · ${pz(y)} = ${m(x)}<br>Ergebnis: <b>${ask ? "y = " + m(y) : "x = " + m(x)}</b><br>4. Art prüfen: Hesse-Matrix (zweite Ableitungen) ${mat([[2, 1], [1, 2]])}, det = 4 − 1 = 3 &gt; 0 und oben links 2 &gt; 0 → positiv definit → Minimum.` };
     },
     amLP() {
       for (;;) {
@@ -187,7 +188,7 @@
         const C = [[0, 0], [X, 0], [X, S - X], [S - Y, Y], [0, Y]];
         const val = C.map(([a, b]) => p * a + q * b), best = Math.max(...val), bi = val.indexOf(best);
         return { t: "num", q: `Maximiere z = ${p}x + ${q}y unter x + y ≤ ${S}, x ≤ ${X}, y ≤ ${Y}, x, y ≥ 0. Wie groß ist z im Optimum?`, a: best,
-          sol: `Das Optimum liegt in einer Ecke des zulässigen Bereichs:<br>${C.map(([a, b], i) => `(${a}, ${b}): z = ${val[i]}`).join("<br>")}<br>→ Maximum <b>${best}</b> bei (${C[bi][0]}, ${C[bi][1]})<br>Der Simplex-Algorithmus läuft genau so von Ecke zu besserer Ecke.` };
+          sol: `Lineare Optimierung grafisch: Die Nebenbedingungen begrenzen ein Vieleck (den zulässigen Bereich). Eine lineare Zielfunktion ist immer in einer Ecke am größten, darum reicht es, alle Ecken einzusetzen.<br>1. Ecken: Schnittpunkte der Grenzlinien (x = 0, y = 0 und die ≤-Bedingungen als Gleichung)<br>2. z in jeder Ecke ausrechnen:<br>${C.map(([a, b], i) => `(${a}, ${b}): z = ${val[i]}`).join("<br>")}<br>→ Maximum <b>${best}</b> bei (${C[bi][0]}, ${C[bi][1]})<br>Der Simplex-Algorithmus läuft genau so von Ecke zu besserer Ecke.` };
       }
     },
   };

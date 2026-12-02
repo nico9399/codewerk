@@ -31,11 +31,11 @@
       const r = pick([100, 200, 500, 1000, 1200]), p = pick([2, 3, 4, 5]), n = R(3, 15); const q = 1 + p / 100;
       const v = r * (q ** n - 1) / (q - 1);
       return { t: "num", q: `Du zahlst ${n} Jahre lang am Jahresende ${eur(r)} ein, Zins ${p} %. Wie hoch ist der Endwert in €? <span class="muted small">(auf Cent)</span>`, a: Math.round(v * 100) / 100, tol: 0.06, unit: "€",
-        sol: `Rentenendwert (nachschüssig): R<sub>n</sub> = r · (q<sup>n</sup> − 1) / (q − 1)<br>= ${eur(r)} · (${num(q)}${sup(n)} − 1) / ${num(q - 1)} = ${eur(v)}<br>Das ist eine geometrische Reihe.` };
+        sol: `Idee: Jede Einzahlung wird bis zum Ende verzinst. Die letzte (Ende Jahr ${n}) gar nicht, die vorletzte 1 Jahr, …, die erste ${n - 1} Jahre.<br>Endwert = r + r·q + r·q² + … + r·q<sup>${n - 1}</sup>. Das ist eine geometrische Reihe, dafür gibt es die Formel:<br>R<sub>n</sub> = r · (q<sup>n</sup> − 1) / (q − 1)<br>1. q = 1 + ${p}/100 = ${num(q)}<br>2. q<sup>${n}</sup> = ${num(q ** n, 6)}<br>3. (${num(q ** n, 6)} − 1) / ${num(q - 1)} = ${num((q ** n - 1) / (q - 1), 4)}<br>4. Mal ${eur(r)}: <b>${eur(v)}</b><br>Zum Vergleich: eingezahlt hast du ${eur(r * n)}, der Rest sind Zinsen.` };
     },
     seqMc() {
       return pick([
-        { t: "mc", q: "Welche Folge ist geometrisch?", opts: ["3, 6, 12, 24", "3, 6, 9, 12", "1, 4, 9, 16", "2, 3, 5, 8"], a: 0, sol: "Geometrisch: konstanter Quotient (×2). 3, 6, 9, 12 ist arithmetisch (+3)." },
+        { t: "mc", q: "Welche Folge ist geometrisch?", opts: ["3, 6, 12, 24", "3, 6, 9, 12", "1, 4, 9, 16", "2, 3, 5, 8"], a: 0, sol: "Geometrische Folge: Von Glied zu Glied wird immer mit derselben Zahl malgenommen (konstanter Quotient).<br>3, 6, 12, 24: 6 : 3 = 2, 12 : 6 = 2, 24 : 12 = 2 → immer ×2 → <b>geometrisch</b><br>3, 6, 9, 12: immer +3 → arithmetisch. 1, 4, 9, 16 sind Quadratzahlen, 2, 3, 5, 8 ist eine Fibonacci-artige Folge." },
         { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge", "Quadratzahlen", "Konstante Folge"], a: 0, sol: "Beim Zinseszins wird jedes Jahr mit demselben Faktor q = 1 + p/100 malgenommen: K₀, K₀·q, K₀·q², … Ein konstanter Faktor von Glied zu Glied ist genau die Definition einer geometrischen Folge. (Arithmetisch wäre: jedes Jahr derselbe Betrag dazu, das ist einfacher Zins ohne Zinseszins.)" },
       ]);
     },
@@ -56,7 +56,7 @@
       const a = RNZ(-4, 5), b = RNZ(-4, 5), c = R(-6, 6), x = R(-3, 3), y = R(-3, 3);
       const fx = 2 * a * x * y + c;
       return { t: "num", q: `f(x, y) = ${poly([[a, "x²y"], [b, "y²"], [c, "x"]])}. Berechne die partielle Ableitung nach x, f<sub>x</sub>, an der Stelle (${m(x)} | ${m(y)}).`, a: fx,
-        sol: `Nach x ableiten, y wie eine Zahl behandeln:<br>f<sub>x</sub> = ${poly([[2 * a, "xy"], [c, ""]])} (der Term ${poly([[b, "y²"]])} enthält kein x → 0)<br>f<sub>x</sub>(${m(x)}, ${m(y)}) = ${m(fx)}` };
+        sol: `Partielle Ableitung nach x: Nur x ist Variable, y wird behandelt wie eine feste Zahl (z. B. wie 5).<br>1. Glied für Glied:<br>${poly([[a, "x²y"]])} → ${poly([[2 * a, "xy"]])} (wie ${m(a)} · 5 · x² → ${m(2 * a)} · 5 · x)<br>${poly([[b, "y²"]])} → 0 (enthält kein x, ist also eine Konstante)<br>${poly([[c, "x"]])} → ${m(c)}<br>f<sub>x</sub> = ${poly([[2 * a, "xy"], [c, ""]])}<br>2. Einsetzen x = ${m(x)}, y = ${m(y)}: ${m(2 * a)} · ${pz(x)} · ${pz(y)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = <b>${m(fx)}</b>` };
     },
     matMul() {
       const A = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]], B = [[R(-3, 4), R(-3, 4)], [R(-3, 4), R(-3, 4)]];
@@ -68,7 +68,7 @@
     det() {
       const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6);
       return { t: "num", q: `Berechne die Determinante von ${window.U.mat([[a, b], [c, d]])}`, a: a * d - b * c,
-        sol: `det = a·d − b·c = ${pz(a)} · ${pz(d)} − ${pz(b)} · ${pz(c)} = ${m(a * d - b * c)}<br>Ist die Determinante 0, hat das zugehörige Gleichungssystem keine eindeutige Lösung.` };
+        sol: `Determinante einer 2×2-Matrix: Hauptdiagonale (oben links mal unten rechts) minus Nebendiagonale (oben rechts mal unten links).<br>1. Hauptdiagonale: ${pz(a)} · ${pz(d)} = ${m(a * d)}<br>2. Nebendiagonale: ${pz(b)} · ${pz(c)} = ${m(b * c)}<br>3. Differenz: ${m(a * d)} − ${pz(b * c)} = <b>${m(a * d - b * c)}</b><br>Bedeutung: Ist die Determinante 0, gibt es keine Inverse und das Gleichungssystem hat keine eindeutige Lösung.` };
     },
     probDice() {
       const s = R(2, 12); const ways = [...Array(6)].reduce((acc, _, i) => acc + [...Array(6)].filter((__, j) => i + j + 2 === s).length, 0);
@@ -90,7 +90,7 @@
       const g = [pick([10, 20, 50]), pick([2, 5]), 0], p = [pick([5, 10]), pick([20, 30])]; p.push(100 - p[0] - p[1]);
       const e = (g[0] * p[0] + g[1] * p[1]) / 100;
       return { t: "num", q: `Ein Los gewinnt ${g[0]} € mit ${p[0]} %, ${g[1]} € mit ${p[1]} %, sonst nichts. Wie hoch ist der Erwartungswert des Gewinns in €?`, a: e, tol: 0.01, unit: "€",
-        sol: `E = Σ Gewinn · Wahrscheinlichkeit = ${g[0]} · ${num(p[0] / 100)} + ${g[1]} · ${num(p[1] / 100)} + 0 = ${eur(e)}<br>Kostet das Los mehr, ist es auf Dauer ein Verlustgeschäft.` };
+        sol: `Erwartungswert = durchschnittlicher Gewinn pro Los, wenn man sehr viele Lose kauft. Jeder Gewinn wird mit seiner Wahrscheinlichkeit gewichtet.<br>1. ${g[0]} € · ${num(p[0] / 100)} = ${eur(g[0] * p[0] / 100)}<br>2. ${g[1]} € · ${num(p[1] / 100)} = ${eur(g[1] * p[1] / 100)}<br>3. Nichts gewinnen: 0 € · ${num((100 - p[0] - p[1]) / 100)} = 0 €<br>Summe: <b>${eur(e)}</b><br>Bedeutung: Kostet ein Los mehr als ${eur(e)}, verliert man auf Dauer Geld.` };
     },
   });
 

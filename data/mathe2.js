@@ -15,7 +15,7 @@
       const ask = pick(["größere", "kleinere"]);
       const D = (p / 2) ** 2 - q;
       return { t: "num", q: `Löse ${poly([[1, "x²"], [p, "x"], [q, ""]])} = 0. Wie lautet die ${ask} Lösung?`, a: ask === "größere" ? big : small,
-        sol: `p-q-Formel: x = −p/2 ± √((p/2)² − q) mit p = ${m(p)}, q = ${m(q)}<br>−p/2 = ${num(-p / 2)}, (p/2)² − q = ${num(D)}, Wurzel = ${num(Math.sqrt(D))}<br>x₁ = ${m(big)}, x₂ = ${m(small)}<br>Probe mit Zerlegen: (x ${sgn(-r1).trim()})(x ${sgn(-r2).trim()}) = 0` };
+        sol: `p-q-Formel für x² + px + q = 0: x = −p/2 ± √((p/2)² − q)<br>1. Ablesen: p = ${m(p)} (Zahl vor x), q = ${m(q)} (Zahl ohne x)<br>2. −p/2 = ${num(-p / 2)}<br>3. Unter der Wurzel: (${num(p / 2)})² − ${pz(q)} = ${num((p / 2) ** 2)} − ${pz(q)} = ${num(D)}, Wurzel = ${num(Math.sqrt(D))}<br>4. Beide Lösungen: ${num(-p / 2)} + ${num(Math.sqrt(D))} = ${m(big)} und ${num(-p / 2)} − ${num(Math.sqrt(D))} = ${m(small)}<br>Gefragt: ${ask} Lösung = <b>${m(ask === "größere" ? big : small)}</b><br>Probe mit Zerlegen: (x ${sgn(-r1).trim()})(x ${sgn(-r2).trim()}) = 0` };
     },
     quadPure() {
       const a = pick([1, 2, 3, 4, 5]), k = R(2, 12), c = a * k * k;
@@ -27,7 +27,7 @@
       const p = -(a + b), q = a * b;
       const f = (r) => (r > 0 ? `(x − ${r})` : `(x + ${-r})`);
       return mcU(`Welche Zerlegung gehört zu ${poly([[1, "x²"], [p, "x"], [q, ""]])}?`, `${f(a)}${f(b)}`, [`${f(-a)}${f(-b)}`, `${f(a)}${f(-b)}`, `${f(-a)}${f(b)}`],
-        `Gesucht sind zwei Zahlen mit Summe ${m(-p)} und Produkt ${m(q)}: ${m(a)} und ${m(b)}.<br>Also ${f(a)}${f(b)}; Nullstellen x = ${m(a)} und x = ${m(b)}.`);
+        `Idee: (x − a)(x − b) ausmultipliziert ergibt x² − (a + b)x + a·b. Man sucht also zwei Zahlen a, b mit<br>• Summe a + b = ${m(-p)} (die Zahl vor x mit umgedrehtem Vorzeichen)<br>• Produkt a · b = ${m(q)} (die Zahl ohne x)<br>1. Passend: ${m(a)} und ${m(b)}, denn ${pz(a)} + ${pz(b)} = ${m(-p)} und ${pz(a)} · ${pz(b)} = ${m(q)}<br>2. Zerlegung: <b>${f(a)}${f(b)}</b><br>3. Nullstellen: Ein Produkt ist 0, wenn ein Faktor 0 ist → x = ${m(a)} oder x = ${m(b)}<br>Achtung Vorzeichen: Nullstelle ${m(a)} gehört zur Klammer ${f(a)}.`);
     },
     quadCount() {
       const kind = pick([0, 1, 2]);
@@ -104,7 +104,7 @@
       const a1 = R(1, 3), b1 = R(1, 3), a2 = R(1, 4), b2 = R(1, 4);
       if (a1 * b2 === a2 * b1) return G.lgsText();
       return { t: "num", q: `${a1} Kaffee und ${b1} Kuchen kosten ${eur(a1 * k + b1 * c)}. ${a2} Kaffee und ${b2} Kuchen kosten ${eur(a2 * k + b2 * c)}. Was kostet ein Kuchen in €?`, a: c, tol: 0.01, unit: "€",
-        sol: `Ansatz: ${a1}k + ${b1}c = ${num(a1 * k + b1 * c)} und ${a2}k + ${b2}c = ${num(a2 * k + b2 * c)}<br>Lösen (z. B. Additionsverfahren): Kaffee ${eur(k)}, Kuchen ${eur(c)}` };
+        sol: `1. Unbekannte festlegen: k = Preis Kaffee, c = Preis Kuchen<br>2. Gleichungen aufstellen:<br>I: ${a1}k + ${b1}c = ${num(a1 * k + b1 * c)}<br>II: ${a2}k + ${b2}c = ${num(a2 * k + b2 * c)}<br>3. k wegbekommen: I mal ${a2}, II mal ${a1}, dann abziehen:<br>(${a2 * b1} − ${a1 * b2})c = ${num(a2 * (a1 * k + b1 * c))} − ${num(a1 * (a2 * k + b2 * c))} → ${m(a2 * b1 - a1 * b2)}c = ${num(Math.round((a2 * b1 - a1 * b2) * c * 100) / 100)} → c = <b>${eur(c)}</b><br>4. In I einsetzen: ${a1}k = ${num(a1 * k + b1 * c)} − ${num(b1 * c)} → k = ${eur(k)}<br>Probe in II: ${a2} · ${num(k)} + ${b2} · ${num(c)} = ${num(a2 * k + b2 * c)} ✓` };
     },
 
     // ---------- Ableitungen ----------
@@ -125,10 +125,10 @@
     },
     dRules() {
       return pick([
-        { t: "mc", q: "Was ist die Ableitung einer Konstanten, z. B. f(x) = 7?", opts: ["0", "7", "7x", "1"], a: 0, sol: "Eine Konstante ändert sich nicht, die Steigung ist 0." },
+        { t: "mc", q: "Was ist die Ableitung einer Konstanten, z. B. f(x) = 7?", opts: ["0", "7", "7x", "1"], a: 0, sol: "Die Ableitung misst, wie stark sich f ändert. f(x) = 7 ist für jedes x gleich 7, eine waagerechte Linie.<br>Eine waagerechte Linie hat überall die Steigung 0, also f'(x) = <b>0</b>.<br>Darum fallen konstante Glieder (z. B. Fixkosten) beim Ableiten immer weg." },
         { t: "mc", q: "f(x) = 5x. Was ist f'(x)?", opts: ["5", "5x", "x", "0"], a: 0, sol: "5x ist 5 · x¹. Potenzregel: Exponent 1 nach vorne, Exponent minus 1 → 1 · 5 · x⁰ = 5 · 1 = 5. Anschaulich: Die Gerade 5x hat überall die Steigung 5." },
         { t: "mc", q: "f(x) = √x = x<sup>1/2</sup>. Was ist f'(x)?", opts: ["½ · x<sup>−1/2</sup>", "x<sup>−1/2</sup>", "½ · x<sup>1/2</sup>", "2x"], a: 0, sol: "Potenzregel gilt auch für Brüche: ½ · x<sup>½ − 1</sup> = ½ · x<sup>−½</sup>" },
-        { t: "mc", q: "Was sagt die Ableitung f'(x) an einer Stelle aus?", opts: ["Die Steigung des Graphen an dieser Stelle", "Den Funktionswert", "Die Nullstelle", "Den Flächeninhalt"], a: 0, sol: "Die Ableitung ist die momentane Steigung, in der BWL z. B. die Grenzkosten." },
+        { t: "mc", q: "Was sagt die Ableitung f'(x) an einer Stelle aus?", opts: ["Die Steigung des Graphen an dieser Stelle", "Den Funktionswert", "Die Nullstelle", "Den Flächeninhalt"], a: 0, sol: "Die Ableitung f'(x₀) ist die Steigung der Kurve genau an der Stelle x₀ (die Steigung der Tangente dort).<br>Sie sagt: Um wie viel ändert sich f ungefähr, wenn x um 1 wächst?<br>In der BWL: Ableitung der Kostenfunktion = Grenzkosten (was kostet das nächste Stück ungefähr)." },
       ]);
     },
     extremeX() {
@@ -140,7 +140,7 @@
     extremeType() {
       const v = RNZ(-8, 8);
       return { t: "mc", q: `An der Stelle x₀ gilt f'(x₀) = 0 und f''(x₀) = ${m(v)}. Was liegt vor?`, a: v > 0 ? 0 : 1, opts: ["Ein Minimum (Tiefpunkt)", "Ein Maximum (Hochpunkt)", "Kein Extremum möglich"], fixedOrder: true,
-        sol: `f''(x₀) ${v > 0 ? "> 0 → Linkskrümmung → Minimum" : "< 0 → Rechtskrümmung → Maximum"}` };
+        sol: `f'(x₀) = 0 heißt: Die Kurve ist dort waagerecht. Ob oben oder unten, sagt die zweite Ableitung (die Krümmung).<br>${v > 0 ? `f''(x₀) = ${m(v)} &gt; 0: Die Kurve ist nach links gekrümmt wie ein U (Schale). Der waagerechte Punkt liegt unten → <b>Minimum</b>.` : `f''(x₀) = ${m(v)} &lt; 0: Die Kurve ist nach rechts gekrümmt wie ein umgedrehtes U (Hügel). Der waagerechte Punkt liegt oben → <b>Maximum</b>.`}<br>Merkhilfe: f'' positiv → lächelnder Mund ∪ → Tiefpunkt.` };
     },
     breakEven() {
       const F0 = pick([600, 1200, 2000, 3000, 4800]), k = pick([4, 6, 8, 10, 12]), p = k + pick([2, 3, 4, 5, 6]);
@@ -184,19 +184,19 @@
       const mu = R(3, 10); const ds = pick([[-2, 0, 2], [-1, 1, -3, 3], [-2, -1, 1, 2], [-4, 0, 4], [-3, -1, 1, 3], [-1, 0, 1]]);
       const xs = ds.map((d) => mu + d); const v = ds.reduce((a, d) => a + d * d, 0) / ds.length;
       return { t: "num", q: `Berechne die Varianz (Grundgesamtheit, Division durch n) von ${xs.join(", ")}. <span class="muted small">(auf 2 Nachkommastellen)</span>`, a: Math.round(v * 100) / 100, tol: 0.011,
-        sol: `Mittelwert = ${mu}<br>Abweichungen: ${ds.map(m).join(", ")}<br>Quadrate: ${ds.map((d) => d * d).join(", ")}, Summe ${ds.reduce((a, d) => a + d * d, 0)}<br>Varianz = ${ds.reduce((a, d) => a + d * d, 0)} / ${ds.length} = ${num(v)}<br>Standardabweichung = √Varianz ≈ ${num(Math.sqrt(v))}` };
+        sol: `Varianz = durchschnittliche quadrierte Abweichung vom Mittelwert. Sie misst, wie stark die Werte streuen.<br>1. Mittelwert: (${xs.join(" + ")}) / ${xs.length} = ${mu}<br>2. Abweichung jedes Werts vom Mittelwert: ${ds.map(m).join(", ")}<br>3. Quadrieren (damit Minus und Plus sich nicht aufheben): ${ds.map((d) => d * d).join(", ")}<br>4. Summe: ${ds.reduce((a, d) => a + d * d, 0)}, durch Anzahl ${ds.length}: Varianz = <b>${num(v)}</b><br>Zusatz: Standardabweichung = √Varianz ≈ ${num(Math.sqrt(v))} (wieder in der Einheit der Daten).` };
     },
     weighted() {
       const mods = shuffle([["Mathe", 10], ["BWL", 10], ["WI", 10], ["Seminar", 5], ["Projekt", 15]]).slice(0, 3);
       const grades = mods.map(() => pick([1.3, 1.7, 2.0, 2.3, 2.7, 3.0, 3.3]));
       const w = mods.reduce((a, x) => a + x[1], 0), s = mods.reduce((a, x, i) => a + x[1] * grades[i], 0);
       return { t: "num", q: `Gewichteter Notenschnitt: ${mods.map((x, i) => `${x[0]} ${num(grades[i], 1)} (${x[1]} ECTS)`).join(", ")}. <span class="muted small">(auf 2 Nachkommastellen)</span>`, a: Math.round(s / w * 100) / 100, tol: 0.011,
-        sol: `Σ(Note · ECTS) / Σ ECTS = ${num(s, 1)} / ${w} = ${num(s / w)}<br>Viele Prüfungsordnungen gewichten Noten nach ECTS. Die genaue Regel steht in deiner Prüfungsordnung.` };
+        sol: `Gewichteter Schnitt: Jede Note zählt so oft, wie das Modul ECTS hat. Große Module zählen mehr.<br>1. Note mal ECTS: ${mods.map((x, i) => `${num(grades[i], 1)} · ${x[1]} = ${num(grades[i] * x[1], 1)}`).join(", ")}<br>2. Summe: ${num(s, 1)}<br>3. Durch die Summe der ECTS teilen: ${num(s, 1)} / ${w} = <b>${num(s / w)}</b><br>Hinweis: Wie genau gerundet und gewichtet wird, steht in deiner Prüfungsordnung.` };
     },
     statMc() {
       return pick([
-        { t: "mc", q: "Die Gehälter in einer Firma: viele um 3.000 €, eins bei 50.000 €. Welcher Wert beschreibt das typische Gehalt besser?", opts: ["Median", "Mittelwert", "Spannweite", "Varianz"], a: 0, sol: "Der Median ist robust gegen Ausreißer, der Mittelwert wird vom Ausreißer stark nach oben gezogen." },
-        { t: "mc", q: "Was misst die Standardabweichung?", opts: ["Wie stark Werte um den Mittelwert streuen", "Den häufigsten Wert", "Den mittleren Wert der sortierten Liste", "Die Anzahl der Werte"], a: 0, sol: "Die Standardabweichung ist die Wurzel der Varianz und hat dieselbe Einheit wie die Daten." },
+        { t: "mc", q: "Die Gehälter in einer Firma: viele um 3.000 €, eins bei 50.000 €. Welcher Wert beschreibt das typische Gehalt besser?", opts: ["Median", "Mittelwert", "Spannweite", "Varianz"], a: 0, sol: "Ein einziger sehr großer Wert verändert die Summe stark und damit den Mittelwert. Der Median schaut nur, welcher Wert in der Mitte liegt, egal wie extrem die Ränder sind.<br>Beispiel: 3.000, 3.000, 3.100, 3.200, 50.000 → Mittelwert 12.460 €, Median 3.100 €.<br>Der Median beschreibt das typische Gehalt hier also viel besser." },
+        { t: "mc", q: "Was misst die Standardabweichung?", opts: ["Wie stark Werte um den Mittelwert streuen", "Den häufigsten Wert", "Den mittleren Wert der sortierten Liste", "Die Anzahl der Werte"], a: 0, sol: "Die Standardabweichung misst, wie weit die Werte typischerweise vom Mittelwert entfernt liegen, also wie stark sie streuen.<br>Rechnung: Varianz (mittlere quadrierte Abweichung) und davon die Wurzel. Durch die Wurzel hat sie wieder dieselbe Einheit wie die Daten (z. B. € statt €²).<br>Kleine Standardabweichung: Werte liegen eng beieinander." },
       ]);
     },
 
@@ -211,8 +211,8 @@
     logicMc() {
       return pick([
         { t: "mc", q: "Welche Umformung ist richtig (De Morgan)?", opts: ["¬(A ∧ B) = ¬A ∨ ¬B", "¬(A ∧ B) = ¬A ∧ ¬B", "¬(A ∨ B) = ¬A ∨ ¬B", "¬(A ∧ B) = A ∨ B"], a: 0, sol: "De Morgan: Beim Verneinen einer Klammer wird ∧ zu ∨ (und umgekehrt), und jede Aussage wird verneint." },
-        { t: "mc", q: "Wann ist die Implikation „A → B“ falsch?", opts: ["Nur wenn A wahr und B falsch ist", "Wenn A falsch ist", "Wenn beide falsch sind", "Wenn beide wahr sind"], a: 0, sol: "Aus etwas Wahrem darf nichts Falsches folgen. In allen anderen Fällen ist die Implikation wahr." },
-        { t: "mc", q: "In C# schreibt man „und“ als &&. Was ergibt (5 > 3) && (2 > 4)?", opts: ["false", "true", "5", "Fehler"], a: 0, sol: "5 > 3 ist wahr, 2 > 4 ist falsch. Wahr und falsch ergibt falsch." },
+        { t: "mc", q: "Wann ist die Implikation „A → B“ falsch?", opts: ["Nur wenn A wahr und B falsch ist", "Wenn A falsch ist", "Wenn beide falsch sind", "Wenn beide wahr sind"], a: 0, sol: "„A → B“ heißt: Wenn A gilt, dann gilt auch B. Das ist ein Versprechen.<br>Gebrochen ist es nur, wenn A wahr ist und B trotzdem falsch: <b>wahr → falsch = falsch</b>.<br>Ist A falsch, wurde nichts versprochen, die Implikation gilt dann immer als wahr.<br>Beispiel: „Wenn es regnet, ist die Straße nass.“ Falsch ist das nur, wenn es regnet und die Straße trocken bleibt." },
+        { t: "mc", q: "In C# schreibt man „und“ als &&. Was ergibt (5 > 3) && (2 > 4)?", opts: ["false", "true", "5", "Fehler"], a: 0, sol: "&& ist das logische Und: nur wahr, wenn beide Seiten wahr sind.<br>1. Linke Seite: 5 &gt; 3 → wahr<br>2. Rechte Seite: 2 &gt; 4 → falsch<br>3. wahr && falsch → <b>false</b>" },
       ]);
     },
     setOp() {
@@ -229,12 +229,12 @@
     setCount() {
       const a = R(10, 40), b = R(10, 40), both = R(2, Math.min(a, b) - 1);
       return { t: "num", q: `In einer Gruppe nutzen ${a} Personen Excel, ${b} nutzen SQL und ${both} nutzen beides. Wie viele nutzen mindestens eins davon?`, a: a + b - both,
-        sol: `|A ∪ B| = |A| + |B| − |A ∩ B| = ${a} + ${b} − ${both} = ${a + b - both}<br>Wer beides nutzt, wurde sonst doppelt gezählt.` };
+        sol: `Einfach addieren wäre falsch: Die ${both} Personen, die beides nutzen, stecken in beiden Zahlen und würden doppelt gezählt.<br>Ein-/Ausschluss-Formel: |A ∪ B| = |A| + |B| − |A ∩ B|<br>1. Addieren: ${a} + ${b} = ${a + b}<br>2. Doppelt Gezählte einmal abziehen: ${a + b} − ${both} = <b>${a + b - both}</b><br>Kontrolle: nur Excel ${a - both}, nur SQL ${b - both}, beides ${both} → ${a - both} + ${b - both} + ${both} = ${a + b - both} ✓` };
     },
     binToDec() {
       const v = R(5, 63), b = v.toString(2);
       return { t: "num", q: `Wandle die Binärzahl ${b}<sub>2</sub> in eine Dezimalzahl um.`, a: v,
-        sol: b.split("").map((d, i) => `${d}·2${sup(b.length - 1 - i)}`).join(" + ") + ` = ${v}` };
+        sol: `Im Binärsystem hat jede Stelle den doppelten Wert der Stelle rechts davon: von rechts 1, 2, 4, 8, 16, …<br>1. Stellenwerte: ${b.split("").map((d, i) => `${d}·2${sup(b.length - 1 - i)}`).join(" + ")}<br>2. Ausgerechnet: ${b.split("").map((d, i) => `${d}·${2 ** (b.length - 1 - i)}`).join(" + ")}<br>3. Nur die Stellen mit 1 zählen: ${b.split("").map((d, i) => (d === "1" ? 2 ** (b.length - 1 - i) : null)).filter((x) => x !== null).join(" + ")} = <b>${v}</b>` };
     },
     decToBin() {
       const v = R(5, 63), b = v.toString(2);

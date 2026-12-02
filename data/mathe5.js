@@ -21,7 +21,7 @@
         const s = [RNZ(-4, 4), R(-4, 4), RNZ(-4, 4)], b = A.map((r) => r[0] * s[0] + r[1] * s[1] + r[2] * s[2]);
         const k = R(0, 2), Ak = A.map((r, i) => r.map((x, j) => (j === k ? b[i] : x))), Dk = det3(Ak), v = "xyz"[k];
         return { t: "num", q: `Löse das Gleichungssystem und gib <b>${v}</b> an:<br>${A.map((r, i) => row(r, b[i])).join("<br>")}`, a: s[k],
-          sol: `Lösung: x = ${m(s[0])}, y = ${m(s[1])}, z = ${m(s[2])}.<br>Rechenweg z. B. mit Gauß (Variablen schrittweise eliminieren) oder Cramer: ${v} = det(A<sub>${v}</sub>) / det(A) = ${m(Dk)} / ${m(D)} = <b>${m(s[k])}</b>` };
+          sol: `Weg mit der Cramerschen Regel: ${v} = det(A<sub>${v}</sub>) / det(A). A<sub>${v}</sub> entsteht, wenn man die ${v}-Spalte durch die rechte Seite ersetzt.<br>1. Koeffizientenmatrix A = ${window.U.mat(A)}, det(A) = ${m(D)} (≠ 0, also genau eine Lösung)<br>2. ${v}-Spalte ersetzen: A<sub>${v}</sub> = ${window.U.mat(Ak)}, det(A<sub>${v}</sub>) = ${m(Dk)}<br>3. ${v} = ${m(Dk)} / ${pz(D)} = <b>${m(s[k])}</b><br>3×3-Determinanten rechnet man mit der Regel von Sarrus: drei Produkte entlang der Hauptdiagonalen addieren, drei entlang der Gegendiagonalen abziehen.<br>Alternativ Gauß: eine Variable nach der anderen eliminieren. Vollständige Lösung: x = ${m(s[0])}, y = ${m(s[1])}, z = ${m(s[2])}.<br>Probe in Zeile 1: ${A[0].map((c, j) => `${pz(c)}·${pz(s[j])}`).join(" + ")} = ${m(b[0])} ✓` };
       }
     },
     lgsType() {
@@ -38,7 +38,7 @@
     dotProd() {
       const u = [RNZ(-5, 5), R(-5, 5), RNZ(-5, 5)], v = [R(-5, 5), RNZ(-5, 5), R(-5, 5)], d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
       return { t: "num", q: `Berechne das Skalarprodukt ${vec(u)} · ${vec(v)}.`, a: d,
-        sol: `${u.map((x, i) => `${pz(x)}·${pz(v[i])}`).join(" + ")} = <b>${m(d)}</b>${d === 0 ? "<br>Skalarprodukt 0 → die Vektoren stehen senkrecht (orthogonal)." : ""}` };
+        sol: `Skalarprodukt: Komponente für Komponente malnehmen, dann alles addieren. Das Ergebnis ist eine Zahl, kein Vektor.<br>1. Malnehmen: ${u.map((x, i) => `${pz(x)}·${pz(v[i])} = ${m(x * v[i])}`).join(", ")}<br>2. Addieren: ${u.map((x, i) => pz(x * v[i])).join(" + ")} = <b>${m(d)}</b>${d === 0 ? "<br>Skalarprodukt 0 → die Vektoren stehen senkrecht (orthogonal)." : ""}` };
     },
     orthoK() {
       const u = [RNZ(-4, 4), RNZ(-4, 4)], k = RNZ(-5, 5), w = u[0] * k, t = -w;
@@ -55,7 +55,7 @@
         if (!ent) continue;
         const ans = simp(ent, D);
         return { t: "frac", simplest: true, q: `A = ${mat([[a, b], [c, d]])} Welcher Eintrag steht in A<sup>−1</sup> ${names[pos]}? <span class="muted small">(als gekürzter Bruch)</span>`, a: ans,
-          sol: `A<sup>−1</sup> = 1/det · ${mat([["d", "−b"], ["−c", "a"]])}, det = ${pz(a)}·${pz(d)} − ${pz(b)}·${pz(c)} = ${m(D)}<br>Eintrag ${names[pos]}: ${m(ent)} / ${m(D)} = ${F(ans[0], ans[1])}` };
+          sol: `Formel für 2×2-Matrizen: A<sup>−1</sup> = 1/det · ${mat([["d", "−b"], ["−c", "a"]])} (a und d tauschen, b und c bekommen ein Minus)<br>1. Determinante: det = ${pz(a)}·${pz(d)} − ${pz(b)}·${pz(c)} = ${m(a * d)} − ${pz(b * c)} = ${m(D)}<br>2. Getauschte Matrix: ${mat([[d, -b], [-c, a]])}<br>3. Eintrag ${names[pos]}: ${m(ent)}, geteilt durch det: ${m(ent)} / ${pz(D)} = <b>${F(ans[0], ans[1])}</b><br>Ist det = 0, gibt es keine Inverse.` };
       }
     },
     improper() {
@@ -71,7 +71,7 @@
         if ((b * S) % (a + b) || a === b) continue;
         const x = (b * S) / (a + b), y = S - x;
         return { t: "num", q: `Minimiere die Kosten K(x, y) = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² unter der Nebenbedingung x + y = ${S}. Bei welchem x liegt das Minimum?`, a: x,
-          sol: `Lagrange: Λ = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² − λ(x + y − ${S})<br>∂Λ/∂x = ${2 * a}x − λ = 0, ∂Λ/∂y = ${2 * b}y − λ = 0 → ${2 * a}x = ${2 * b}y<br>Mit x + y = ${S}: x = ${b}·${S}/${a + b} = <b>${x}</b>, y = ${y}` };
+          sol: `Lagrange-Verfahren: Die Nebenbedingung wird mit einem Hilfsfaktor λ an die Zielfunktion angehängt. Dann alle partiellen Ableitungen gleich 0 setzen.<br>1. Lagrange-Funktion: Λ = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² − λ(x + y − ${S})<br>2. Ableiten: ∂Λ/∂x = ${2 * a}x − λ = 0 und ∂Λ/∂y = ${2 * b}y − λ = 0<br>3. Beide sind gleich λ, also gleichsetzen: ${2 * a}x = ${2 * b}y → y = ${a === b ? "x" : `${F(a, b)}x`} (${a}x = ${b}y)<br>4. In die Nebenbedingung: x + y = ${S}. Aus ${a}x = ${b}y folgt: x und y teilen sich ${S} im Verhältnis ${b} : ${a}.<br>x = ${b} · ${S} / ${a + b} = <b>${x}</b>, y = ${y}<br>Probe: ${a} · ${x} = ${a * x} und ${b} · ${y} = ${b * y} ✓, ${x} + ${y} = ${S} ✓` };
       }
     },
     lpModel() {

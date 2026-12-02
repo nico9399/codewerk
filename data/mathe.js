@@ -165,7 +165,7 @@
     logNeg() {
       const b = pick([2, 3, 10]); const k = b === 2 ? R(1, 5) : R(1, 3);
       return { t: "num", q: `log<sub>${b}</sub>(${F(1, b ** k)}) = ?`, a: -k,
-        sol: `${F(1, b ** k)} = ${b}${sup(-k)}, also ist der Logarithmus ${m(-k)}.` };
+        sol: `Der Logarithmus fragt: ${b} hoch wie viel ergibt ${F(1, b ** k)}?<br>1. Nenner als Potenz: ${b ** k} = ${b}${sup(k)}<br>2. „1 geteilt durch“ heißt negativer Exponent: ${F(1, b + "<sup>" + k + "</sup>")} = ${b}${sup(-k)}<br>Also log<sub>${b}</sub>(${F(1, b ** k)}) = <b>${m(-k)}</b><br>Merke: Ist die Zahl kleiner als 1, ist der Logarithmus negativ.` };
     },
     lgEval() {
       const k = R(-3, 6);
@@ -255,7 +255,7 @@
       const Kn = pick([5000, 10000, 20000, 50000]), p = pick([2, 3, 4, 5]), n = R(2, 8);
       const K0 = Kn / (1 + p / 100) ** n;
       return { t: "num", q: `Wie viel muss man heute anlegen, um in ${n} Jahren bei ${p} % Zinseszins ${eur(Kn)} zu haben? <span class="muted small">(Barwert, auf Cent)</span>`, a: Math.round(K0 * 100) / 100, tol: 0.05, unit: "€",
-        sol: `Abzinsen: K<sub>0</sub> = K<sub>n</sub> : q<sup>n</sup> = ${eur(Kn)} : ${num(1 + p / 100)}${sup(n)} = ${eur(K0)}<br>Das brauchst du später in „Investition und Finanzierung“.` };
+        sol: `Abzinsen ist Zinseszins rückwärts. Vorwärts gilt K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup>, also rückwärts K<sub>0</sub> = K<sub>n</sub> : q<sup>n</sup>.<br>1. Zinsfaktor: q = 1 + ${p}/100 = ${num(1 + p / 100)}<br>2. q<sup>${n}</sup> = ${num((1 + p / 100) ** n, 6)}<br>3. K<sub>0</sub> = ${eur(Kn)} : ${num((1 + p / 100) ** n, 6)} = <b>${eur(K0)}</b><br>Probe: ${eur(K0)} · ${num(1 + p / 100)}${sup(n)} ≈ ${eur(Kn)} ✓. Das brauchst du später in „Investition und Finanzierung“ (Barwert).` };
     },
     qMc() {
       const p = pick([2, 3, 4, 5, 7, 8]);
@@ -346,7 +346,7 @@
       const fix = pick([200, 500, 800, 1200, 2000]), v = pick([2, 4, 5, 8, 12, 15]), x = R(20, 200);
       const K = fix + v * x;
       return { t: "num", q: `Ein Betrieb hat Fixkosten von ${eur(fix)} und variable Kosten von ${eur(v)} je Stück. Die Gesamtkosten betragen ${eur(K)}. Wie viele Stück wurden produziert?`, a: x, unit: "Stück",
-        sol: `K(x) = ${fix} + ${v}x = ${K}<br>${v}x = ${K - fix} → x = ${x}` };
+        sol: `Gesamtkosten = Fixkosten + variable Kosten je Stück · Menge: K(x) = ${fix} + ${v}x<br>1. Gleichung aufstellen: ${fix} + ${v}x = ${K}<br>2. Fixkosten abziehen: ${v}x = ${K} − ${fix} = ${K - fix}<br>3. Durch ${v} teilen: x = ${K - fix} : ${v} = <b>${x} Stück</b><br>Probe: ${fix} + ${v} · ${x} = ${K} ✓` };
     },
     linSpecial() {
       return pick([
@@ -419,7 +419,7 @@
           { h: "Erhöhen und Senken mit Faktor", html: `<p>Schneller als „erst Prozent ausrechnen, dann addieren“:</p><p class="ex">+ 19 % → · 1,19<br>− 20 % → · 0,80</p><p>Rückwärts teilt man durch den Faktor. Brutto 119 € : 1,19 = 100 € netto.</p><p class="warn">Netto ist nicht Brutto minus 19 % von Brutto.</p>` },
           { h: "Typische Fallen", html: `<p><b>Nacheinander:</b> +10 % und dann −10 % ergibt 1,1 · 0,9 = 0,99, also 1 % weniger als vorher.</p><p><b>Prozentpunkte:</b> Steigt ein Zinssatz von 2 % auf 3 %, ist das +1 Prozentpunkt, aber +50 %.</p>` },
         ], ["pctValue", "pctRate", "pctBase", "pctUp", "pctDown", "netto", "pctTwice",
-          { t: "mc", q: "Die Arbeitslosenquote steigt von 5 % auf 6 %. Was stimmt?", a: 0, opts: ["Sie steigt um 1 Prozentpunkt bzw. um 20 %", "Sie steigt um 1 %", "Sie steigt um 6 %", "Sie steigt um 20 Prozentpunkte"], sol: "6 − 5 = 1 Prozentpunkt. Relativ: 1 / 5 = 20 %." }]),
+          { t: "mc", q: "Die Arbeitslosenquote steigt von 5 % auf 6 %. Was stimmt?", a: 0, opts: ["Sie steigt um 1 Prozentpunkt bzw. um 20 %", "Sie steigt um 1 %", "Sie steigt um 6 %", "Sie steigt um 20 Prozentpunkte"], sol: "Zwei verschiedene Fragen: Um wie viele Punkte hat sich die Zahl verändert, und um wie viel Prozent im Verhältnis zum alten Wert?<br>1. Absolut: 6 % − 5 % = <b>1 Prozentpunkt</b> (Prozentpunkte = einfache Differenz zweier Prozentzahlen)<br>2. Relativ: Die Änderung 1 im Verhältnis zum alten Wert 5: 1 / 5 = 0,2 = <b>20 %</b><br>„Steigt um 1 %“ wäre falsch: Das hieße 5 % · 1,01 = 5,05 %." }]),
 
         L("m2-zinsen", "Zinsrechnung und Zinseszins", "zins", [
           { h: "Einfache Zinsen", html: `<p>Zinsen für ein Jahr: <b>Z = K · p / 100</b></p><p>Für Monate: Z = K · p/100 · m/12</p><p class="ex">3.000 € zu 4 % für 6 Monate:<br>3.000 · 0,04 · 6/12 = 60 €</p>` },
@@ -459,23 +459,23 @@
       { id: "terme", name: "Terme umformen", q: ["minusBracket", "binom"] },
       { id: "lingl", name: "Lineare Gleichungen", q: ["lin2", "linBracket"] },
       { id: "quadgl", name: "Quadratische Gleichungen", future: true, q: [
-        { t: "num", q: "Löse x² − 5x + 6 = 0. Wie lautet die größere Lösung?", a: 3, sol: "p-q-Formel oder Zerlegen: (x − 2)(x − 3) = 0 → x = 2 oder x = 3." },
-        { t: "mc", q: "Welche Lösungen hat x² = 49?", a: 0, opts: ["x = 7 und x = −7", "nur x = 7", "x = 24,5", "keine"], sol: "Sowohl 7² als auch (−7)² ergeben 49." }] },
+        { t: "num", q: "Löse x² − 5x + 6 = 0. Wie lautet die größere Lösung?", a: 3, sol: "Weg 1 (Zerlegen): Gesucht sind zwei Zahlen mit Produkt 6 und Summe 5 → 2 und 3. Also (x − 2)(x − 3) = 0. Ein Produkt ist 0, wenn ein Faktor 0 ist → x = 2 oder x = 3.<br>Weg 2 (p-q-Formel): p = −5, q = 6. x = 2,5 ± √(6,25 − 6) = 2,5 ± 0,5 → 3 oder 2.<br>Größere Lösung: <b>3</b><br>Probe: 3² − 5 · 3 + 6 = 9 − 15 + 6 = 0 ✓" },
+        { t: "mc", q: "Welche Lösungen hat x² = 49?", a: 0, opts: ["x = 7 und x = −7", "nur x = 7", "x = 24,5", "keine"], sol: "Gesucht: Welche Zahl mal sich selbst ergibt 49?<br>7 · 7 = 49, aber auch (−7) · (−7) = 49, denn Minus mal Minus ergibt Plus.<br>Also <b>x = 7 und x = −7</b>. Beim Wurzelziehen aus einer Gleichung immer an beide Vorzeichen denken (x = ±√49).<br>x = 24,5 wäre falsch: Das ist 49 : 2, Quadrieren ist aber nicht „mal 2“." }] },
       { id: "funktionen", name: "Funktionen", future: true, q: [
-        { t: "num", q: "f(x) = 2x + 3. Berechne f(4).", a: 11, sol: "2 · 4 + 3 = 11" },
-        { t: "num", q: "Eine Gerade geht durch (0 | 1) und (2 | 7). Wie groß ist die Steigung?", a: 3, sol: "m = (7 − 1) / (2 − 0) = 3" }] },
+        { t: "num", q: "f(x) = 2x + 3. Berechne f(4).", a: 11, sol: "f(4) heißt: Für x die Zahl 4 einsetzen.<br>1. Einsetzen: f(4) = 2 · 4 + 3<br>2. Punkt vor Strich: 2 · 4 = 8<br>3. Dann addieren: 8 + 3 = <b>11</b>" },
+        { t: "num", q: "Eine Gerade geht durch (0 | 1) und (2 | 7). Wie groß ist die Steigung?", a: 3, sol: "Steigung = Höhenunterschied geteilt durch Seitenunterschied: m = (y₂ − y₁) / (x₂ − x₁)<br>1. Höhenunterschied: 7 − 1 = 6<br>2. Seitenunterschied: 2 − 0 = 2<br>3. m = 6 / 2 = <b>3</b><br>Bedeutung: Geht man 1 nach rechts, geht es 3 nach oben." }] },
       { id: "ableitung", name: "Ableitungen", future: true, q: [
-        { t: "mc", q: "Was ist die Ableitung von f(x) = x³?", a: 0, opts: ["3x²", "x²", "3x³", "x⁴ / 4"], sol: "Potenzregel: Exponent nach vorne, Exponent minus 1: 3x²." },
-        { t: "num", q: "Gewinn G(x) = −x² + 10x. Bei welcher Menge x ist der Gewinn am größten?", a: 5, sol: "G'(x) = −2x + 10 = 0 → x = 5" }] },
+        { t: "mc", q: "Was ist die Ableitung von f(x) = x³?", a: 0, opts: ["3x²", "x²", "3x³", "x⁴ / 4"], sol: "Potenzregel: (x<sup>n</sup>)' = n · x<sup>n−1</sup><br>1. Der Exponent 3 kommt nach vorne als Faktor: 3 · x<sup>…</sup><br>2. Oben wird 1 abgezogen: 3 − 1 = 2<br>Ergebnis: <b>3x²</b><br>x⁴ / 4 wäre die Stammfunktion (die Umkehrung), nicht die Ableitung." },
+        { t: "num", q: "Gewinn G(x) = −x² + 10x. Bei welcher Menge x ist der Gewinn am größten?", a: 5, sol: "Am höchsten Punkt ist die Steigung 0. Darum: Ableitung gleich 0 setzen.<br>1. Ableiten: G'(x) = −2x + 10<br>2. Gleich 0: −2x + 10 = 0 → 10 = 2x → x = <b>5</b><br>3. Maximum? G''(x) = −2 ist negativ → ja, Hochpunkt.<br>Gewinn dort: G(5) = −25 + 50 = 25." }] },
       { id: "lgs", name: "Gleichungssysteme", future: true, q: [
-        { t: "num", q: "x + y = 10 und x − y = 2. Wie groß ist x?", a: 6, sol: "Beide Gleichungen addieren: 2x = 12 → x = 6" },
-        { t: "num", q: "2x + y = 7 und x = 2. Wie groß ist y?", a: 3, sol: "Einsetzen: 4 + y = 7 → y = 3" }] },
+        { t: "num", q: "x + y = 10 und x − y = 2. Wie groß ist x?", a: 6, sol: "Additionsverfahren: Beim Addieren der beiden Gleichungen fällt y weg (+y und −y).<br>1. (x + y) + (x − y) = 10 + 2 → 2x = 12<br>2. Durch 2 teilen: x = <b>6</b><br>3. y aus der ersten Gleichung: 6 + y = 10 → y = 4<br>Probe: 6 − 4 = 2 ✓" },
+        { t: "num", q: "2x + y = 7 und x = 2. Wie groß ist y?", a: 3, sol: "Einsetzungsverfahren: x ist schon bekannt (x = 2), also einfach in die andere Gleichung einsetzen.<br>1. 2 · 2 + y = 7 → 4 + y = 7<br>2. 4 abziehen: y = <b>3</b><br>Probe: 2 · 2 + 3 = 7 ✓" }] },
       { id: "statistik", name: "Beschreibende Statistik", future: true, q: [
-        { t: "num", q: "Mittelwert von 2, 4, 6, 8 und 15?", a: 7, sol: "(2 + 4 + 6 + 8 + 15) / 5 = 35 / 5 = 7" },
-        { t: "num", q: "Median von 3, 9, 1, 7, 5?", a: 5, sol: "Sortieren: 1, 3, 5, 7, 9 → der mittlere Wert ist 5." }] },
+        { t: "num", q: "Mittelwert von 2, 4, 6, 8 und 15?", a: 7, sol: "Mittelwert = Summe aller Werte geteilt durch ihre Anzahl.<br>1. Summe: 2 + 4 + 6 + 8 + 15 = 35<br>2. Anzahl: 5 Werte<br>3. 35 : 5 = <b>7</b><br>Auffällig: Der Ausreißer 15 zieht den Mittelwert nach oben (der Median wäre 6)." },
+        { t: "num", q: "Median von 3, 9, 1, 7, 5?", a: 5, sol: "Der Median ist der Wert in der Mitte, wenn man alle Werte der Größe nach ordnet.<br>1. Sortieren: 1, 3, 5, 7, 9<br>2. 5 Werte: Der 3. steht genau in der Mitte (2 davor, 2 danach) → <b>5</b>" }] },
       { id: "logik", name: "Logik und Mengen", future: true, q: [
-        { t: "mc", q: "A = {1, 2, 3}, B = {2, 3, 4}. Was ist A ∩ B (Schnittmenge)?", a: 0, opts: ["{2, 3}", "{1, 2, 3, 4}", "{1, 4}", "{1}"], sol: "Die Schnittmenge enthält die Elemente, die in beiden Mengen vorkommen." },
-        { t: "mc", q: "Wann ist die Aussage „A und B“ (A ∧ B) wahr?", a: 0, opts: ["Nur wenn A und B beide wahr sind", "Wenn mindestens eine wahr ist", "Wenn genau eine wahr ist", "Wenn beide falsch sind"], sol: "Die Und-Verknüpfung ist nur wahr, wenn beide Teilaussagen wahr sind." }] },
+        { t: "mc", q: "A = {1, 2, 3}, B = {2, 3, 4}. Was ist A ∩ B (Schnittmenge)?", a: 0, opts: ["{2, 3}", "{1, 2, 3, 4}", "{1, 4}", "{1}"], sol: "Die Schnittmenge A ∩ B enthält nur die Elemente, die in <b>beiden</b> Mengen vorkommen.<br>Prüfen: 1 nur in A, 2 in beiden ✓, 3 in beiden ✓, 4 nur in B.<br>Also A ∩ B = <b>{2, 3}</b><br>{1, 2, 3, 4} wäre die Vereinigung A ∪ B (in A oder B)." },
+        { t: "mc", q: "Wann ist die Aussage „A und B“ (A ∧ B) wahr?", a: 0, opts: ["Nur wenn A und B beide wahr sind", "Wenn mindestens eine wahr ist", "Wenn genau eine wahr ist", "Wenn beide falsch sind"], sol: "„A und B“ (A ∧ B) ist nur wahr, wenn <b>beide</b> Teilaussagen wahr sind. Ist auch nur eine falsch, ist das Ganze falsch.<br>Beispiel: „Es regnet und es ist kalt“ stimmt nur, wenn beides zutrifft.<br>„Mindestens eine wahr“ beschreibt dagegen das Oder (A ∨ B)." }] },
     ],
   };
 
