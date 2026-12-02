@@ -645,13 +645,13 @@
   function feedback(res, ex) {
     const fb = document.getElementById("fb");
     if (res.invalid) { fb.className = "fb note"; fb.innerHTML = `<p>${esc(res.msg)}</p>`; return; }
-    const placement = session.kind === "placement" || session.kind === "exam";
+    const placement = session.kind === "placement";
     if (res.ok) {
       fb.className = "fb good";
-      fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${res.html || ""}${placement ? "" : `<details><summary>${ex.t === "sql" ? "Musterlösung ansehen" : "Lösungsweg ansehen"}</summary><div class="sol">${ex.t === "sql" ? answerText(ex) : ""}${ex.sol}</div></details>`}`;
+      fb.innerHTML = `<p class="fbh">${icon("check")}Richtig</p>${res.html || ""}${!ex.sol ? "" : `<details><summary>${ex.t === "sql" ? "Musterlösung ansehen" : "Lösungsweg ansehen"}</summary><div class="sol">${ex.t === "sql" ? answerText(ex) : ""}${ex.sol}</div></details>`}`;
     } else {
       fb.className = res.idk ? "fb idk" : "fb bad";
-      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}${res.html || ""}${ex.t === "sql" || ex.t === "order" ? `<p><b>${ex.t === "sql" ? "Musterlösung" : "Richtig ist"}:</b></p>${answerText(ex)}` : `<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>`}${res.expHtml || ""}${placement ? "" : `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>`}`;
+      fb.innerHTML = `<p class="fbh">${res.idk ? "Kein Problem, so geht es:" : icon("x") + "Nicht ganz"}</p>${res.msg ? `<p>${esc(res.msg)}</p>` : ""}${res.html || ""}${ex.t === "sql" || ex.t === "order" ? `<p><b>${ex.t === "sql" ? "Musterlösung" : "Richtig ist"}:</b></p>${answerText(ex)}` : `<p>Richtig ist: <b class="ansv">${answerText(ex)}</b></p>`}${res.expHtml || ""}${ex.sol ? `<div class="sol"><p class="solh">So geht's</p>${ex.sol}</div>` : ""}${placement && session.kind === "placement" ? `<p class="muted small">Die passende Lektion schlägt dir die App nach dem Test vor.</p>` : ""}`;
     }
   }
 

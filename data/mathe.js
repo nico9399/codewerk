@@ -43,14 +43,14 @@
       while (b === d) [c, d] = rf([2, 3, 4, 5, 6, 8, 9, 10]);
       const k = lcm(b, d), A = a * (k / b), C = c * (k / d);
       return { t: "frac", simplest: true, q: `${F(a, b)} + ${F(c, d)} = ?`, a: simp(A + C, k),
-        sol: `Hauptnenner (kgV von ${b} und ${d}) ist ${k}.<br>${F(A, k)} + ${F(C, k)} = ${F(A + C, k)}` + (gcd(A + C, k) > 1 ? ` = ${FS(A + C, k)}` : "") };
+        sol: `1. Gemeinsamen Nenner finden: die kleinste Zahl, in der ${b} und ${d} aufgehen (kgV) = ${k}.<br>2. Beide Brüche erweitern (Zähler und Nenner mit derselben Zahl malnehmen):<br>${[[a, b, A], [c, d, C]].map(([z, n, Z]) => (k === n ? `${F(z, n)} hat schon den Nenner ${k}` : `${F(z, n)} mit ${k / n} erweitern = ${F(Z, k)}`)).join(", ")}<br>3. Zähler addieren, Nenner bleibt: ${F(A, k)} + ${F(C, k)} = ${F(A + C, k)}` + (gcd(A + C, k) > 1 ? `<br>4. Kürzen (oben und unten durch ${gcd(A + C, k)} teilen): ${FS(A + C, k)}` : "") };
     },
     fracSub() {
       let [a, b] = rf([2, 3, 4, 5, 6, 8]), [c, d] = rf([3, 4, 5, 6, 8, 10, 12]);
       while (b === d) [c, d] = rf([3, 4, 5, 6, 8, 10, 12]);
       const k = lcm(b, d), A = a * (k / b), C = c * (k / d);
       return { t: "frac", simplest: true, q: `${F(a, b)} − ${F(c, d)} = ?`, a: simp(A - C, k),
-        sol: `Hauptnenner ist ${k}.<br>${F(A, k)} − ${F(C, k)} = ${F(m(A - C), k)}` + (gcd(A - C, k) > 1 ? ` = ${FS(A - C, k)}` : "") + (A - C < 0 ? `<br>Das Ergebnis ist negativ. Eingabe mit Minus davor: ${ftxt(A - C, k)}` : "") };
+        sol: `1. Gemeinsamen Nenner finden (kgV von ${b} und ${d}) = ${k}.<br>2. Erweitern: ${[[a, b, A], [c, d, C]].map(([z, n, Z]) => (k === n ? `${F(z, n)} hat schon den Nenner ${k}` : `${F(z, n)} mit ${k / n} erweitern = ${F(Z, k)}`)).join(", ")}<br>3. Zähler subtrahieren, Nenner bleibt: ${F(A, k)} − ${F(C, k)} = ${F(m(A - C), k)}` + (gcd(A - C, k) > 1 ? `<br>4. Kürzen (durch ${gcd(A - C, k)} teilen): ${FS(A - C, k)}` : "") + (A - C < 0 ? `<br>Das Ergebnis ist negativ. Eingabe mit Minus davor: ${ftxt(A - C, k)}` : "") };
     },
     wholeMinusFrac() {
       const w = R(1, 4); const [a, b] = rf([3, 4, 5, 8]);
@@ -70,7 +70,7 @@
     fracDiv() {
       const [a, b] = rf(), [c, d] = rf();
       return { t: "frac", simplest: true, q: `${F(a, b)} : ${F(c, d)} = ?`, a: simp(a * d, b * c),
-        sol: `Durch einen Bruch teilen = mit dem Kehrwert malnehmen:<br>${F(a, b)} · ${F(d, c)} = ${F(a * d, b * c)}` + (gcd(a * d, b * c) > 1 ? ` = ${FS(a * d, b * c)}` : "") };
+        sol: `Regel: Durch einen Bruch teilt man, indem man mit seinem <b>Kehrwert</b> malnimmt. Kehrwert heißt: Zähler und Nenner tauschen, aus ${F(c, d)} wird ${F(d, c)}.<br>${F(a, b)} : ${F(c, d)} = ${F(a, b)} · ${F(d, c)}<br>Dann Zähler mal Zähler und Nenner mal Nenner: ${F(a * d, b * c)}` + (gcd(a * d, b * c) > 1 ? `<br>Kürzen (durch ${gcd(a * d, b * c)} teilen): ${FS(a * d, b * c)}` : "") };
     },
     fracOf() {
       const [a, b] = rf([3, 4, 5, 6, 8, 10]); const k = R(2, 15) * b;
@@ -99,7 +99,7 @@
     powLawDiv() {
       const a = R(5, 12), b = R(2, 9), v = pick(["x", "a", "y"]);
       return { t: "num", q: `${F(v + sup(a), v + sup(b))} = ${v}<sup>?</sup>`, a: a - b,
-        sol: `Gleiche Basis dividieren: Exponenten subtrahieren. ${a} − ${b} = ${m(a - b)}` };
+        sol: `Regel: Teilt man Potenzen mit gleicher Basis, zieht man die Exponenten ab.<br>Exponent: ${a} − ${b} = <b>${m(a - b)}</b>${a - b < 0 ? `<br>Ein negativer Exponent bedeutet Kehrwert: ${v}<sup>${m(a - b)}</sup> = 1 / ${v}${b - a === 1 ? "" : `<sup>${b - a}</sup>`}` : ""}<br>Warum: Im Zähler stehen ${a} Faktoren ${v}, im Nenner ${b}. ${Math.min(a, b)} davon kürzen sich weg.` };
     },
     powLawPow() {
       const a = R(2, 6), b = R(2, 5), v = pick(["x", "a", "y"]);
@@ -326,14 +326,14 @@
       while (a === c) c = RNZ(-6, 9);
       const b = R(-15, 15), d = (a - c) * x + b;
       return { t: "num", q: `Löse: ${lin(a, b)} = ${lin(c, d)}`, a: x,
-        sol: `x-Glieder nach links, Zahlen nach rechts:<br>${lin(a - c, 0)} = ${m(d - b)}<br>x = ${m(d - b)} : ${m(a - c)} = ${m(x)}` };
+        sol: `Ziel: x allein auf eine Seite bringen. Was du auf einer Seite machst, machst du auch auf der anderen.<br>1. ${c < 0 ? `+ ${-c}x` : `− ${c}x`} auf beiden Seiten (x-Glieder nach links): ${lin(a - c, b)} = ${m(d)}<br>2. ${b < 0 ? `+ ${-b}` : `− ${b}`} auf beiden Seiten (Zahlen nach rechts): ${lin(a - c, 0)} = ${m(d - b)}<br>3. Durch ${m(a - c)} teilen: x = ${m(d - b)} : ${m(a - c)} = <b>${m(x)}</b><br>Probe: Setze ${m(x)} links und rechts ein, beide Seiten müssen gleich sein.` };
     },
     linBracket() {
       const x = R(-6, 9), k = RNZ(-4, 5), p = RNZ(-6, 6), c = RNZ(-5, 5);
       if (k === c) return G.linBracket();
       const d = k * (x + p) - c * x;
       return { t: "num", q: `Löse: ${m(k)}(${lin(1, p)}) = ${lin(c, d)}`, a: x,
-        sol: `Klammer auflösen: ${lin(k, k * p)} = ${lin(c, d)}<br>Umstellen: ${lin(k - c, 0)} = ${m(d - k * p)}<br>x = ${m(x)}` };
+        sol: `1. Klammer auflösen: Die Zahl vor der Klammer mit jedem Glied in der Klammer malnehmen: ${lin(k, k * p)} = ${lin(c, d)}<br>2. x-Glieder nach links, Zahlen nach rechts: ${lin(k - c, 0)} = ${m(d - k * p)}<br>3. Durch ${m(k - c)} teilen: x = <b>${m(x)}</b>` };
     },
     linFrac() {
       let a = R(2, 9), b = R(-9, 9), c = R(-9, 15);
