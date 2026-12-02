@@ -89,7 +89,8 @@
     const X = (x) => L + (x / o.xmax) * (W - L - Rm), Y = (y) => H - B - (y / o.ymax) * (H - T - B);
     const f = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",").replace("-", "−");
     const pts = (p) => p.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");
-    let s = `<svg class="econ" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria || "Diagramm"}">`;
+    const cid = "cc" + (U._cc = (U._cc || 0) + 1);
+    let s = `<svg class="econ" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria || "Diagramm"}"><clipPath id="${cid}"><rect x="${L}" y="${T - 2}" width="${W - L - Rm + 2}" height="${H - T - B + 2}"/></clipPath>`;
     for (const a of o.areas || []) {
       s += `<polygon class="ar ${a.cls || "a1"}" points="${pts(a.pts)}"/>`;
       if (a.label && a.at) s += `<text class="al" x="${X(a.at[0])}" y="${Y(a.at[1])}">${a.label}</text>`;
@@ -99,7 +100,7 @@
     for (const h of o.hlines || []) s += `<line class="hl ${h.cls || ""}" x1="${L}" x2="${W - Rm}" y1="${Y(h.y)}" y2="${Y(h.y)}"/><text class="tk" x="${L - 4}" y="${Y(h.y) + 4}" text-anchor="end">${h.tick != null ? h.tick : f(h.y)}</text>` + (h.label ? `<text class="ll ${h.cls || ""}" x="${W - Rm}" y="${Y(h.y) - 5}" text-anchor="end">${h.label}</text>` : "");
     for (const v of o.vlines || []) s += `<line class="hl ${v.cls || ""}" y1="${T}" y2="${H - B}" x1="${X(v.x)}" x2="${X(v.x)}"/><text class="tk" x="${X(v.x)}" y="${H - B + 14}" text-anchor="middle">${v.tick != null ? v.tick : f(v.x)}</text>` + (v.label ? `<text class="ll ${v.cls || ""}" x="${X(v.x) + 4}" y="${T + 8}">${v.label}</text>` : "");
     for (const l of o.lines || []) {
-      s += `<polyline class="ln ${l.cls || "d"}${l.dash ? " dash" : ""}" points="${pts(l.pts)}"/>`;
+      s += `<polyline class="ln ${l.cls || "d"}${l.dash ? " dash" : ""}" clip-path="url(#${cid})" points="${pts(l.pts)}"/>`;
       if (l.label) { const [lx, ly] = l.at || l.pts[l.pts.length - 1]; s += `<text class="ll ${l.cls || "d"}" x="${X(lx) + (l.dx || 4)}" y="${Y(ly) + (l.dy || 0)}">${l.label}</text>`; }
     }
     for (const p of o.points || []) {

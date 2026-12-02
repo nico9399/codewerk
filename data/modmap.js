@@ -17,6 +17,10 @@
     v4: "31001 · Einheit 6 (VWL II: Makroökonomik)", v5: "31001 · Einheit 6 (VWL II: Makroökonomik); 31121 · Einheit 2 (Makroökonomik)",
     v6: "31001 · Einheit 7 (VWL III: Wirtschaftspolitik); 31121 · Einheit 2 (Geldpolitik)",
     v7: "31121 · Einheit 1 (Mikroökonomik) und Einheit 2 (Makroökonomik)",
+    b1: "31001 · Einheiten 1 und 2 (BWL: Grundlagen und Leistungsprozess); 31031 · Einheiten 3 und 4 (Produktion, Marketing)",
+    b2: "31001 · Einheiten 3 und 4 (Investition und Finanzierung, Rechnungswesen)",
+    b3: "31031 · Einheiten 1 und 2 (Kosten- und Leistungsrechnung)",
+    b4: "31031 · Einheit 3 (Produktion und Logistik) und Einheit 4 (Marketing)",
     d1: "63017 (SQL)", d2: "63017 (ER-Modell, Normalisierung) · 31071 · Einheit 6", d3: "63017 (relationale Algebra)",
   };
   const LESSON = {
@@ -34,6 +38,7 @@
   const NOTE = {
     "31101": "31101 hat zwei Teile: Wirtschaftsmathematik und Statistik.",
     "31001": "31001 hat einen BWL-Teil (Einheiten 1–4) und einen VWL-Teil (Einheiten 5–7: VWL I bis III).",
+    "31031": "31031 hat vier Einheiten: Kosten- und Leistungsrechnung (1 und 2), Produktion und Logistik (3), Marketing (4).",
     "31121": "31121 besteht aus zwei Einheiten: 1 Mikroökonomik, 2 Makroökonomik. Es ist deutlich mathematischer als der VWL-Teil von 31001.",
   };
   window.CW_MODINFO = function (mod) {
