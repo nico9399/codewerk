@@ -349,6 +349,7 @@
         ${(() => { const rd = revDue(), nx = revNext(); return `<button class="card row" data-act="review" ${rd.length ? "" : "disabled"}>${icon("cal", "tint")}<span class="grow"><b>Wiederholung</b><span class="muted small block">${rd.length ? `${Math.min(rd.length, REV_MAX)} fällige Themen, je 2 Aufgaben mit neuen Zahlen` : nx ? `Nächste Wiederholung am ${fmtDate(nx)}` : "Geschaffte Lektionen kommen nach 1, 3, 7, 21 und 60 Tagen wieder"}</span></span>${icon("chev", "chev")}</button>`; })()}
         <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
         ${(() => { const cs = cardStats(); return `<button class="card row" data-act="cards">${icon("book", "tint")}<span class="grow"><b>Karteikarten</b><span class="muted small block">${cs.due.length} fällig · ${cs.newLeft ? Math.min(cs.newLeft, cs.fresh0.length) + " neue heute" : "Neue Karten morgen wieder"} · ${cs.known}/${cs.cards.length} sicher</span></span>${icon("chev", "chev")}</button><button class="link" data-act="cardsManage">Eigene Karten verwalten</button>`; })()}
+        ${(() => { const es = enStats(), n0 = es.due.length + Math.min(es.newLeft, es.fresh0.length); return `<button class="card row" data-act="cardsEn">${icon("book", "tint")}<span class="grow"><b>Englische Fachbegriffe</b><span class="muted small block">${n0 ? `${es.due.length} fällig · ${Math.min(es.newLeft, es.fresh0.length)} neu` : "Heute erledigt"} · ${es.all.length} Begriffe</span></span>${icon("chev", "chev")}</button>`; })()}
         ${(() => { const w = weakList(); return `<button class="card row" data-act="weak" ${w.length ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Schwächen-Training</b><span class="muted small block">${w.length ? `${[...new Set(w.map((x) => x.lesson.title))].length} Themen mit unter 65 % richtig` : "Wird aktiv, sobald die App Schwächen erkennt"}</span></span>${icon("chev", "chev")}</button>`; })()}
         <button class="card row" data-act="mistakes" ${S.mist.length ? "" : "disabled"}>${icon("redo", "tint")}<span class="grow"><b>Fehlertrainer</b><span class="muted small block">${S.mist.length ? `${S.mist.length} ${S.mist.length === 1 ? "Aufgabe" : "Aufgaben"}. Richtig gelöst verschwinden sie.` : "Keine offenen Fehler"}</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="promptlab">${icon("spark", "tint")}<span class="grow"><b>Prompt-Werkstatt</b><span class="muted small block">Prompts schreiben und auf die 5 Bausteine prüfen</span></span>${icon("chev", "chev")}</button>
@@ -1012,7 +1013,8 @@
   // ---------- Karteikarten ----------
   const SRS = [1, 1, 3, 7, 14, 30, 60];
   function allCards() {
-    const g = (window.CW_GLOSSAR || []).map(([area, f, b]) => ({ key: "g:" + f, f, b, area }));
+    const EN = window.CW_EN || {};
+    const g = (window.CW_GLOSSAR || []).map(([area, f, b]) => ({ key: "g:" + f, f, b, area, en: EN[f] }));
     const own = (S.ownCards || []).map((c) => ({ key: "o:" + c.id, f: c.f, b: c.b, area: "eigene" }));
     return own.concat(g);
   }
@@ -1031,15 +1033,33 @@
     session = { kind: "cards", title: "Karteikarten", items, i: 0, flipped: false, right: 0, phase: "card" };
     document.body.classList.add("in-session"); $tab.hidden = true; renderSession();
   }
+  function enCards() {
+    const EN = window.CW_EN || {}, area = {}, def = {};
+    for (const [a0, f, b] of window.CW_GLOSSAR || []) { area[f] = a0; def[f] = b; }
+    return Object.entries(EN).map(([de, en]) => ({ key: "e:" + de, f: en, b: de, def: def[de] || "", area: area[de] || "", enDeck: true }));
+  }
+  function enStats() {
+    const t = today(); S.cards = S.cards || {};
+    const all = enCards(), due = all.filter((c) => S.cards[c.key] && S.cards[c.key].due <= t), fresh0 = all.filter((c) => !S.cards[c.key]);
+    const newToday = S.newDayEn && S.newDayEn.d === t ? S.newDayEn.n : 0;
+    return { all, due, fresh0, newLeft: Math.max(0, 10 - newToday) };
+  }
+  function startCardsEn() {
+    const cs = enStats();
+    const items = shuffle(cs.due).slice(0, 30).concat(shuffle(cs.fresh0).slice(0, cs.newLeft));
+    if (!items.length) return toast("Heute sind keine englischen Karten mehr fällig.");
+    session = { kind: "cards", title: "Englische Fachbegriffe", items, i: 0, flipped: false, right: 0, phase: "card" };
+    document.body.classList.add("in-session"); $tab.hidden = true; renderSession();
+  }
   function renderCard() {
     const s = session;
     if (s.phase === "end") {
       return show(`<section class="endcard"><div class="score" aria-hidden="true"><span>${s.right}</span><small>/${s.items.length}</small></div><h2 class="ptitle" tabindex="-1">Karten fertig</h2><p>${s.right} gewusst. Was du nicht wusstest, kommt morgen wieder.</p></section><button class="btn ghost" data-act="quitNow">Fertig</button>`, ".ptitle");
     }
     const c = s.items[s.i];
-    const areaName = c.area === "eigene" ? "Eigene Karte" : (areaById(c.area) || {}).short || "";
+    const areaName = c.enDeck ? "Englisch → Deutsch" + ((areaById(c.area) || {}).short ? " · " + areaById(c.area).short : "") : c.area === "eigene" ? "Eigene Karte" : (areaById(c.area) || {}).short || "";
     show(`<header class="shead"><button class="iconbtn" data-act="quitNow" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(s.i / s.items.length, "Fortschritt Karten")}</div><span class="muted small">${s.i + 1}/${s.items.length}</span></header>
-      <section class="card flash${s.flipped ? " flipped" : ""}"><p class="eyebrow dark">${esc(areaName)}${S.cards && S.cards[c.key] ? "" : " · neu"}</p><h2 class="fq" tabindex="-1">${esc(c.f)}</h2>${s.flipped ? `<p class="fb2">${esc(c.b)}</p>` : `<p class="muted small">Überlege dir die Antwort, dann umdrehen.</p>`}</section>
+      <section class="card flash${s.flipped ? " flipped" : ""}"><p class="eyebrow dark">${esc(areaName)}${S.cards && S.cards[c.key] ? "" : " · neu"}</p><h2 class="fq" tabindex="-1"${c.enDeck ? ' lang="en"' : ""}>${esc(c.f)}</h2>${s.flipped ? `<p class="fb2">${esc(c.b)}</p>${c.enDeck && c.def ? `<p class="muted small">${esc(c.def)}</p>` : ""}${!c.enDeck && c.en ? `<p class="muted small" lang="en">Englisch: ${esc(c.en)}</p>` : ""}` : `<p class="muted small">${c.enDeck ? "Wie heißt der Begriff auf Deutsch? Überlege, dann umdrehen." : "Überlege dir die Antwort, dann umdrehen."}</p>`}</section>
       ${s.flipped ? `<div class="row2"><button class="btn ghost" data-act="cardNo">Nicht gewusst</button><button class="btn good" data-act="cardYes">Gewusst</button></div>` : `<button class="btn" data-act="cardFlip">Umdrehen</button>`}`, ".fq");
   }
   function gradeCard(ok) {
@@ -1049,7 +1069,7 @@
     st.box = ok ? Math.min(SRS.length - 1, st.box + 1) : 0;
     st.due = isoAdd(t, ok ? SRS[st.box] : 1);
     S.cards[c.key] = st;
-    if (isNew) { if (!S.newDay || S.newDay.d !== t) S.newDay = { d: t, n: 0 }; S.newDay.n++; }
+    if (isNew) { const nk = c.enDeck ? "newDayEn" : "newDay"; if (!S[nk] || S[nk].d !== t) S[nk] = { d: t, n: 0 }; S[nk].n++; }
     if (ok) s.right++;
     logAnswer(ok); markDay(); save();
     s.flipped = false;
@@ -1135,12 +1155,13 @@
   // ---------- Glossar ----------
   let glossQ = "", glossArea = "";
   function viewGlossar() {
-    const list = (window.CW_GLOSSAR || []).filter(([a, f, b]) => (!glossArea || a === glossArea) && (!glossQ || (f + " " + b).toLowerCase().includes(glossQ.toLowerCase())));
+    const EN = window.CW_EN || {};
+    const list = (window.CW_GLOSSAR || []).filter(([a, f, b]) => (!glossArea || a === glossArea) && (!glossQ || (f + " " + b + " " + (EN[f] || "")).toLowerCase().includes(glossQ.toLowerCase())));
     show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Glossar</h2></header>
-      <label for="gq" class="sr-only">Begriff suchen</label><input id="gq" class="tinput search" type="search" placeholder="Begriff suchen …" value="${esc(glossQ)}">
+      <label for="gq" class="sr-only">Begriff suchen</label><input id="gq" class="tinput search" type="search" placeholder="Begriff suchen (auch Englisch) …" value="${esc(glossQ)}">
       <div class="areas"><button class="achip${!glossArea ? " on" : ""}" data-act="glossArea" data-id="">Alle</button>${AREAS.map((a) => `<button class="achip${glossArea === a.id ? " on" : ""}" data-act="glossArea" data-id="${a.id}">${a.short}</button>`).join("")}</div>
       <p class="muted small">${list.length} Begriffe. Alle Begriffe sind auch Karteikarten.</p>
-      <dl class="card gloss" id="glossList">${list.map(([a, f, b]) => `<dt>${esc(f)} <span class="tag">${(areaById(a) || {}).short || ""}</span></dt><dd>${esc(b)}</dd>`).join("") || "<dt>Nichts gefunden</dt>"}</dl>`);
+      <dl class="card gloss" id="glossList">${list.map(([a, f, b]) => `<dt>${esc(f)} <span class="tag">${(areaById(a) || {}).short || ""}</span></dt><dd>${esc(b)}${EN[f] ? `<span class="muted small block" lang="en">EN: ${esc(EN[f])}</span>` : ""}</dd>`).join("") || "<dt>Nichts gefunden</dt>"}</dl>`);
     const q = document.getElementById("gq");
     q.addEventListener("input", () => { glossQ = q.value; const pos = q.selectionStart; viewGlossar(); const q2 = document.getElementById("gq"); q2.focus(); q2.setSelectionRange(pos, pos); });
   }
@@ -1213,6 +1234,7 @@
       case "kbegin": session.phase = "ex"; session.deadline = Date.now() + KLAUS.find((x) => x.id === session.klausurId).min * 60000; renderSession(); kTick(); break;
       case "weak": startWeak(); break;
       case "review": startReview(); break;
+      case "cardsEn": startCardsEn(); break;
       case "area": pathArea = id; setTab("path"); break;
       case "pathArea": pathArea = id; viewPath(); break;
       case "ordPick": case "ordBack": {
