@@ -12,6 +12,11 @@
     t1: "65001 (Daten und Codierung)", t2: "65001 (Schaltnetze, Schaltwerke)", t3: "65001 (Rechner, Netze, Algorithmusbegriff)",
     a1: "61411 (Diskrete Mathematik)", a2: "61411 (Graphen)", a3: "61411 (Numerik und Optimierung)",
     s1: "63017 (Sicherheit im Internet I)", s2: "65002 (Kryptographie) · 63017", s3: "63017 (Sicherheit im Internet I)",
+    v1: "31001 · Einheit 5 (VWL I: Grundbegriffe & Mikroökonomik)", v2: "31001 · Einheit 5 (VWL I: Mikroökonomik); 31121 · Einheit 1 (Mikroökonomik)",
+    v3: "31001 · Einheit 5 (VWL I: Mikroökonomik); 31121 · Einheit 1 (Monopol, Informationsasymmetrien)",
+    v4: "31001 · Einheit 6 (VWL II: Makroökonomik)", v5: "31001 · Einheit 6 (VWL II: Makroökonomik); 31121 · Einheit 2 (Makroökonomik)",
+    v6: "31001 · Einheit 7 (VWL III: Wirtschaftspolitik); 31121 · Einheit 2 (Geldpolitik)",
+    v7: "31121 · Einheit 1 (Mikroökonomik) und Einheit 2 (Makroökonomik)",
     d1: "63017 (SQL)", d2: "63017 (ER-Modell, Normalisierung) · 31071 · Einheit 6", d3: "63017 (relationale Algebra)",
   };
   const LESSON = {
@@ -28,6 +33,8 @@
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const NOTE = {
     "31101": "31101 hat zwei Teile: Wirtschaftsmathematik und Statistik.",
+    "31001": "31001 hat einen BWL-Teil (Einheiten 1–4) und einen VWL-Teil (Einheiten 5–7: VWL I bis III).",
+    "31121": "31121 besteht aus zwei Einheiten: 1 Mikroökonomik, 2 Makroökonomik. Es ist deutlich mathematischer als der VWL-Teil von 31001.",
   };
   window.CW_MODINFO = function (mod) {
     const mods = (window.CW_STUDY && window.CW_STUDY.modules) || [];
@@ -43,7 +50,7 @@
       const name = info ? info.name.replace(/\s*\(.*\)$/, "") : "";
       if (seen.has(h.code) && !part) return;
       seen.add(h.code);
-      rows.push(`<li><b>Modul ${h.code}</b>${name ? ` „${esc(name)}“` : ""}${info ? ` <span class="muted">· ${info.sem}. Semester · ${info.ects} ECTS</span>` : ""}${part ? `<br>Passender Teil: ${esc(part.replace(/^Einheit/, "Einheit").replace(/^und /, ""))}` : basis ? "<br>Passender Teil: Schulstoff, den das Modul voraussetzt" : "<br>Passender Teil: Inhalte aus diesem Modul"}${NOTE[h.code] && /Statistik/.test(mod) ? `<br><span class="muted">${NOTE[h.code]}</span>` : ""}</li>`);
+      rows.push(`<li><b>Modul ${h.code}</b>${name ? ` „${esc(name)}“` : ""}${info ? ` <span class="muted">· ${info.sem}. Semester · ${info.ects} ECTS</span>` : ""}${part ? `<br>Passender Teil: ${esc(part.replace(/^Einheit/, "Einheit").replace(/^und /, ""))}` : basis ? "<br>Passender Teil: Schulstoff, den das Modul voraussetzt" : "<br>Passender Teil: Inhalte aus diesem Modul"}${NOTE[h.code] && (h.code !== "31101" || /Statistik/.test(mod)) ? `<br><span class="muted">${NOTE[h.code]}</span>` : ""}</li>`);
     });
     const codes = [...seen];
     const cl = codes.map((c) => `Modul&nbsp;${c}`).join(", ");
