@@ -274,7 +274,8 @@
         `Regel: Nur gleichartige Glieder darf man zusammenfassen, also x mit x und y mit y. (Wie Äpfel und Birnen: 3 Äpfel + 2 Birnen bleiben 3 Äpfel + 2 Birnen.)<br>1. x-Glieder sammeln: ${m(a)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${m(X)} → ${poly([[X, "x"]]) || "0"}<br>2. y-Glieder sammeln: ${m(b)} ${d < 0 ? "−" : "+"} ${Math.abs(d)} = ${m(Y)} → ${poly([[Y, "y"]]) || "0"}<br>Ergebnis: <b>${right}</b>. x und y lassen sich nicht weiter zusammenfassen.`);
     },
     expand() {
-      const k = RNZ(-5, 6), a = RNZ(-5, 6), b = RNZ(-9, 9);
+      let k = RNZ(-5, 6); if (k === 1) k = 2;
+      const a = RNZ(-5, 6), b = RNZ(-9, 9);
       const right = lin(k * a, k * b);
       const wrong = [lin(k * a, b), lin(a + k, k * b), lin(k * a, -k * b)];
       return mcUnique(`Multipliziere aus: ${m(k)}(${lin(a, b)})`, right, wrong,
@@ -306,7 +307,7 @@
         `2. binomische Formel: (a − b)² = a² − 2ab + b²<br>Hier ist a = x und b = ${a}.<br>(x − ${a})² = x² − 2 · x · ${a} + ${a}² = <b>${poly([[1, "x²"], [-2 * a, "x"], [a * a, ""]])}</b><br>Häufiger Fehler: Das mittlere Glied −${2 * a}x vergessen.`);
       return mcUnique(`(x + ${a})(x − ${a}) = ?`, poly([[1, "x²"], [-(a * a), ""]]),
         [poly([[1, "x²"], [a * a, ""]]), poly([[1, "x²"], [-2 * a, "x"], [-(a * a), ""]]), poly([[1, "x²"], [-2 * a, ""]])],
-        `3. binomische Formel: (a + b)(a − b) = a² − b²<br>Hier ist a = x und b = ${a}: x² − ${a}² = <b>x² − ${a * a}</b><br>Warum: Ausmultipliziert ergibt sich x² − ${a}x + ${a}x − ${a * a}, die mittleren Glieder heben sich auf.`);
+        `3. binomische Formel: (a + b)(a − b) = a² − b²<br>Hier ist a = x und b = ${a}: x² − ${a}² = <b>x² − ${a * a}</b><br>Warum: Ausmultipliziert ergibt sich x² − ${a === 1 ? "" : a}x + ${a === 1 ? "" : a}x − ${a * a}, die mittleren Glieder heben sich auf.`);
     },
     termValue() {
       const a = RNZ(-4, 5), b = RNZ(-6, 6), c = R(-9, 9), x = RNZ(-4, 4);
@@ -327,7 +328,7 @@
       while (a === c) c = RNZ(-6, 9);
       const b = R(-15, 15), d = (a - c) * x + b;
       return { t: "num", q: `Löse: ${lin(a, b)} = ${lin(c, d)}`, a: x,
-        sol: `Ziel: x allein auf eine Seite bringen. Was du auf einer Seite machst, machst du auch auf der anderen.<br>1. ${c < 0 ? `+ ${-c}x` : `− ${c}x`} auf beiden Seiten (x-Glieder nach links): ${lin(a - c, b)} = ${m(d)}<br>2. ${b < 0 ? `+ ${-b}` : `− ${b}`} auf beiden Seiten (Zahlen nach rechts): ${lin(a - c, 0)} = ${m(d - b)}<br>3. Durch ${m(a - c)} teilen: x = ${m(d - b)} : ${m(a - c)} = <b>${m(x)}</b><br>Probe: Setze ${m(x)} links und rechts ein, beide Seiten müssen gleich sein.` };
+        sol: `Ziel: x allein auf eine Seite bringen. Was du auf einer Seite machst, machst du auch auf der anderen.<br>1. ${c < 0 ? `+ ${-c === 1 ? "" : -c}x` : `− ${c === 1 ? "" : c}x`} auf beiden Seiten (x-Glieder nach links): ${lin(a - c, b)} = ${m(d)}<br>2. ${b < 0 ? `+ ${-b}` : `− ${b}`} auf beiden Seiten (Zahlen nach rechts): ${lin(a - c, 0)} = ${m(d - b)}<br>3. Durch ${m(a - c)} teilen: x = ${m(d - b)} : ${m(a - c)} = <b>${m(x)}</b><br>Probe: Setze ${m(x)} links und rechts ein, beide Seiten müssen gleich sein.` };
     },
     linBracket() {
       const x = R(-6, 9), k = RNZ(-4, 5), p = RNZ(-6, 6), c = RNZ(-5, 5);

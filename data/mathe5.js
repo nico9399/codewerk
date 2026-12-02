@@ -45,7 +45,7 @@
       if (t % u[1] !== 0) return G.orthoK();
       const y = t / u[1];
       return { t: "num", q: `Für welches a stehen ${vec(u)} und (${m(k)}, a) senkrecht aufeinander?`, a: y,
-        sol: `Regel: Zwei Vektoren stehen senkrecht, wenn ihr Skalarprodukt 0 ist.<br>Skalarprodukt: erste mal erste Komponente plus zweite mal zweite.<br>1. Ansetzen: ${pz(u[0])} · ${pz(k)} + ${pz(u[1])} · a = 0<br>2. Ausrechnen: ${m(w)} + ${pz(u[1])}a = 0 → ${m(u[1])}a = ${m(t)}<br>3. Durch ${m(u[1])} teilen: a = <b>${m(y)}</b>` };
+        sol: `Regel: Zwei Vektoren stehen senkrecht, wenn ihr Skalarprodukt 0 ist.<br>Skalarprodukt: erste mal erste Komponente plus zweite mal zweite.<br>1. Ansetzen: ${pz(u[0])} · ${pz(k)} + ${pz(u[1])} · a = 0<br>2. Ausrechnen: ${m(w)} ${u[1] < 0 ? "−" : "+"} ${Math.abs(u[1]) === 1 ? "" : Math.abs(u[1])}a = 0 → ${u[1] === 1 ? "" : u[1] === -1 ? "−" : m(u[1])}a = ${m(t)}<br>3. ${Math.abs(u[1]) === 1 && u[1] === 1 ? "Fertig" : `Durch ${m(u[1])} teilen`}: a = <b>${m(y)}</b>` };
     },
     inv2() {
       for (;;) {
@@ -71,7 +71,7 @@
         if ((b * S) % (a + b) || a === b) continue;
         const x = (b * S) / (a + b), y = S - x;
         return { t: "num", q: `Minimiere die Kosten K(x, y) = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² unter der Nebenbedingung x + y = ${S}. Bei welchem x liegt das Minimum?`, a: x,
-          sol: `Lagrange-Verfahren: Die Nebenbedingung wird mit einem Hilfsfaktor λ an die Zielfunktion angehängt. Dann alle partiellen Ableitungen gleich 0 setzen.<br>1. Lagrange-Funktion: Λ = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² − λ(x + y − ${S})<br>2. Ableiten: ∂Λ/∂x = ${2 * a}x − λ = 0 und ∂Λ/∂y = ${2 * b}y − λ = 0<br>3. Beide sind gleich λ, also gleichsetzen: ${2 * a}x = ${2 * b}y → y = ${a === b ? "x" : `${F(a, b)}x`} (${a}x = ${b}y)<br>4. In die Nebenbedingung: x + y = ${S}. Aus ${a}x = ${b}y folgt: x und y teilen sich ${S} im Verhältnis ${b} : ${a}.<br>x = ${b} · ${S} / ${a + b} = <b>${x}</b>, y = ${y}<br>Probe: ${a} · ${x} = ${a * x} und ${b} · ${y} = ${b * y} ✓, ${x} + ${y} = ${S} ✓` };
+          sol: `Lagrange-Verfahren: Die Nebenbedingung wird mit einem Hilfsfaktor λ an die Zielfunktion angehängt. Dann alle partiellen Ableitungen gleich 0 setzen.<br>1. Lagrange-Funktion: Λ = ${a === 1 ? "" : a}x² + ${b === 1 ? "" : b}y² − λ(x + y − ${S})<br>2. Ableiten: ∂Λ/∂x = ${2 * a}x − λ = 0 und ∂Λ/∂y = ${2 * b}y − λ = 0<br>3. Beide sind gleich λ, also gleichsetzen: ${2 * a}x = ${2 * b}y → y = ${a === b ? "x" : `${F(a, b)}x`} (${a === 1 ? "" : a}x = ${b === 1 ? "" : b}y)<br>4. In die Nebenbedingung: x + y = ${S}. Aus ${a === 1 ? "" : a}x = ${b === 1 ? "" : b}y folgt: x und y teilen sich ${S} im Verhältnis ${b} : ${a}.<br>x = ${b} · ${S} / ${a + b} = <b>${x}</b>, y = ${y}<br>Probe: ${a} · ${x} = ${a * x} und ${b} · ${y} = ${b * y} ✓, ${x} + ${y} = ${S} ✓` };
       }
     },
     lpModel() {

@@ -15,7 +15,7 @@
       const ask = pick(["größere", "kleinere"]);
       const D = (p / 2) ** 2 - q;
       return { t: "num", q: `Löse ${poly([[1, "x²"], [p, "x"], [q, ""]])} = 0. Wie lautet die ${ask} Lösung?`, a: ask === "größere" ? big : small,
-        sol: `p-q-Formel für x² + px + q = 0: x = −p/2 ± √((p/2)² − q)<br>1. Ablesen: p = ${m(p)} (Zahl vor x), q = ${m(q)} (Zahl ohne x)<br>2. −p/2 = ${num(-p / 2)}<br>3. Unter der Wurzel: (${num(p / 2)})² − ${pz(q)} = ${num((p / 2) ** 2)} − ${pz(q)} = ${num(D)}, Wurzel = ${num(Math.sqrt(D))}<br>4. Beide Lösungen: ${num(-p / 2)} + ${num(Math.sqrt(D))} = ${m(big)} und ${num(-p / 2)} − ${num(Math.sqrt(D))} = ${m(small)}<br>Gefragt: ${ask} Lösung = <b>${m(ask === "größere" ? big : small)}</b><br>Probe mit Zerlegen: (x ${sgn(-r1).trim()})(x ${sgn(-r2).trim()}) = 0` };
+        sol: `p-q-Formel für x² + px + q = 0: x = −p/2 ± √((p/2)² − q)<br>1. Ablesen: p = ${m(p)} (Zahl vor x), q = ${m(q)} (Zahl ohne x)<br>2. −p/2 = ${num(-p / 2 + 0)}<br>3. Unter der Wurzel: (${num(p / 2 + 0)})² − ${pz(q)} = ${num((p / 2) ** 2)} − ${pz(q)} = ${num(D)}, Wurzel = ${num(Math.sqrt(D))}<br>4. Beide Lösungen: ${num(-p / 2 + 0)} + ${num(Math.sqrt(D))} = ${m(big)} und ${num(-p / 2 + 0)} − ${num(Math.sqrt(D))} = ${m(small)}<br>Gefragt: ${ask} Lösung = <b>${m(ask === "größere" ? big : small)}</b><br>Probe mit Zerlegen: (x ${sgn(-r1).trim()})(x ${sgn(-r2).trim()}) = 0` };
     },
     quadPure() {
       const a = pick([1, 2, 3, 4, 5]), k = R(2, 12), c = a * k * k;

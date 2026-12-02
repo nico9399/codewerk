@@ -891,10 +891,19 @@
     });
     tickTimer();
   }
+  function modPractice(id) {
+    if (!/^\d{5}$/.test(id)) return "";
+    const kl = KLAUS.find((k) => k.id === id);
+    const parts = [];
+    for (const ar of AREAS) for (const u of ar.units) if (u.mod && u.mod.includes(id)) parts.push(`${ar.short} › ${u.title}`);
+    if (!kl && !parts.length) return "";
+    return `<section class="card pad stack" aria-label="In Codewerk üben"><b>In Codewerk üben</b>${parts.length ? `<p class="small">Passende Teile im Lernpfad:</p><ul class="small modlist">${parts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${kl ? `<button class="btn" data-act="klausur" data-id="${kl.id}">${icon("target")}Probeklausur starten</button>` : ""}</section>`;
+  }
   function viewModuleEdit(id) {
     const x = STUDY.modules.find((m0) => m0.id === id), st = modState(id);
     show(`<header class="shead"><button class="iconbtn" data-act="modBack" aria-label="Zurück">${icon("back")}</button><div class="grow"></div></header>
       <h2 class="ptitle">${esc(modName(x))}</h2><p class="muted">${/^\d/.test(x.id) ? "Modul " + x.id + " · " : ""}${x.ects} ECTS · ${x.sem}. Semester laut Plan</p>
+      ${modPractice(x.id)}
       <form id="modForm" class="stack">
         ${x.editable ? `<div><label class="flabel" for="modName">Name des Wahlpflichtmoduls</label><input id="modName" class="tinput" type="text" value="${esc(st.name || "")}" placeholder="z. B. IT-Governance"></div>` : ""}
         <fieldset class="opts"><legend class="flabel">Status</legend>${STUDY.statuses.map(([v, l]) => `<label class="opt radio"><input type="radio" name="st" value="${v}" ${st.st === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</fieldset>
