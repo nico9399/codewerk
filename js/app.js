@@ -48,7 +48,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // ---------- Speicher ----------
-  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [], exams: {}, focus: "mathe", log: {}, mods: {}, dl: [], sessions: [], cards: {}, ownCards: [] });
+  const fresh = () => ({ v: 1, created: today(), place: null, les: {}, days: [], xp: 0, mist: [], exams: {}, focus: "mathe", log: {}, mods: {}, dl: [], sessions: [], cards: {}, ownCards: [], rev: {} });
   let S;
   function load() {
     try { const raw = localStorage.getItem(STORE_KEY); S = raw ? Object.assign(fresh(), JSON.parse(raw)) : fresh(); }
@@ -271,6 +271,8 @@
     const minToday = (S.sessions || []).filter((x) => x.d === today()).reduce((a, x) => a + x.min, 0);
     const ansToday = ((S.log || {})[today()] || {}).n || 0;
     if (plan[di]) rows.push(`<li>${icon("cal", "tint")}<span class="grow">Lernzeit heute <b>${minToday} von ${plan[di]} min</b>${ansToday ? ` · ${ansToday} Antworten` : ""}</span><button class="link sm" data-act="tab" data-tab="study">Timer</button></li>`);
+    const rd = revDue();
+    if (rd.length) rows.push(`<li>${icon("redo", "tint")}<span class="grow"><b>Wiederholen:</b> ${Math.min(rd.length, REV_MAX)} ${Math.min(rd.length, REV_MAX) === 1 ? "Thema" : "Themen"} fällig${rd.length > REV_MAX ? ` (insgesamt ${rd.length})` : ""}</span><button class="link sm" data-act="review">Los</button></li>`);
     const cs = cardStats(); const nCards = cs.due.length + Math.min(cs.newLeft, cs.fresh0.length);
     if (nCards) rows.push(`<li>${icon("book", "tint")}<span class="grow"><b>${nCards} Karteikarten</b> ${cs.due.length ? `(${cs.due.length} fällig)` : "neu"}</span><button class="link sm" data-act="cards">Los</button></li>`);
     const w = weakList();
@@ -344,6 +346,7 @@
     const doneL = allLessons().filter((l) => S.les[l.id]?.done);
     show(`${top("Üben")}
       <div class="stack">
+        ${(() => { const rd = revDue(), nx = revNext(); return `<button class="card row" data-act="review" ${rd.length ? "" : "disabled"}>${icon("cal", "tint")}<span class="grow"><b>Wiederholung</b><span class="muted small block">${rd.length ? `${Math.min(rd.length, REV_MAX)} fällige Themen, je 2 Aufgaben mit neuen Zahlen` : nx ? `Nächste Wiederholung am ${fmtDate(nx)}` : "Geschaffte Lektionen kommen nach 1, 3, 7, 21 und 60 Tagen wieder"}</span></span>${icon("chev", "chev")}</button>`; })()}
         <button class="card row" data-act="mixed" ${doneL.length ? "" : "disabled"}>${icon("mix", "tint")}<span class="grow"><b>Gemischtes Training</b><span class="muted small block">${doneL.length ? `10 Aufgaben aus ${doneL.length} geschafften ${doneL.length === 1 ? "Lektion" : "Lektionen"}` : "Wird frei, sobald du eine Lektion geschafft hast"}</span></span>${icon("chev", "chev")}</button>
         ${(() => { const cs = cardStats(); return `<button class="card row" data-act="cards">${icon("book", "tint")}<span class="grow"><b>Karteikarten</b><span class="muted small block">${cs.due.length} fällig · ${cs.newLeft ? Math.min(cs.newLeft, cs.fresh0.length) + " neue heute" : "Neue Karten morgen wieder"} · ${cs.known}/${cs.cards.length} sicher</span></span>${icon("chev", "chev")}</button><button class="link" data-act="cardsManage">Eigene Karten verwalten</button>`; })()}
         ${(() => { const w = weakList(); return `<button class="card row" data-act="weak" ${w.length ? "" : "disabled"}>${icon("target", "tint")}<span class="grow"><b>Schwächen-Training</b><span class="muted small block">${w.length ? `${[...new Set(w.map((x) => x.lesson.title))].length} Themen mit unter 65 % richtig` : "Wird aktiv, sobald die App Schwächen erkennt"}</span></span>${icon("chev", "chev")}</button>`; })()}
@@ -420,6 +423,28 @@
   function endSession() { setTab(tab); }
 
   const exL = (spec, area, lid) => { const e = makeEx(spec, area); e._l = lid; return e; };
+  // ---------- Wiederholungsplan (Abstände 1, 3, 7, 21, 60 Tage) ----------
+  const REV_DAYS = [1, 3, 7, 21, 60], REV_MAX = 6;
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return today(d); };
+  function revSync() {
+    S.rev = S.rev || {};
+    for (const [id, st] of Object.entries(S.les)) if (st && st.done && !S.rev[id] && lessonById(id)) S.rev[id] = { box: 0, due: addDays(st.last || st.date || today(), REV_DAYS[0]) };
+    for (const id of Object.keys(S.rev)) if (!lessonById(id) || !S.rev[id] || typeof S.rev[id].due !== "string") delete S.rev[id];
+  }
+  function revDue() { revSync(); const t = today(); return Object.entries(S.rev).filter(([, r]) => r.due <= t).sort((x, y) => (x[1].due < y[1].due ? -1 : x[1].due > y[1].due ? 1 : 0)).map(([id]) => id); }
+  function revNext() { revSync(); const t = today(); return Object.values(S.rev).map((r) => r.due).filter((d) => d > t).sort()[0] || null; }
+  function revSet(id, ok) { const r = S.rev[id] || { box: 0 }; r.box = ok ? Math.min(REV_DAYS.length - 1, (r.box || 0) + 1) : 0; r.due = addDays(today(), REV_DAYS[r.box]); r.last = today(); S.rev[id] = r; }
+  function startReview() {
+    const ids = revDue().slice(0, REV_MAX);
+    if (!ids.length) return toast("Heute ist nichts zu wiederholen.");
+    const items = [];
+    for (const id of ids) {
+      const l = lessonById(id), pool = scored(l), gens = pool.filter((e) => typeof e === "string");
+      const pickFrom = gens.length ? gens : pool;
+      shuffle(pickFrom).concat(shuffle(pickFrom)).slice(0, 2).forEach((e) => items.push(exL(e, l.area, l.id)));
+    }
+    startSession({ kind: "review", title: "Wiederholung", revIds: ids, items: shuffle(items) });
+  }
   function startLesson(id) {
     const l = lessonById(id); if (!l) return;
     S.focus = l.area.id; save();
@@ -700,6 +725,12 @@
       s.passed = n === 0 || c / n >= 0.7;
       if (s.passed && !st.done) { st.done = true; st.date = today(); s.firstPass = true; }
       S.les[s.lessonId] = st;
+      if (st.done) { S.rev = S.rev || {}; if (!S.rev[s.lessonId] || s.firstPass) S.rev[s.lessonId] = { box: 0, due: addDays(today(), REV_DAYS[0]) }; else if (S.rev[s.lessonId].due <= today()) revSet(s.lessonId, s.passed); }
+      S.xp += c;
+    } else if (s.kind === "review") {
+      s.revRes = {};
+      s.items.forEach((ex, i) => { if (ex._l) s.revRes[ex._l] = (s.revRes[ex._l] !== false) && s.results[i] === true; });
+      for (const id of s.revIds || []) if (id in s.revRes) revSet(id, s.revRes[id]);
       S.xp += c;
     } else if (s.kind === "klausur") {
       S.klaus = S.klaus || {}; (S.klaus[s.klausurId] = S.klaus[s.klausurId] || []).push({ d: today(), c, n });
@@ -735,6 +766,10 @@
       text = s.passed ? `${c} von ${n} richtig. Stark!` : `${c} von ${n} richtig. Zum Bestehen brauchst du ${Math.ceil(n * (s.passMin || 0.8))}. Wiederhole die Lektionen mit den meisten Fehlern und versuch es nochmal.`;
     } else if (s.kind === "mistakes") {
       title = c === n ? "Alle Fehler behoben" : "Gut gemacht"; text = `${c} von ${n} jetzt richtig. ${S.mist.length ? `Noch ${S.mist.length} im Fehlertrainer.` : "Der Fehlertrainer ist leer."}`;
+    } else if (s.kind === "review") {
+      const ok = Object.values(s.revRes || {}).filter(Boolean).length, all = Object.keys(s.revRes || {}).length;
+      title = "Wiederholung erledigt";
+      text = `${c} von ${n} richtig. ${ok} von ${all} Themen sitzen und kommen erst später wieder.${all - ok ? ` ${all - ok} ${all - ok === 1 ? "Thema kommt" : "Themen kommen"} schon morgen noch einmal.` : ""}${revDue().length ? ` Heute sind noch ${revDue().length} weitere Themen fällig.` : ""}`;
     } else { title = "Training beendet"; text = `${c} von ${n} richtig.`; }
     const wrong = n - c;
     show(`<section class="endcard"><div class="score" aria-hidden="true"><span>${c}</span><small>/${n}</small></div>
@@ -1157,6 +1192,7 @@
       case "klausur": startKlausur(id); break;
       case "kbegin": session.phase = "ex"; session.deadline = Date.now() + KLAUS.find((x) => x.id === session.klausurId).min * 60000; renderSession(); kTick(); break;
       case "weak": startWeak(); break;
+      case "review": startReview(); break;
       case "area": pathArea = id; setTab("path"); break;
       case "pathArea": pathArea = id; viewPath(); break;
       case "ordPick": case "ordBack": {
