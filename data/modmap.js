@@ -23,6 +23,37 @@
     "w3-im": "31071 · Einheit 2", "w3-controlling": "31071 · Einheit 2", "w3-anwendung": "31071 · Einheit 4",
     "w3-bi": "31071 · Einheit 5", "w3-wissen": "31071 · Einheit 5", "w3-aufwand": "31071 · Einheit 7",
   };
+
+  // Erklärung zum Modulbezug: aus „31101 · Einheit 2 (…)“ wird ein lesbarer Text mit Modulname und Semester.
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const NOTE = {
+    "31101": "31101 hat zwei Teile: Wirtschaftsmathematik und Statistik.",
+  };
+  window.CW_MODINFO = function (mod) {
+    const mods = (window.CW_STUDY && window.CW_STUDY.modules) || [];
+    const re = /\b[36]\d{4}\b/g, hits = [];
+    let r; while ((r = re.exec(mod))) hits.push({ code: r[0], start: r.index, end: r.index + 5 });
+    if (!hits.length) return null;
+    const basis = /Basis/.test(mod);
+    const seen = new Set(), rows = [];
+    hits.forEach((h, i) => {
+      let part = mod.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : mod.length);
+      part = part.replace(/^[\s·]+/, "").replace(/[\s·;\/]+$/, "").replace(/^\((.*)\)$/, "$1").trim();
+      const info = mods.find((x) => x.id === h.code);
+      const name = info ? info.name.replace(/\s*\(.*\)$/, "") : "";
+      if (seen.has(h.code) && !part) return;
+      seen.add(h.code);
+      rows.push(`<li><b>Modul ${h.code}</b>${name ? ` „${esc(name)}“` : ""}${info ? ` <span class="muted">· ${info.sem}. Semester · ${info.ects} ECTS</span>` : ""}${part ? `<br>Passender Teil: ${esc(part.replace(/^Einheit/, "Einheit").replace(/^und /, ""))}` : basis ? "<br>Passender Teil: Schulstoff, den das Modul voraussetzt" : "<br>Passender Teil: Inhalte aus diesem Modul"}${NOTE[h.code] && /Statistik/.test(mod) ? `<br><span class="muted">${NOTE[h.code]}</span>` : ""}</li>`);
+    });
+    const codes = [...seen];
+    const cl = codes.map((c) => `Modul&nbsp;${c}`).join(", ");
+    const label = basis ? `Grundlage für ${cl}` : `Im Studium: ${cl}`;
+    const tips = [];
+    if (basis) tips.push("<b>Grundlage</b> heißt: Das ist Schulmathe (Mittelstufe). Im Studium wird sie nicht mehr erklärt, aber in fast jeder Aufgabe gebraucht. Wer sie sicher kann, kommt im Modul viel leichter mit.");
+    if (/Einheit/.test(mod)) tips.push("<b>Einheit</b> = ein Kapitel des Moduls, so nummeriert wie in der offiziellen Modulbeschreibung. Die Lerntexte dazu bekommst du nach der Belegung im Moodle.");
+    tips.push("<b>ECTS</b> = Leistungspunkte. An der FernUni rechnet man mit etwa 30 Stunden Arbeit pro ECTS. Ein Modul mit 10 ECTS sind also rund 300 Stunden, verteilt auf ein Semester (23 Wochen) etwa 13 Stunden pro Woche.");
+    return { label, html: `<ul class="modlist">${rows.join("")}</ul>${tips.map((t) => `<p>${t}</p>`).join("")}<p class="muted small">Zuordnung nach den öffentlichen Modulbeschreibungen der FernUni (Stand 01.12.2026), ohne Gewähr. Ab Studienstart mit den echten Studienheften abgleichen.</p>` };
+  };
   for (const a of window.CW_AREAS) for (const u of a.units) {
     if (UNIT[u.id]) u.mod = UNIT[u.id];
     for (const l of u.lessons || []) if (LESSON[l.id]) l.mod = LESSON[l.id];

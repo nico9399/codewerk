@@ -422,6 +422,20 @@ table.tt { max-width: 100%; display: block; overflow-x: auto; }
 /* Modulbezug im Lernpfad */
 .modtag { display: flex; align-items: center; gap: 6px; margin: 2px 0 10px; font-size: .8125rem; font-weight: 600; color: var(--accent-text); }
 .modtag .ic { width: 16px; height: 16px; flex: none; }
+.modinfo { margin: 2px 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.modinfo summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; font-size: .875rem; font-weight: 600; color: var(--accent-text); }
+.modinfo summary::-webkit-details-marker { display: none; }
+.modinfo summary .ic { width: 18px; height: 18px; flex: none; }
+.modinfo summary .grow { flex: 1; }
+.modinfo .modmore { font-size: .75rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.modinfo summary .chev { transition: transform .2s; }
+.modinfo[open] summary .chev { transform: rotate(90deg); }
+.modinfo[open] .modmore { display: none; }
+.modinfo .modbody { padding: 0 14px 12px; font-size: .9375rem; line-height: 1.45; color: var(--ink); }
+.modinfo .modbody p { margin: 8px 0 0; }
+.modlist { margin: 0; padding-left: 18px; }
+.modlist li { margin: 4px 0; }
+@media (prefers-reduced-motion: reduce) { .modinfo summary .chev { transition: none; } }
 /* Graph-Zeichnungen (Algorithmische Mathematik) */
 svg.graph { display: block; width: 100%; max-width: 360px; height: auto; margin: 8px auto 4px; }
 svg.graph .ge line { stroke: var(--muted); stroke-width: 2; }
