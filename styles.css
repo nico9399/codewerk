@@ -347,12 +347,12 @@ table.schema td { font-size: .875rem; }
 .row2.tight { margin-top: 0; gap: 8px; }
 .row2.tight .btn { width: auto; }
 .btn.small.ghost { box-shadow: 0 2px 0 var(--line); }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 6px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 14px 0 6px; }
 .wday { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .8125rem; }
 .wday.today b { color: var(--accent-text); }
 .wbar { width: 100%; height: 64px; background: var(--surface-2); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
 .wbar i { display: block; width: 100%; background: var(--accent); border-radius: 8px 8px 0 0; }
-.wplan { font-size: .8125rem; color: var(--accent-text); font-weight: 650; min-height: 32px; min-width: 40px; text-align: center; border-radius: 8px; }
+.wplan { font-size: .8125rem; color: var(--accent-text); font-weight: 650; min-height: 32px; min-width: 0; width: 100%; text-align: center; border-radius: 8px; }
 .wplan:active { background: var(--surface-2); }
 .semh { font-size: 1.0625rem; margin: 18px 0 8px; font-weight: 720; }
 .modlist .lrow { min-height: 56px; }

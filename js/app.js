@@ -928,7 +928,7 @@
         const st = modState(x.id); const lab = (STUDY.statuses.find((s0) => s0[0] === st.st) || STUDY.statuses[0])[1];
         const cls = st.st === "bestanden" ? "good" : st.st === "angemeldet" ? "acc" : st.st === "geplant" ? "" : "warm";
         const eaOpen = (st.ea || []).filter((e) => e.st === "offen").length, eaOk = (st.ea || []).filter((e) => e.st === "bestanden").length;
-        return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span>${(st.ea || []).length ? `<span class="tag">EA ${eaOk}/${st.ea.length}${eaOpen ? " · " + eaOpen + " offen" : ""}</span>` : ""}${st.klausur ? `<span class="tag">Klausur ${fmtDate(st.klausur)}</span>` : ""}</span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
+        return `<li><button class="lrow" data-act="modEdit" data-id="${x.id}"><span class="grow"><b>${esc(modName(x))}</b><span class="tag ${cls}">${st.st === "bestanden" ? icon("check") : ""}${lab}${st.note && st.st === "bestanden" ? " · Note " + esc(st.note) : ""}</span>${(() => { const p = modProgress(x.id); return p && p.n ? `<span class="tag">${icon("book")}Codewerk ${Math.round((p.done / p.n) * 100)} %</span>` : ""; })()}${(st.ea || []).length ? `<span class="tag">EA ${eaOk}/${st.ea.length}${eaOpen ? " · " + eaOpen + " offen" : ""}</span>` : ""}${st.klausur ? `<span class="tag">Klausur ${fmtDate(st.klausur)}</span>` : ""}</span><span class="muted small">${x.ects} ECTS</span>${icon("chev", "chev")}</button></li>`;
       }).join("")}</ul>`;
     }).join("");
     show(`${top("Studium")}
@@ -967,13 +967,29 @@
     });
     tickTimer();
   }
+  function modProgress(id) {
+    if (!/^\d{5}$/.test(id)) return null;
+    const units = [], lessons = [];
+    for (const ar of AREAS) for (const u of ar.units) {
+      const ls = (u.lessons || []).filter((l) => (u.mod && u.mod.includes(id)) || (l.mod && l.mod.includes(id)));
+      if (ls.length) { units.push({ ar, u, n: ls.length, done: ls.filter((l) => S.les[l.id]?.done).length }); lessons.push(...ls); }
+    }
+    const kl = KLAUS.find((k) => k.id === id), kres = kl && S.klaus && S.klaus[id] ? S.klaus[id] : [];
+    const ids = new Set(lessons.map((l) => l.id));
+    const weak = [...new Set(weakList().filter((w) => ids.has(w.lesson.id)).map((w) => w.lesson.title))];
+    const done = lessons.filter((l) => S.les[l.id]?.done).length;
+    if (!lessons.length && !kl) return null;
+    return { units, n: lessons.length, done, kl, last: kres[kres.length - 1] || null, best: kres.reduce((b, r) => Math.max(b, r.n ? r.c / r.n : 0), 0), tries: kres.length, weak };
+  }
   function modPractice(id) {
-    if (!/^\d{5}$/.test(id)) return "";
-    const kl = KLAUS.find((k) => k.id === id);
-    const parts = [];
-    for (const ar of AREAS) for (const u of ar.units) if (u.mod && u.mod.includes(id)) parts.push(`${ar.short} › ${u.title}`);
-    if (!kl && !parts.length) return "";
-    return `<section class="card pad stack" aria-label="In Codewerk üben"><b>In Codewerk üben</b>${parts.length ? `<p class="small">Passende Teile im Lernpfad:</p><ul class="small modlist">${parts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}${kl ? `<button class="btn" data-act="klausur" data-id="${kl.id}">${icon("target")}Probeklausur starten</button>` : ""}</section>`;
+    const p = modProgress(id); if (!p) return "";
+    const pct = p.n ? Math.round((p.done / p.n) * 100) : 0;
+    return `<section class="card pad stack" aria-label="In Codewerk üben"><b>In Codewerk üben</b>
+      ${p.n ? `<div><p class="small">Lektionen geschafft: <b>${p.done} von ${p.n}</b> (${pct} %)</p>${bar(p.n ? p.done / p.n : 0, "Fortschritt im Modul")}</div>` : ""}
+      ${p.units.length ? `<ul class="small modlist">${p.units.map((x) => `<li>${esc(x.ar.short)} › ${esc(x.u.title)} <span class="muted">${x.done}/${x.n}</span></li>`).join("")}</ul>` : ""}
+      ${p.kl ? `<p class="small">Probeklausur: ${p.tries ? `${p.tries}× geschrieben, zuletzt <b>${p.last.c} von ${p.last.n}</b> (${Math.round((p.last.c / p.last.n) * 100)} %), bestes Ergebnis ${Math.round(p.best * 100)} %` : "noch nicht geschrieben"}</p>` : ""}
+      ${p.weak.length ? `<p class="small"><b>Schwächen:</b> ${esc(p.weak.slice(0, 4).join(", "))}</p><button class="btn ghost" data-act="weak">${icon("redo")}Schwächen üben</button>` : ""}
+      ${p.kl ? `<button class="btn" data-act="klausur" data-id="${p.kl.id}">${icon("target")}Probeklausur starten</button>` : ""}</section>`;
   }
   function viewModuleEdit(id) {
     const x = STUDY.modules.find((m0) => m0.id === id), st = modState(id);
