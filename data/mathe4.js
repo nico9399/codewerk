@@ -13,22 +13,22 @@
     fakult() {
       const n = R(3, 7);
       return { t: "num", q: `Wie viele Möglichkeiten gibt es, ${n} verschiedene Aufträge in eine Reihenfolge zu bringen?`, a: fak(n),
-        sol: `Permutation: n! = ${Array.from({ length: n }, (_, i) => n - i).join(" · ")} = ${fak(n)}` };
+        sol: `Überlege Platz für Platz: Für den 1. Platz gibt es ${n} Aufträge zur Auswahl, für den 2. nur noch ${n - 1} usw.<br>Alle Möglichkeiten malnehmen: ${Array.from({ length: n }, (_, i) => n - i).join(" · ")} = <b>${fak(n)}</b><br>Kurz geschrieben: ${n}! („${n} Fakultät“)` };
     },
     kombAuswahl() {
       const n = R(5, 12), k = R(2, Math.min(4, n - 1));
       return { t: "num", q: `Aus ${n} Bewerbern sollen ${k} zum Gespräch eingeladen werden (Reihenfolge egal). Wie viele Auswahlmöglichkeiten gibt es?`, a: nCr(n, k),
-        sol: `Kombination ohne Wiederholung: (${n} über ${k}) = ${n}! / (${k}! · ${n - k}!) = ${nCr(n, k)}` };
+        sol: `Reihenfolge egal, niemand doppelt: Das ist „${n} über ${k}“ (Binomialkoeffizient).<br>Herleitung: Mit Reihenfolge gäbe es ${Array.from({ length: k }, (_, i) => n - i).join(" · ")} = ${Array.from({ length: k }, (_, i) => n - i).reduce((s, x) => s * x, 1)} Möglichkeiten. Jede Gruppe wird dabei ${k}! = ${Array.from({ length: k }, (_, i) => i + 1).reduce((s, x) => s * x, 1)}-mal gezählt (alle Reihenfolgen derselben Personen).<br>${Array.from({ length: k }, (_, i) => n - i).reduce((s, x) => s * x, 1)} : ${Array.from({ length: k }, (_, i) => i + 1).reduce((s, x) => s * x, 1)} = <b>${nCr(n, k)}</b>` };
     },
     variation() {
       const n = R(5, 10), k = R(2, 3); let v = 1; for (let i = 0; i < k; i++) v *= n - i;
       return { t: "num", q: `${n} Läufer: Wie viele Möglichkeiten gibt es, die ersten ${k} Plätze zu belegen (Reihenfolge wichtig)?`, a: v,
-        sol: `Reihenfolge wichtig, ohne Wiederholung: ${Array.from({ length: k }, (_, i) => n - i).join(" · ")} = ${v}` };
+        sol: `Platz für Platz überlegen: Platz 1 kann jeder der ${n} Läufer belegen, Platz 2 nur noch einer der übrigen ${n - 1}${k > 2 ? `, Platz 3 einer der übrigen ${n - 2}` : ""}.<br>Malnehmen: ${Array.from({ length: k }, (_, i) => n - i).join(" · ")} = <b>${v}</b><br>Reihenfolge zählt, weil „A Erster, B Zweiter“ etwas anderes ist als „B Erster, A Zweiter“.` };
     },
     pin() {
       const z = pick([4, 5, 6]), b = pick([10, 2]);
       return { t: "num", q: `Wie viele verschiedene ${z}-stellige Codes gibt es aus den Zeichen ${b === 10 ? "0 bis 9" : "0 und 1"} (Wiederholung erlaubt)?`, a: b ** z,
-        sol: `Mit Wiederholung, Reihenfolge wichtig: ${b}${sup(z)} = ${(b ** z).toLocaleString("de-DE")}` };
+        sol: `Jede der ${z} Stellen kann unabhängig ${b} Zeichen haben (Wiederholung erlaubt).<br>Produktregel: ${Array(z).fill(b).join(" · ")} = ${b}${sup(z)} = <b>${(b ** z).toLocaleString("de-DE")}</b>` };
     },
     kombMc() {
       return pick([
@@ -64,7 +64,7 @@
     rule68() {
       return pick([
         { t: "mc", q: "Wie viel Prozent der Werte liegen bei einer Normalverteilung ungefähr im Bereich μ ± 1σ?", opts: ["etwa 68 %", "etwa 50 %", "etwa 95 %", "etwa 99,7 %"], a: 0, sol: "Faustregel 68–95–99,7: ±1σ ≈ 68 %, ±2σ ≈ 95 %, ±3σ ≈ 99,7 %." },
-        { t: "mc", q: "Wie viel Prozent der Werte liegen ungefähr im Bereich μ ± 2σ?", opts: ["etwa 95 %", "etwa 68 %", "etwa 99,7 %", "etwa 75 %"], a: 0, sol: "Faustregel 68–95–99,7." },
+        { t: "mc", q: "Wie viel Prozent der Werte liegen ungefähr im Bereich μ ± 2σ?", opts: ["etwa 95 %", "etwa 68 %", "etwa 99,7 %", "etwa 75 %"], a: 0, sol: "Faustregel 68–95–99,7 für die Normalverteilung: Im Bereich μ ± 1σ liegen etwa 68 %, in μ ± 2σ etwa 95 %, in μ ± 3σ etwa 99,7 % der Werte. Je weiter vom Mittelwert weg, desto seltener." },
       ]);
     },
     konfInt() {

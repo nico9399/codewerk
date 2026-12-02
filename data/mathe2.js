@@ -20,7 +20,7 @@
     quadPure() {
       const a = pick([1, 2, 3, 4, 5]), k = R(2, 12), c = a * k * k;
       return { t: "num", q: `Löse ${a === 1 ? "" : a}x² = ${c}. Wie lautet die positive Lösung?`, a: k,
-        sol: `x² = ${c} : ${a} = ${k * k}<br>x = ±√${k * k} = ±${k}. Positive Lösung: ${k}` };
+        sol: `${a === 1 ? "" : `1. Durch ${a} teilen, damit x² allein steht: x² = ${c} : ${a} = ${k * k}<br>`}${a === 1 ? "1" : "2"}. Wurzel ziehen: x = √${k * k} oder x = −√${k * k}, denn ${k}² und (−${k})² ergeben beide ${k * k}.<br>Lösungen: x = ${k} und x = −${k}. Positive Lösung: <b>${k}</b>` };
     },
     quadFactor() {
       const a = RNZ(-7, 7); let b = RNZ(-7, 7); while (b === a || b === -a) b = RNZ(-7, 7);
@@ -37,28 +37,28 @@
       else { p = 2 * R(-4, 4); q = (p / 2) ** 2 + R(1, 9); }
       const D = (p / 2) ** 2 - q;
       return { t: "mc", q: `Wie viele reelle Lösungen hat ${poly([[1, "x²"], [p, "x"], [q, ""]])} = 0?`, a: kind, opts: ["Keine", "Genau eine", "Zwei"],
-        sol: `Diskriminante (p/2)² − q = ${num(D)}. Größer 0 → zwei Lösungen, gleich 0 → eine, kleiner 0 → keine.`, fixedOrder: true };
+        sol: `Die Anzahl der Lösungen hängt vom Teil unter der Wurzel in der p-q-Formel ab (Diskriminante): D = (p/2)² − q<br>1. Hier p = ${m(p)}, q = ${m(q)}: (${m(p)}/2)² − ${pz(q)} = ${num((p / 2) ** 2)} − ${pz(q)} = ${num(D)}<br>2. ${D > 0 ? `D &gt; 0: Wurzel ziehen geht, ± ergibt zwei verschiedene Werte → <b>zwei Lösungen</b>` : D === 0 ? `D = 0: ± 0 ergibt denselben Wert → <b>genau eine Lösung</b>` : `D &lt; 0: Aus einer negativen Zahl kann man keine (reelle) Wurzel ziehen → <b>keine Lösung</b>`}<br>Bild: Die Parabel schneidet die x-Achse ${D > 0 ? "zweimal" : D === 0 ? "nicht, sie berührt sie nur einmal" : "gar nicht"}.`, fixedOrder: true };
     },
 
     // ---------- Lineare Funktionen ----------
     linEval() {
       const mm = RNZ(-6, 6), b = R(-10, 10), x = R(-5, 8);
-      return { t: "num", q: `f(x) = ${lin(mm, b)}. Berechne f(${m(x)}).`, a: mm * x + b, sol: `${m(mm)} · ${pz(x)}${sgn(b)} = ${m(mm * x + b)}` };
+      return { t: "num", q: `f(x) = ${lin(mm, b)}. Berechne f(${m(x)}).`, a: mm * x + b, sol: `f(${m(x)}) heißt: Setze für jedes x die Zahl ${m(x)} ein.<br>f(${m(x)}) = ${m(mm)} · ${pz(x)}${sgn(b)}<br>Erst malnehmen (Punkt vor Strich): ${m(mm)} · ${pz(x)} = ${m(mm * x)}<br>Dann ${b < 0 ? "abziehen" : "addieren"}: ${m(mm * x)}${sgn(b)} = <b>${m(mm * x + b)}</b>` };
     },
     linSlope() {
       const mm = RNZ(-5, 6), x1 = R(-5, 3), x2 = x1 + R(1, 5), y1 = R(-6, 6), y2 = y1 + mm * (x2 - x1);
       return { t: "num", q: `Eine Gerade geht durch P(${m(x1)} | ${m(y1)}) und Q(${m(x2)} | ${m(y2)}). Wie groß ist die Steigung m?`, a: mm,
-        sol: `m = (y₂ − y₁) / (x₂ − x₁) = (${m(y2)} − ${pz(y1)}) / (${m(x2)} − ${pz(x1)}) = ${m(y2 - y1)} / ${x2 - x1} = ${m(mm)}` };
+        sol: `Steigung = wie viel geht es nach oben, wenn man nach rechts geht: „Höhenunterschied durch Seitenunterschied“.<br>Höhenunterschied: y₂ − y₁ = ${m(y2)} − ${pz(y1)} = ${m(y2 - y1)}<br>Seitenunterschied: x₂ − x₁ = ${m(x2)} − ${pz(x1)} = ${x2 - x1}<br>m = ${m(y2 - y1)} / ${x2 - x1} = <b>${m(mm)}</b>${mm < 0 ? " (negativ: die Gerade fällt)" : ""}` };
     },
     linIntercept() {
       const mm = RNZ(-5, 5), x = R(-4, 6), b = R(-9, 9), y = mm * x + b;
       return { t: "num", q: `Eine Gerade hat die Steigung ${m(mm)} und geht durch P(${m(x)} | ${m(y)}). Wie lautet der y-Achsenabschnitt b?`, a: b,
-        sol: `y = m·x + b → ${m(y)} = ${m(mm)} · ${pz(x)} + b → b = ${m(y)} − ${pz(mm * x)} = ${m(b)}` };
+        sol: `Geradengleichung: y = m · x + b. Bekannt sind m = ${m(mm)} und der Punkt (x = ${m(x)}, y = ${m(y)}).<br>1. Einsetzen: ${m(y)} = ${m(mm)} · ${pz(x)} + b<br>2. Ausrechnen: ${m(y)} = ${m(mm * x)} + b<br>3. ${mm * x < 0 ? `+ ${-mm * x}` : `− ${mm * x}`} auf beiden Seiten: b = ${m(y)} − ${pz(mm * x)} = <b>${m(b)}</b>` };
     },
     linZero() {
       let mm = RNZ(-6, 6), b = RNZ(-12, 12); if (b % mm === 0) b += 1;
       return { t: "frac", simplest: true, q: `Wo hat f(x) = ${lin(mm, b)} ihre Nullstelle? <span class="muted small">(als Bruch)</span>`, a: simp(-b, mm),
-        sol: `f(x) = 0 → ${lin(mm, 0)} = ${m(-b)} → x = ${FS(-b, mm)}` };
+        sol: `Nullstelle heißt: An dieser Stelle ist f(x) = 0, die Gerade schneidet die x-Achse.<br>1. Gleich null setzen: ${lin(mm, b)} = 0<br>2. ${b < 0 ? `+ ${-b}` : `− ${b}`} auf beiden Seiten: ${lin(mm, 0)} = ${m(-b)}<br>3. Durch ${m(mm)} teilen: x = <b>${FS(-b, mm)}</b>` };
     },
     linMeaning() {
       const fix = pick([200, 500, 1000]), v = pick([3, 5, 8]);
@@ -71,24 +71,24 @@
       const d = R(-6, 6), e = R(-9, 9), a = pick([1, 1, -1, 2]);
       const B = -2 * a * d, C = a * d * d + e;
       return { t: "num", q: `Bei welchem x liegt der Scheitelpunkt von f(x) = ${poly([[a, "x²"], [B, "x"], [C, ""]])}?`, a: d,
-        sol: `x<sub>S</sub> = −b / (2a) = ${m(-B)} / ${m(2 * a)} = ${m(d)}<br>(Alternativ: f'(x) = 0 setzen.)` };
+        sol: `Der Scheitelpunkt ist der höchste bzw. tiefste Punkt der Parabel. Dort ist die Steigung 0.<br>Formel für f(x) = ax² + bx + c: x<sub>S</sub> = −b / (2a)<br>Hier ist a = ${m(a)}, b = ${m(B)}: x<sub>S</sub> = −(${m(B)}) / (2 · ${pz(a)}) = ${m(-B)} / ${m(2 * a)} = <b>${m(d)}</b><br>Gleicher Weg mit Ableitung: f'(x) = ${poly([[2 * a, "x"], [B, ""]])} = 0 setzen und nach x auflösen.` };
     },
     vertexY() {
       const d = R(-5, 5), e = R(-9, 9);
       return { t: "num", q: `Welchen y-Wert hat der Scheitelpunkt von f(x) = ${poly([[1, "x²"], [-2 * d, "x"], [d * d + e, ""]])}?`, a: e,
-        sol: `x<sub>S</sub> = ${m(d)}. Einsetzen: f(${m(d)}) = ${m(d * d)} ${sgn(-2 * d * d).trim()} ${sgn(d * d + e).trim()} = ${m(e)}<br>Scheitelform: (x ${sgn(-d).trim()})² ${sgn(e).trim()}` };
+        sol: `1. Erst den x-Wert des Scheitelpunkts: x<sub>S</sub> = −b / (2a) = ${m(2 * d)} / 2 = ${m(d)}<br>2. Diesen x-Wert in f einsetzen: f(${m(d)}) = ${pz(d)}² ${sgn(-2 * d).trim()} · ${pz(d)} ${sgn(d * d + e).trim()} = ${m(d * d)} ${sgn(-2 * d * d).trim()} ${sgn(d * d + e).trim()} = <b>${m(e)}</b><br>Kontrolle mit der Scheitelform: f(x) = (x ${sgn(-d).trim()})² ${sgn(e).trim()}. Daran liest man den Scheitelpunkt (${m(d)} | ${m(e)}) direkt ab.` };
     },
     parabolaOpen() {
       const a = pick([-3, -2, -1, 1, 2, 3]);
       return { t: "mc", q: `Wie ist die Parabel f(x) = ${poly([[a, "x²"], [R(-5, 5), "x"], [R(-5, 5), ""]])} geöffnet?`, a: a > 0 ? 0 : 1, opts: ["Nach oben (hat ein Minimum)", "Nach unten (hat ein Maximum)"], fixedOrder: true,
-        sol: `Entscheidend ist der Faktor vor x²: ${m(a)} ist ${a > 0 ? "positiv → nach oben" : "negativ → nach unten"}.` };
+        sol: `Entscheidend ist nur die Zahl vor x² (hier ${m(a)}). Die anderen Glieder verschieben die Parabel nur.<br>${a > 0 ? `${m(a)} ist positiv: Für große x (egal ob + oder −) wird x² riesig und positiv, die Kurve geht an beiden Enden nach oben. Ein U → <b>nach oben geöffnet</b>, der Scheitel ist der tiefste Punkt (Minimum).` : `${m(a)} ist negativ: Für große x wird ${m(a)} · x² riesig negativ, die Kurve geht an beiden Enden nach unten. Ein umgedrehtes U → <b>nach unten geöffnet</b>, der Scheitel ist der höchste Punkt (Maximum).`}` };
     },
 
     // ---------- Gleichungssysteme ----------
     lgsAdd() {
       const x = R(-6, 10), y = R(-6, 10);
       return { t: "num", q: `x + y = ${m(x + y)} und x − y = ${m(x - y)}. Wie groß ist x?`, a: x,
-        sol: `Beide Gleichungen addieren: 2x = ${m(2 * x)} → x = ${m(x)}. Dann y = ${m(x + y)} − ${pz(x)} = ${m(y)}` };
+        sol: `Additionsverfahren: Addiert man beide Gleichungen, fällt y weg (+y und −y heben sich auf).<br>(x + y) + (x − y) = ${m(x + y)} + ${pz(x - y)}<br>2x = ${m(2 * x)} → x = <b>${m(x)}</b><br>y bekommt man durch Einsetzen in die erste Gleichung: ${m(x)} + y = ${m(x + y)} → y = ${m(y)}` };
     },
     lgs2() {
       const x = R(-5, 6), y = R(-5, 6);
@@ -97,7 +97,7 @@
       const c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
       const ask = pick(["x", "y"]);
       return { t: "num", q: `Löse das Gleichungssystem:<br>I: ${poly([[a1, "x"], [b1, "y"]])} = ${m(c1)}<br>II: ${poly([[a2, "x"], [b2, "y"]])} = ${m(c2)}<br>Wie groß ist ${ask}?`, a: ask === "x" ? x : y,
-        sol: `Additionsverfahren: I · ${pz(a2)} − II · ${pz(a1)} eliminiert x:<br>${m(b1 * a2 - b2 * a1)}y = ${m(c1 * a2 - c2 * a1)} → y = ${m(y)}<br>Einsetzen in I: x = ${m(x)}` };
+        sol: `Additionsverfahren: Die Gleichungen so malnehmen, dass x beim Abziehen wegfällt.<br>1. I mal ${pz(a2)}: ${poly([[a1 * a2, "x"], [b1 * a2, "y"]])} = ${m(c1 * a2)}<br>2. II mal ${pz(a1)}: ${poly([[a1 * a2, "x"], [b2 * a1, "y"]])} = ${m(c2 * a1)}<br>3. Zweite von erster abziehen, x fällt weg: ${m(b1 * a2 - b2 * a1)}y = ${m(c1 * a2 - c2 * a1)} → y = ${ask === "y" ? `<b>${m(y)}</b>` : m(y)}<br>4. y in I einsetzen: ${poly([[a1, "x"]])} ${b1 * y < 0 ? "−" : "+"} ${Math.abs(b1 * y)} = ${m(c1)} → ${poly([[a1, "x"]])} = ${m(c1 - b1 * y)} → x = ${ask === "x" ? `<b>${m(x)}</b>` : m(x)}<br>Probe in II: ${m(a2)} · ${pz(x)} ${b2 < 0 ? "−" : "+"} ${Math.abs(b2)} · ${pz(y)} = ${m(c2)} ✓` };
     },
     lgsText() {
       const k = pick([2, 2.5, 3, 3.5]), c = pick([2.5, 3, 3.5, 4, 4.5]);
@@ -114,19 +114,19 @@
       const right = `${co(a * n)}x${e1}`;
       return mcU(`f(x) = ${co(a)}x${sup(n)}. Was ist f'(x)?`, right,
         [`${co(a * n)}x${sup(n)}`, `${co(a)}x${e1}`, `${co(a * (n - 1))}x${e1}`],
-        `Potenzregel: (x${sup("n")})' = n · x<sup>n−1</sup>. Der Faktor ${m(a)} bleibt stehen: ${m(a)} · ${n} = ${m(a * n)}`);
+        `Potenzregel: (x<sup>n</sup>)' = n · x<sup>n−1</sup>. Der Exponent kommt nach vorne, oben wird 1 abgezogen.<br>1. Exponent nach vorne: ${m(a)} · ${n} = ${m(a * n)} (der Faktor ${m(a)} bleibt einfach stehen)<br>2. Neuer Exponent: ${n} − 1 = ${n - 1}<br>f'(x) = <b>${right}</b>`);
     },
     dPolyVal() {
       const a = R(-3, 3), b = R(-5, 5), c = R(-9, 9), d = R(-9, 9), x = R(-3, 3);
       if (a === 0 && b === 0) return G.dPolyVal();
       const val = 3 * a * x * x + 2 * b * x + c;
       return { t: "num", q: `f(x) = ${poly([[a, "x³"], [b, "x²"], [c, "x"], [d, ""]])}. Berechne f'(${m(x)}).`, a: val,
-        sol: `f'(x) = ${poly([[3 * a, "x²"], [2 * b, "x"], [c, ""]])}<br>f'(${m(x)}) = ${m(val)}<br>${""}` + (d ? `<br>Die Konstante ${m(d)} fällt beim Ableiten weg.` : "") };
+        sol: `1. Ableiten mit der Potenzregel (Exponent nach vorne, Exponent minus 1), jedes Glied einzeln:<br>f'(x) = ${poly([[3 * a, "x²"], [2 * b, "x"], [c, ""]])}` + (d ? `<br>Die Konstante ${m(d)} fällt weg, weil sich eine feste Zahl nicht ändert (Steigung 0).` : "") + `<br>2. ${m(x)} einsetzen: f'(${m(x)}) = ${3 * a ? `${m(3 * a)} · ${pz(x)}² ` : ""}${2 * b ? `${2 * b < 0 ? "−" : "+"} ${Math.abs(2 * b)} · ${pz(x)} ` : ""}${c ? `${c < 0 ? "−" : "+"} ${Math.abs(c)}` : ""} = <b>${m(val)}</b>` };
     },
     dRules() {
       return pick([
         { t: "mc", q: "Was ist die Ableitung einer Konstanten, z. B. f(x) = 7?", opts: ["0", "7", "7x", "1"], a: 0, sol: "Eine Konstante ändert sich nicht, die Steigung ist 0." },
-        { t: "mc", q: "f(x) = 5x. Was ist f'(x)?", opts: ["5", "5x", "x", "0"], a: 0, sol: "5x = 5x¹ → 1 · 5 · x⁰ = 5" },
+        { t: "mc", q: "f(x) = 5x. Was ist f'(x)?", opts: ["5", "5x", "x", "0"], a: 0, sol: "5x ist 5 · x¹. Potenzregel: Exponent 1 nach vorne, Exponent minus 1 → 1 · 5 · x⁰ = 5 · 1 = 5. Anschaulich: Die Gerade 5x hat überall die Steigung 5." },
         { t: "mc", q: "f(x) = √x = x<sup>1/2</sup>. Was ist f'(x)?", opts: ["½ · x<sup>−1/2</sup>", "x<sup>−1/2</sup>", "½ · x<sup>1/2</sup>", "2x"], a: 0, sol: "Potenzregel gilt auch für Brüche: ½ · x<sup>½ − 1</sup> = ½ · x<sup>−½</sup>" },
         { t: "mc", q: "Was sagt die Ableitung f'(x) an einer Stelle aus?", opts: ["Die Steigung des Graphen an dieser Stelle", "Den Funktionswert", "Die Nullstelle", "Den Flächeninhalt"], a: 0, sol: "Die Ableitung ist die momentane Steigung, in der BWL z. B. die Grenzkosten." },
       ]);
@@ -135,7 +135,7 @@
       const a = R(1, 4), xs = R(-4, 8), c = R(-10, 20);
       const b = 2 * a * xs; // f(x) = -a x² + b x + c → Max bei b/(2a)
       return { t: "num", q: `An welcher Stelle x hat f(x) = ${poly([[-a, "x²"], [b, "x"], [c, ""]])} ihr Maximum?`, a: xs,
-        sol: `f'(x) = ${poly([[-2 * a, "x"], [b, ""]])} = 0 → x = ${m(b)} / ${2 * a} = ${m(xs)}<br>f''(x) = ${m(-2 * a)} &lt; 0 → Maximum` };
+        sol: `Am höchsten Punkt ist die Steigung 0. Deshalb: Ableitung bilden und gleich 0 setzen.<br>1. Ableiten: f'(x) = ${poly([[-2 * a, "x"], [b, ""]])}<br>2. Gleich 0 setzen: ${poly([[-2 * a, "x"], [b, ""]])} = 0 → ${2 * a}x = ${m(b)} → x = <b>${m(xs)}</b><br>3. Prüfen, ob es ein Maximum ist: f''(x) = ${m(-2 * a)} ist negativ, die Kurve ist nach unten gewölbt → Maximum.` };
     },
     extremeType() {
       const v = RNZ(-8, 8);
@@ -146,39 +146,39 @@
       const F0 = pick([600, 1200, 2000, 3000, 4800]), k = pick([4, 6, 8, 10, 12]), p = k + pick([2, 3, 4, 5, 6]);
       if (F0 % (p - k) !== 0) return G.breakEven();
       return { t: "num", q: `Preis ${eur(p)} je Stück, variable Kosten ${eur(k)} je Stück, Fixkosten ${eur(F0)}. Ab welcher Menge macht der Betrieb keinen Verlust (Break-even)?`, a: F0 / (p - k), unit: "Stück",
-        sol: `Erlös = Kosten: ${p}x = ${F0} + ${k}x → ${p - k}x = ${F0} → x = ${F0 / (p - k)}<br>${p - k} € je Stück ist der Deckungsbeitrag.` };
+        sol: `Break-even: Erlös und Kosten sind gleich groß, kein Gewinn und kein Verlust.<br>1. Erlös: ${p}x (Preis mal Menge). Kosten: ${F0} + ${k}x (Fixkosten plus variable Kosten)<br>2. Gleichsetzen: ${p}x = ${F0} + ${k}x<br>3. ${k}x abziehen: ${p - k}x = ${F0}<br>4. Durch ${p - k} teilen: x = <b>${F0 / (p - k)} Stück</b><br>Anschaulich: Jedes Stück bringt ${p - k} € über seine eigenen Kosten hinaus (Deckungsbeitrag). Davon müssen die ${eur(F0)} Fixkosten gedeckt werden: ${F0} : ${p - k} = ${F0 / (p - k)}` };
     },
     profitMax() {
       const a = pick([0.5, 1, 2]), xs = R(10, 60), F0 = pick([100, 200, 500]);
       const db = 2 * a * xs; // G(x) = db x − a x² − F
       return { t: "num", q: `Der Gewinn ist G(x) = ${num(db)}x − ${a === 1 ? "" : num(a)}x² − ${F0}. Bei welcher Menge x ist der Gewinn maximal?`, a: xs, unit: "Stück",
-        sol: `G'(x) = ${num(db)} − ${2 * a === 1 ? "" : num(2 * a)}x = 0 → x = ${2 * a === 1 ? xs : num(db) + " / " + num(2 * a) + " = " + xs}<br>G''(x) = −${num(2 * a)} &lt; 0 → Maximum` };
+        sol: `Der Gewinn ist dort am größten, wo er nicht mehr steigt: Steigung G'(x) = 0.<br>1. Ableiten: G'(x) = ${num(db)} − ${2 * a === 1 ? "" : num(2 * a)}x (die Fixkosten ${F0} fallen weg)<br>2. Gleich 0 setzen: ${num(db)} = ${2 * a === 1 ? "" : num(2 * a)}x → x = ${2 * a === 1 ? `<b>${xs}</b>` : `${num(db)} / ${num(2 * a)} = <b>${xs}</b>`}<br>3. Prüfen: G''(x) = −${num(2 * a)} ist negativ → wirklich ein Maximum.<br>Bedeutung: Wer mehr als ${xs} Stück verkauft, verdient wieder weniger.` };
     },
     marginalCost() {
       const a = pick([0.5, 1, 2]), k = R(2, 10), F0 = pick([100, 500]), x = R(5, 30);
       return { t: "num", q: `K(x) = ${a === 1 ? "" : num(a)}x² + ${k}x + ${F0}. Wie hoch sind die Grenzkosten K'(x) bei x = ${x}?`, a: 2 * a * x + k, unit: "€",
-        sol: `K'(x) = ${2 * a === 1 ? "" : num(2 * a)}x + ${k} → K'(${x}) = ${num(2 * a * x + k)}<br>Grenzkosten ≈ Kosten des nächsten Stücks.` };
+        sol: `Grenzkosten = Ableitung der Kostenfunktion. Sie sagen ungefähr, was das nächste Stück zusätzlich kostet.<br>1. Ableiten: ${a === 1 ? "" : num(a)}x² → ${2 * a === 1 ? "" : num(2 * a)}x, ${k}x → ${k}, die Fixkosten ${F0} fallen weg.<br>K'(x) = ${2 * a === 1 ? "" : num(2 * a)}x + ${k}<br>2. x = ${x} einsetzen: ${num(2 * a)} · ${x} + ${k} = <b>${num(2 * a * x + k)} €</b>` };
     },
 
     // ---------- Statistik ----------
     mean() {
       const n = R(4, 7); const xs = Array.from({ length: n }, () => R(1, 20)); let s = xs.reduce((a, b) => a + b, 0);
       const fix = (n - (s % n)) % n; xs[n - 1] += fix; s += fix;
-      return { t: "num", q: `Berechne den Mittelwert von ${shuffle(xs).join(", ")}.`, a: s / n, sol: `Summe ${s} : Anzahl ${n} = ${num(s / n)}` };
+      return { t: "num", q: `Berechne den Mittelwert von ${shuffle(xs).join(", ")}.`, a: s / n, sol: `Mittelwert (Durchschnitt) = Summe aller Werte geteilt durch ihre Anzahl.<br>1. Summe: ${xs.join(" + ")} = ${s}<br>2. Anzahl: ${n} Werte<br>3. ${s} : ${n} = <b>${num(s / n)}</b>` };
     },
     median() {
       const n = pick([5, 6, 7]); const xs = Array.from({ length: n }, () => R(1, 30)); const sorted = xs.slice().sort((a, b) => a - b);
       const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
       return { t: "num", q: `Wie lautet der Median von ${xs.join(", ")}?`, a: med,
-        sol: `Sortieren: ${sorted.join(", ")}<br>${n % 2 ? `Ungerade Anzahl → mittlerer Wert: ${med}` : `Gerade Anzahl → Mittel der beiden mittleren: (${sorted[n / 2 - 1]} + ${sorted[n / 2]}) / 2 = ${num(med)}`}` };
+        sol: `Der Median ist der Wert in der Mitte, wenn man alle Werte der Größe nach ordnet.<br>1. Sortieren: ${sorted.join(", ")}<br>2. ${n % 2 ? `${n} Werte (ungerade): Der ${(n + 1) / 2}. Wert steht genau in der Mitte → <b>${med}</b>` : `${n} Werte (gerade): Es gibt zwei mittlere Werte (${n / 2}. und ${n / 2 + 1}.), davon der Durchschnitt: (${sorted[n / 2 - 1]} + ${sorted[n / 2]}) / 2 = <b>${num(med)}</b>`}<br>Vorteil gegenüber dem Mittelwert: Ein einzelner Ausreißer verzerrt den Median kaum.` };
     },
     modus() {
       const mo = R(1, 9); const xs = [mo, mo, mo]; while (xs.length < 7) { const v = R(1, 9); if (v !== mo && xs.filter((x) => x === v).length < 2) xs.push(v); }
-      return { t: "num", q: `Wie lautet der Modus (häufigster Wert) von ${shuffle(xs).join(", ")}?`, a: mo, sol: `${mo} kommt dreimal vor, öfter als jeder andere Wert.` };
+      return { t: "num", q: `Wie lautet der Modus (häufigster Wert) von ${shuffle(xs).join(", ")}?`, a: mo, sol: `Der Modus ist der Wert, der am häufigsten vorkommt. Zählen: ${[...new Set(xs)].sort((x, y) => x - y).map((v) => `${v} → ${xs.filter((x) => x === v).length}×`).join(", ")}<br>${mo} kommt dreimal vor, öfter als jeder andere Wert → Modus <b>${mo}</b>` };
     },
     rangeS() {
       const xs = Array.from({ length: 6 }, () => R(-5, 40));
-      return { t: "num", q: `Wie groß ist die Spannweite von ${xs.map(m).join(", ")}?`, a: Math.max(...xs) - Math.min(...xs), sol: `Größter − kleinster Wert: ${m(Math.max(...xs))} − ${pz(Math.min(...xs))} = ${Math.max(...xs) - Math.min(...xs)}` };
+      return { t: "num", q: `Wie groß ist die Spannweite von ${xs.map(m).join(", ")}?`, a: Math.max(...xs) - Math.min(...xs), sol: `Die Spannweite zeigt, wie weit die Werte auseinanderliegen: größter Wert minus kleinster Wert.<br>Größter Wert: ${m(Math.max(...xs))}, kleinster Wert: ${m(Math.min(...xs))}<br>${m(Math.max(...xs))} − ${pz(Math.min(...xs))} = <b>${Math.max(...xs) - Math.min(...xs)}</b>` };
     },
     variance() {
       const mu = R(3, 10); const ds = pick([[-2, 0, 2], [-1, 1, -3, 3], [-2, -1, 1, 2], [-4, 0, 4], [-3, -1, 1, 3], [-1, 0, 1]]);
@@ -244,7 +244,7 @@
     hexMc() {
       const v = R(16, 255); const h = v.toString(16).toUpperCase();
       return mcU(`Welche Dezimalzahl ist ${h}<sub>16</sub> (hexadezimal)?`, String(v), [String(v + 16), String(v - 6), String(parseInt(h, 10) || v + 10)],
-        `Hex-Ziffern: A=10 … F=15.<br>${h} = ${parseInt(h[0], 16)}·16 + ${parseInt(h[1], 16)} = ${v}`);
+        `Hexadezimal hat 16 Ziffern: 0–9 und A=10, B=11, C=12, D=13, E=14, F=15.<br>Bei zwei Stellen zählt die linke 16-fach, die rechte einfach (wie Zehner und Einer, nur mit 16).<br>${h} = ${h[0]} · 16 + ${h[1]} = ${parseInt(h[0], 16)} · 16 + ${parseInt(h[1], 16)} = ${parseInt(h[0], 16) * 16} + ${parseInt(h[1], 16)} = <b>${v}</b>`);
     },
   });
 

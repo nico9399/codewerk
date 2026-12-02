@@ -30,10 +30,10 @@
       if (kind === 2) {
         const B = [RNZ(-3, 3), RNZ(-3, 3)], D = a * B[1] - b * B[0];
         if (!D) return G.lgsType();
-        return mcU(`Wie viele Lösungen hat das System?<br>${row([a, b, 0], c)}<br>${row([B[0], B[1], 0], c + 1)}`, "genau eine", ["keine", "unendlich viele"], `det = ${pz(a)}·${pz(B[1])} − ${pz(b)}·${pz(B[0])} = ${m(D)} ≠ 0 → genau eine Lösung.`);
+        return mcU(`Wie viele Lösungen hat das System?<br>${row([a, b, 0], c)}<br>${row([B[0], B[1], 0], c + 1)}`, "genau eine", ["keine", "unendlich viele"], `Jede Gleichung ist eine Gerade. Die Frage ist: schneiden sie sich, sind sie parallel oder gleich?<br>Test mit der Determinante (Zahlen vor x und y): det = ${pz(a)}·${pz(B[1])} − ${pz(b)}·${pz(B[0])} = ${m(D)}<br>det ≠ 0 → die Geraden haben verschiedene Steigungen und schneiden sich in einem Punkt → <b>genau eine Lösung</b>.`);
       }
       return mcU(`Wie viele Lösungen hat das System?<br>${row([a, b, 0], c)}<br>${row([r2[0], r2[1], 0], c2)}`, kind === 0 ? "unendlich viele" : "keine", ["genau eine", kind === 0 ? "keine" : "unendlich viele"],
-        `Die zweite Zeile links ist das ${m(k)}-fache der ersten (det = 0). ${kind === 0 ? `Rechts auch (${pz(c)}·${pz(k)} = ${m(c2)}): dieselbe Gerade → unendlich viele Lösungen.` : `Rechts aber nicht (${pz(c)}·${pz(k)} ≠ ${m(c2)}): parallele Geraden → keine Lösung.`}`);
+        `Jede Gleichung ist eine Gerade. Vergleiche die Zeilen:<br>1. Links: ${pz(a)}·${pz(k)} = ${m(r2[0])} und ${pz(b)}·${pz(k)} = ${m(r2[1])}. Die zweite Zeile ist links das ${m(k)}-fache der ersten → gleiche Steigung (det = 0).<br>2. Rechts: ${pz(c)} · ${pz(k)} = ${m(c * k)}${kind === 0 ? `, und da steht auch ${m(c2)}. Beide Gleichungen sagen dasselbe → dieselbe Gerade → <b>unendlich viele Lösungen</b>.` : `, da steht aber ${m(c2)}. Gleiche Steigung, aber verschoben → parallele Geraden ohne Schnittpunkt → <b>keine Lösung</b>.`}`);
     },
     dotProd() {
       const u = [RNZ(-5, 5), R(-5, 5), RNZ(-5, 5)], v = [R(-5, 5), RNZ(-5, 5), R(-5, 5)], d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
@@ -45,7 +45,7 @@
       if (t % u[1] !== 0) return G.orthoK();
       const y = t / u[1];
       return { t: "num", q: `Für welches a stehen ${vec(u)} und (${m(k)}, a) senkrecht aufeinander?`, a: y,
-        sol: `Senkrecht ⇔ Skalarprodukt = 0: ${pz(u[0])}·${pz(k)} + ${pz(u[1])}·a = 0 → ${m(u[1])}a = ${m(t)} → a = <b>${m(y)}</b>` };
+        sol: `Regel: Zwei Vektoren stehen senkrecht, wenn ihr Skalarprodukt 0 ist.<br>Skalarprodukt: erste mal erste Komponente plus zweite mal zweite.<br>1. Ansetzen: ${pz(u[0])} · ${pz(k)} + ${pz(u[1])} · a = 0<br>2. Ausrechnen: ${m(w)} + ${pz(u[1])}a = 0 → ${m(u[1])}a = ${m(t)}<br>3. Durch ${m(u[1])} teilen: a = <b>${m(y)}</b>` };
     },
     inv2() {
       for (;;) {
@@ -60,10 +60,10 @@
     },
     improper() {
       const kind = R(0, 2);
-      if (kind === 0) { const c = R(1, 9), p = pick([2, 3]); const ans = simp(c, p - 1); return { t: "frac", simplest: true, q: `Berechne ∫<sub>1</sub><sup>∞</sup> ${c}/x${p === 2 ? "²" : "³"} dx.`, a: ans, sol: `Stammfunktion: ${p === 2 ? `−${c}/x` : `−${c}/(2x²)`}. Für x → ∞ geht sie gegen 0.<br>Wert = 0 − (${p === 2 ? `−${c}` : `−${c}/2`}) = ${F(ans[0], ans[1])}` }; }
-      if (kind === 1) { const k = R(2, 9); return { t: "frac", simplest: true, q: `Berechne ∫<sub>0</sub><sup>∞</sup> e<sup>−${k}x</sup> dx.`, a: [1, k], sol: `Stammfunktion −e<sup>−${k}x</sup>/${k}, gegen 0 für x → ∞.<br>Wert = 0 − (−1/${k}) = ${F(1, k)}` }; }
+      if (kind === 0) { const c = R(1, 9), p = pick([2, 3]); const ans = simp(c, p - 1); return { t: "frac", simplest: true, q: `Berechne ∫<sub>1</sub><sup>∞</sup> ${c}/x${p === 2 ? "²" : "³"} dx.`, a: ans, sol: `Ein uneigentliches Integral hat eine Grenze ∞. Man rechnet mit einer Zahl b statt ∞ und schaut, wohin das Ergebnis für b → ∞ geht.<br>1. Umschreiben: ${c}/x${p === 2 ? "²" : "³"} = ${c} · x<sup>−${p}</sup><br>2. Stammfunktion (Exponent + 1, durch neuen Exponenten teilen): ${c} · x<sup>−${p - 1}</sup> / (−${p - 1}) = ${p === 2 ? `−${c}/x` : `−${c}/(2x²)`}<br>3. Obere Grenze b → ∞: der Bruch wird beliebig klein → 0<br>4. Untere Grenze 1 einsetzen: ${p === 2 ? `−${c}` : `−${c}/2`}<br>Wert = 0 − (${p === 2 ? `−${c}` : `−${c}/2`}) = <b>${F(ans[0], ans[1])}</b>` }; }
+      if (kind === 1) { const k = R(2, 9); return { t: "frac", simplest: true, q: `Berechne ∫<sub>0</sub><sup>∞</sup> e<sup>−${k}x</sup> dx.`, a: [1, k], sol: `1. Stammfunktion: (e<sup>−${k}x</sup>)' = −${k} · e<sup>−${k}x</sup>, darum ist F(x) = −e<sup>−${k}x</sup> / ${k} (Probe: ableiten ergibt e<sup>−${k}x</sup>).<br>2. Obere Grenze → ∞: e<sup>−${k}x</sup> wird beliebig klein → F geht gegen 0<br>3. Untere Grenze 0: e⁰ = 1, also F(0) = −1/${k}<br>Wert = 0 − (−1/${k}) = <b>${F(1, k)}</b>` }; }
       const opts = ["divergiert (∞)", "1", "0", "ln 2"];
-      return { t: "mc", q: "Was ergibt ∫<sub>1</sub><sup>∞</sup> 1/x dx?", opts, a: 0, sol: "Stammfunktion ln x, und ln x → ∞. Das Integral divergiert. Erst bei 1/x<sup>p</sup> mit p &gt; 1 konvergiert es." };
+      return { t: "mc", q: "Was ergibt ∫<sub>1</sub><sup>∞</sup> 1/x dx?", opts, a: 0, sol: "1. Stammfunktion von 1/x ist ln x.<br>2. ln b − ln 1 = ln b − 0. Für b → ∞ wächst ln b ohne Grenze (langsam, aber immer weiter).<br>Also <b>divergiert</b> das Integral: Die Fläche ist unendlich groß.<br>Merke: ∫ 1/x<sup>p</sup> von 1 bis ∞ ist nur für p &gt; 1 endlich (z. B. 1/x² ergibt 1)." };
     },
     lagrange() {
       for (;;) {

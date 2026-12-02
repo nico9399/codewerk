@@ -10,22 +10,22 @@
     arithN() {
       const a1 = R(-10, 20), d = RNZ(-5, 8), n = R(5, 30);
       return { t: "num", q: `Arithmetische Folge: a₁ = ${m(a1)}, Differenz d = ${m(d)}. Wie groß ist a<sub>${n}</sub>?`, a: a1 + (n - 1) * d,
-        sol: `a<sub>n</sub> = a₁ + (n − 1) · d = ${m(a1)} + ${n - 1} · ${pz(d)} = ${m(a1 + (n - 1) * d)}` };
+        sol: `Arithmetische Folge: Von Glied zu Glied kommt immer ${m(d)} dazu: ${Array.from({ length: 4 }, (_, i) => m(a1 + i * d)).join(", ")}, …<br>Bis zum ${n}. Glied kommt d also ${n - 1}-mal dazu (das 1. Glied ist schon da).<br>a<sub>${n}</sub> = a₁ + (${n} − 1) · d = ${m(a1)} + ${n - 1} · ${pz(d)} = ${m(a1)} ${(n - 1) * d < 0 ? "−" : "+"} ${Math.abs((n - 1) * d)} = <b>${m(a1 + (n - 1) * d)}</b>` };
     },
     arithSum() {
       const a1 = R(1, 20), d = R(1, 6), n = pick([10, 12, 20, 25, 30]); const an = a1 + (n - 1) * d;
       return { t: "num", q: `Summe der ersten ${n} Glieder der Folge ${a1}, ${a1 + d}, ${a1 + 2 * d}, … ?`, a: n * (a1 + an) / 2,
-        sol: `Letztes Glied a<sub>${n}</sub> = ${an}<br>s<sub>n</sub> = n · (a₁ + a<sub>n</sub>) / 2 = ${n} · ${a1 + an} / 2 = ${num(n * (a1 + an) / 2)}` };
+        sol: `Trick von Gauß: Erstes und letztes Glied ergeben zusammen dasselbe wie zweites und vorletztes usw.<br>1. Letztes Glied: a<sub>${n}</sub> = a₁ + (${n} − 1) · d = ${a1} + ${n - 1} · ${d} = ${an}<br>2. Ein Paar: ${a1} + ${an} = ${a1 + an}. Es gibt ${n} / 2 solche Paare.<br>3. Summe: ${n} · ${a1 + an} / 2 = <b>${num(n * (a1 + an) / 2)}</b>` };
     },
     geoN() {
       const a1 = pick([1, 2, 3, 5]), q = pick([2, 3]), n = R(3, 7);
       return { t: "num", q: `Geometrische Folge: a₁ = ${a1}, Quotient q = ${q}. Wie groß ist a<sub>${n}</sub>?`, a: a1 * q ** (n - 1),
-        sol: `a<sub>n</sub> = a₁ · q<sup>n−1</sup> = ${a1} · ${q}${sup(n - 1)} = ${a1 * q ** (n - 1)}` };
+        sol: `Geometrische Folge: Jedes Glied ist das ${q}-fache des vorherigen: ${Array.from({ length: n }, (_, i) => a1 * q ** i).join(", ")}<br>Formel: a<sub>n</sub> = a₁ · q<sup>n−1</sup> (bis zum ${n}. Glied wird ${n - 1}-mal mit ${q} malgenommen)<br>a<sub>${n}</sub> = ${a1} · ${q}${sup(n - 1)} = ${a1} · ${q ** (n - 1)} = <b>${a1 * q ** (n - 1)}</b>` };
     },
     geoSum() {
       const a1 = pick([1, 2, 3]), q = 2, n = R(4, 8);
       return { t: "num", q: `Summe der ersten ${n} Glieder von ${a1}, ${a1 * 2}, ${a1 * 4}, …?`, a: a1 * (q ** n - 1) / (q - 1),
-        sol: `s<sub>n</sub> = a₁ · (q<sup>n</sup> − 1) / (q − 1) = ${a1} · (2${sup(n)} − 1) / 1 = ${a1 * (q ** n - 1)}` };
+        sol: `Die Folge verdoppelt sich, also q = 2. Glieder: ${Array.from({ length: n }, (_, i) => a1 * 2 ** i).join(" + ")}<br>Direkt addiert: ${a1 * (q ** n - 1)}<br>Mit der Formel (bei vielen Gliedern schneller): s<sub>n</sub> = a₁ · (q<sup>n</sup> − 1) / (q − 1) = ${a1} · (2${sup(n)} − 1) / (2 − 1) = ${a1} · ${2 ** n - 1} = <b>${a1 * (q ** n - 1)}</b>` };
     },
     annuityEnd() {
       const r = pick([100, 200, 500, 1000, 1200]), p = pick([2, 3, 4, 5]), n = R(3, 15); const q = 1 + p / 100;
@@ -36,7 +36,7 @@
     seqMc() {
       return pick([
         { t: "mc", q: "Welche Folge ist geometrisch?", opts: ["3, 6, 12, 24", "3, 6, 9, 12", "1, 4, 9, 16", "2, 3, 5, 8"], a: 0, sol: "Geometrisch: konstanter Quotient (×2). 3, 6, 9, 12 ist arithmetisch (+3)." },
-        { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge", "Quadratzahlen", "Konstante Folge"], a: 0, sol: "Jedes Jahr wird mit demselben Faktor q multipliziert." },
+        { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge", "Quadratzahlen", "Konstante Folge"], a: 0, sol: "Beim Zinseszins wird jedes Jahr mit demselben Faktor q = 1 + p/100 malgenommen: K₀, K₀·q, K₀·q², … Ein konstanter Faktor von Glied zu Glied ist genau die Definition einer geometrischen Folge. (Arithmetisch wäre: jedes Jahr derselbe Betrag dazu, das ist einfacher Zins ohne Zinseszins.)" },
       ]);
     },
     integPoly() {
@@ -45,7 +45,7 @@
       const Fx = (x) => a / 3 * x ** 3 + b / 2 * x ** 2;
       const v = Fx(hi) - Fx(lo);
       return { t: "num", q: `Berechne ∫<sub>${lo}</sub><sup>${hi}</sup> (${poly([[a, "x²"], [b, "x"]])}) dx`, a: v,
-        sol: `Stammfunktion: F(x) = ${poly([[a / 3, "x³"], [b / 2, "x²"]])}<br>F(${hi}) − F(${lo}) = ${num(Fx(hi))} − ${num(Fx(lo))} = ${num(v)}` };
+        sol: `1. Stammfunktion bilden (umgekehrt zur Ableitung): Exponent + 1, dann durch den neuen Exponenten teilen.<br>${poly([[a, "x²"]])} → ${a}/3 · x³ = ${poly([[a / 3, "x³"]])}${b ? `, ${poly([[b, "x"]])} → ${m(b)}/2 · x² = ${poly([[b / 2, "x²"]])}` : ""}<br>F(x) = ${poly([[a / 3, "x³"], [b / 2, "x²"]])}<br>2. Obere Grenze minus untere Grenze einsetzen: F(${hi}) − F(${lo}) = ${num(Fx(hi))} − ${pz(Fx(lo))} = <b>${num(v)}</b><br>Probe: F ableiten muss wieder die Funktion im Integral ergeben.` };
     },
     antiMc() {
       const a = R(2, 6), n = R(1, 4);
@@ -63,7 +63,7 @@
       const i = R(0, 1), j = R(0, 1); const v = A[i][0] * B[0][j] + A[i][1] * B[1][j];
       const mat = window.U.mat;
       return { t: "num", q: `A = ${mat(A)} B = ${mat(B)}<br>Welcher Wert steht in A · B in Zeile ${i + 1}, Spalte ${j + 1}?`, a: v,
-        sol: `Zeile ${i + 1} von A mal Spalte ${j + 1} von B:<br>${pz(A[i][0])} · ${pz(B[0][j])} + ${pz(A[i][1])} · ${pz(B[1][j])} = ${m(v)}` };
+        sol: `Regel: Der Eintrag in Zeile ${i + 1}, Spalte ${j + 1} entsteht aus <b>Zeile ${i + 1} von A</b> und <b>Spalte ${j + 1} von B</b>: erste Zahl mal erste Zahl, plus zweite mal zweite.<br>Zeile ${i + 1} von A: (${m(A[i][0])}, ${m(A[i][1])}), Spalte ${j + 1} von B: (${m(B[0][j])}, ${m(B[1][j])})<br>${pz(A[i][0])} · ${pz(B[0][j])} + ${pz(A[i][1])} · ${pz(B[1][j])} = ${m(A[i][0] * B[0][j])} + ${pz(A[i][1] * B[1][j])} = <b>${m(v)}</b>` };
     },
     det() {
       const a = R(-5, 6), b = R(-5, 6), c = R(-5, 6), d = R(-5, 6);
@@ -73,18 +73,18 @@
     probDice() {
       const s = R(2, 12); const ways = [...Array(6)].reduce((acc, _, i) => acc + [...Array(6)].filter((__, j) => i + j + 2 === s).length, 0);
       return { t: "frac", simplest: true, q: `Zwei faire Würfel werden geworfen. Wie groß ist die Wahrscheinlichkeit, dass die Augensumme ${s} ist? <span class="muted small">(als Bruch)</span>`, a: simp(ways, 36),
-        sol: `36 gleich wahrscheinliche Ergebnisse, davon ${ways} mit Summe ${s}.<br>P = ${F(ways, 36)}${gcd(ways, 36) > 1 ? " = " + FS(ways, 36) : ""} (Laplace: günstige / mögliche)` };
+        sol: `Laplace-Regel: P = günstige Ergebnisse / mögliche Ergebnisse (alle gleich wahrscheinlich).<br>1. Mögliche: Würfel 1 hat 6 Ergebnisse, Würfel 2 auch → 6 · 6 = 36<br>2. Günstige: Paare mit Summe ${s}: ${[1, 2, 3, 4, 5, 6].filter((i) => s - i >= 1 && s - i <= 6).map((i) => `(${i}|${s - i})`).join(", ")} → ${ways}<br>(1|2) und (2|1) zählen getrennt, weil es zwei verschiedene Würfel sind.<br>3. P = ${F(ways, 36)}${gcd(ways, 36) > 1 ? " = <b>" + FS(ways, 36) + "</b>" : ""}` };
     },
     probUrn() {
       const r = R(2, 8), b = R(2, 8);
       return { t: "frac", simplest: true, q: `In einer Kiste liegen ${r} defekte und ${b} intakte Teile. Du ziehst zwei Teile <b>ohne</b> Zurücklegen. Wie wahrscheinlich sind beide defekt? <span class="muted small">(als Bruch)</span>`, a: simp(r * (r - 1), (r + b) * (r + b - 1)),
-        sol: `P = ${F(r, r + b)} · ${F(r - 1, r + b - 1)} = ${F(r * (r - 1), (r + b) * (r + b - 1))} = ${FS(r * (r - 1), (r + b) * (r + b - 1))}<br>Pfadregel: entlang des Pfades multiplizieren.` };
+        sol: `1. Erster Zug: ${r} von ${r + b} Teilen sind defekt → ${F(r, r + b)}<br>2. Zweiter Zug: Ein defektes ist schon weg (ohne Zurücklegen). Jetzt sind noch ${r - 1} defekte von ${r + b - 1} Teilen da → ${F(r - 1, r + b - 1)}<br>3. Pfadregel: Beides muss passieren, also malnehmen:<br>${F(r, r + b)} · ${F(r - 1, r + b - 1)} = ${F(r * (r - 1), (r + b) * (r + b - 1))} = <b>${FS(r * (r - 1), (r + b) * (r + b - 1))}</b>` };
     },
     probComp() {
       const p = pick([2, 5, 10, 20]), n = pick([2, 3]);
       const v = 1 - (1 - p / 100) ** n;
       return { t: "num", q: `Ein Bauteil fällt mit ${p} % Wahrscheinlichkeit aus. Wie groß ist die Wahrscheinlichkeit, dass von ${n} unabhängigen Bauteilen <b>mindestens eins</b> ausfällt? <span class="muted small">(in %, auf 2 Nachkommastellen)</span>`, a: Math.round(v * 10000) / 100, tol: 0.011, unit: "%",
-        sol: `Gegenereignis: keins fällt aus = ${num(1 - p / 100)}${sup(n)} = ${num((1 - p / 100) ** n, 4)}<br>P(mindestens eins) = 1 − ${num((1 - p / 100) ** n, 4)} = ${num(v * 100)} %` };
+        sol: `Trick: „Mindestens eins“ ist umständlich (genau 1, genau 2, …). Leichter ist das Gegenteil: <b>keins</b> fällt aus.<br>1. Ein Bauteil hält mit 1 − ${num(p / 100)} = ${num(1 - p / 100)}<br>2. Alle ${n} halten (unabhängig, also malnehmen): ${num(1 - p / 100)}${sup(n)} = ${num((1 - p / 100) ** n, 4)}<br>3. Gegenteil davon: 1 − ${num((1 - p / 100) ** n, 4)} = ${num(v, 4)} = <b>${num(v * 100)} %</b>` };
     },
     expect() {
       const g = [pick([10, 20, 50]), pick([2, 5]), 0], p = [pick([5, 10]), pick([20, 30])]; p.push(100 - p[0] - p[1]);
