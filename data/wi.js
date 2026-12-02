@@ -55,7 +55,7 @@
       const pS = R(2, 8), b = R(1, 3), d = R(1, 3); const a = pS * (b + d) + R(0, 0);
       // Nachfrage x = a − b·p ; Angebot x = d·p ... Gleichgewicht a − b p = d p → p = a/(b+d)
       return { t: "num", q: `Nachfrage: x = ${a} − ${b === 1 ? "" : b}p. Angebot: x = ${d === 1 ? "" : d}p. Bei welchem Preis p ist der Markt im Gleichgewicht?`, a: pS,
-        sol: `Gleichgewicht: Angebot = Nachfrage<br>${a} − ${b === 1 ? "" : b}p = ${d === 1 ? "" : d}p → ${a} = ${b + d}p → p = ${pS}<br>Menge: x = ${d * pS}` };
+        sol: `Im Gleichgewicht wollen Käufer genau so viel kaufen, wie Verkäufer anbieten: Angebot = Nachfrage.<br>1. Gleichsetzen: ${a} − ${b === 1 ? "" : b}p = ${d === 1 ? "" : d}p<br>2. ${b === 1 ? "" : b}p nach rechts: ${a} = ${b + d}p<br>3. Durch ${b + d} teilen: p = <b>${pS}</b><br>4. Menge aus dem Angebot: x = ${d === 1 ? pS : `${d} · ${pS} = ${d * pS}`} (Probe mit der Nachfrage: ${a} − ${b === 1 ? "" : b + " · "}${pS} = ${a - b * pS} ✓)` + window.U.chart({ xmax: a * 1.08, ymax: (a / b) * 1.1, aria: `Preis-Mengen-Diagramm: Nachfrage fällt, Angebot steigt, Schnittpunkt bei Menge ${d * pS} und Preis ${pS}`, lines: [{ pts: [[0, a / b], [a, 0]], cls: "d", label: "N", at: [a * 0.1, a / b * 0.9] }, { pts: [[0, 0], [d * (a / b) * 1.05, (a / b) * 1.05]], cls: "s", label: "A", at: [Math.min(a, d * (a / b) * 0.95), (a / b) * 0.95] }], points: [{ x: d * pS, y: pS, label: "GG" }] }) };
     },
     inflation() {
       const p0 = pick([100, 104.2, 110, 118.5]), r = pick([1.5, 2, 2.5, 3, 4, 6]); const p1 = Math.round(p0 * (1 + r / 100) * 10) / 10;

@@ -81,5 +81,32 @@
     const label = "Matrix: " + rows.map((r) => r.map(f).join(", ")).join("; ");
     return `<span class="mat" role="img" aria-label="${label}" style="grid-template-columns: repeat(${rows[0].length}, auto)">${rows.map((r) => r.map((v) => `<span aria-hidden="true">${f(v)}</span>`).join("")).join("")}</span>`;
   };
+  // Wirtschafts-Diagramm (Preis-Mengen-Diagramm, Kosten, IS-LM …) als SVG.
+  // o = { xmax, ymax, xlabel, ylabel, aria, lines:[{pts:[[x,y],…], cls:"d|s|m|h|k", label, lx, ly, dash}],
+  //       areas:[{pts, cls:"a1|a2|a3", label, at:[x,y]}], points:[{x, y, label, guides, xt, yt}], hlines:[{y, label, cls}], vlines:[{x,label,cls}] }
+  U.chart = (o) => {
+    const W = 320, H = 232, L = 40, Rm = 18, T = 14, B = 30;
+    const X = (x) => L + (x / o.xmax) * (W - L - Rm), Y = (y) => H - B - (y / o.ymax) * (H - T - B);
+    const f = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",").replace("-", "−");
+    const pts = (p) => p.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");
+    let s = `<svg class="econ" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria || "Diagramm"}">`;
+    for (const a of o.areas || []) {
+      s += `<polygon class="ar ${a.cls || "a1"}" points="${pts(a.pts)}"/>`;
+      if (a.label && a.at) s += `<text class="al" x="${X(a.at[0])}" y="${Y(a.at[1])}">${a.label}</text>`;
+    }
+    s += `<path class="ax" d="M${L} ${T - 4}V${H - B}H${W - Rm + 6}"/><path class="axh" d="M${L - 4} ${T + 2}L${L} ${T - 5}L${L + 4} ${T + 2}M${W - Rm - 1} ${H - B - 4}L${W - Rm + 6} ${H - B}L${W - Rm - 1} ${H - B + 4}"/>`;
+    s += `<text class="tl" x="${L - 6}" y="${T + 2}" text-anchor="end">${o.ylabel || "p"}</text><text class="tl" x="${W - Rm + 4}" y="${H - B + 18}" text-anchor="end">${o.xlabel || "x"}</text>`;
+    for (const h of o.hlines || []) s += `<line class="hl ${h.cls || ""}" x1="${L}" x2="${W - Rm}" y1="${Y(h.y)}" y2="${Y(h.y)}"/><text class="tk" x="${L - 4}" y="${Y(h.y) + 4}" text-anchor="end">${h.tick != null ? h.tick : f(h.y)}</text>` + (h.label ? `<text class="ll ${h.cls || ""}" x="${W - Rm}" y="${Y(h.y) - 5}" text-anchor="end">${h.label}</text>` : "");
+    for (const v of o.vlines || []) s += `<line class="hl ${v.cls || ""}" y1="${T}" y2="${H - B}" x1="${X(v.x)}" x2="${X(v.x)}"/><text class="tk" x="${X(v.x)}" y="${H - B + 14}" text-anchor="middle">${v.tick != null ? v.tick : f(v.x)}</text>` + (v.label ? `<text class="ll ${v.cls || ""}" x="${X(v.x) + 4}" y="${T + 8}">${v.label}</text>` : "");
+    for (const l of o.lines || []) {
+      s += `<polyline class="ln ${l.cls || "d"}${l.dash ? " dash" : ""}" points="${pts(l.pts)}"/>`;
+      if (l.label) { const [lx, ly] = l.at || l.pts[l.pts.length - 1]; s += `<text class="ll ${l.cls || "d"}" x="${X(lx) + (l.dx || 4)}" y="${Y(ly) + (l.dy || 0)}">${l.label}</text>`; }
+    }
+    for (const p of o.points || []) {
+      if (p.guides !== false) s += `<path class="gd" d="M${L} ${Y(p.y)}H${X(p.x)}V${H - B}"/><text class="tk" x="${L - 4}" y="${Y(p.y) + 4}" text-anchor="end">${p.yt != null ? p.yt : f(p.y)}</text><text class="tk" x="${X(p.x)}" y="${H - B + 14}" text-anchor="middle">${p.xt != null ? p.xt : f(p.x)}</text>`;
+      s += `<circle class="pt" cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5"/>` + (p.label ? `<text class="pl" x="${X(p.x) + 8}" y="${Y(p.y) - 7}">${p.label}</text>` : "");
+    }
+    return s + "</svg>";
+  };
   window.U = U;
 })();
