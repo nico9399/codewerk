@@ -498,3 +498,8 @@ svg.bpmn .pool { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .flist dt { font-weight: 700; margin-top: 12px; }
 .flist dd { margin: 4px 0 0; }
 .flist .fx { display: block; background: var(--surface-2); border-radius: 10px; padding: 8px 10px; line-height: 1.6; overflow-x: auto; }
+
+/* Aufgaben mit Teilschritten */
+.parts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.part .plabel { display: block; margin-bottom: 6px; line-height: 1.45; }
+.part .pin { width: 100%; }

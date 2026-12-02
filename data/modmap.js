@@ -22,6 +22,7 @@
     b3: "31031 · Einheiten 1 und 2 (Kosten- und Leistungsrechnung)",
     b4: "31031 · Einheit 3 (Produktion und Logistik) und Einheit 4 (Marketing)",
     w5: "31751 (ER-Modell und BPMN)", w6: "31951 · Einheiten 1, 2, 3, 4 und 5", w7: "31771 · Einheiten 1 bis 6", w8: "Pflichtseminar und Bachelorarbeit (Semester 5 und 6)",
+    mk: "31101 · Klausurtraining (Einheiten 1, 2 und Statistikteil)", bk: "31001 · Klausurtraining (BWL und VWL)", wk: "31071 · Klausurtraining",
     d1: "63017 (SQL)", d2: "63017 (ER-Modell, Normalisierung) · 31071 · Einheit 6", d3: "63017 (relationale Algebra)",
   };
   const LESSON = {

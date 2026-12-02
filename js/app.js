@@ -128,6 +128,7 @@
     if (ex.digits) return String(ex.a);
     if (ex.t === "sql") return `<pre class="code"><code>${esc(ex.solution)}</code></pre>`;
     if (ex.t === "order") return `<pre class="code"><code>${esc(ex.lines.join("\n"))}</code></pre>`;
+    if (ex.t === "steps") return ex.parts.map((p, k) => `${"abcdefgh"[k]}) ${p.unit === "€" ? eur(p.a) : num(p.a, 4) + (p.unit ? " " + p.unit : "")}`).join("<br>");
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
   }
@@ -136,6 +137,13 @@
     if (ex.t === "mc") return { ok: input === ex.a };
     if (ex.t === "order") return { ok: input.length === ex.lines.length && input.every((v, k) => ex.lines[v] === ex.lines[k]) };
     if (ex.t === "multi") { const sel = [...input].sort((x, y) => x - y); return { ok: sel.length === ex.a.length && sel.every((v, i) => v === ex.a[i]) }; }
+    if (ex.t === "steps") {
+      const vs = input.map(parse);
+      if (vs.some((v) => Number.isNaN(v))) return { invalid: true, msg: "Bitte gib in jedes Feld eine Zahl ein, z. B. 12,5 oder −3." };
+      const parts = ex.parts.map((p, k) => Math.abs(vs[k] - p.a) <= (p.tol != null ? p.tol : 1e-6 + Math.abs(p.a) * 1e-9) + 1e-9);
+      const c = parts.filter(Boolean).length;
+      return { ok: c === parts.length, parts, msg: c === parts.length ? "" : `${c} von ${parts.length} Teilen richtig.` };
+    }
     if (ex.t === "num") {
       const v = parse(input);
       if (Number.isNaN(v)) return { invalid: true, msg: "Bitte gib eine Zahl ein, z. B. 12,5 oder −3." };
@@ -563,6 +571,9 @@
       sqlReady();
     } else if (ex.t === "mission") {
       inputHtml = `<p class="hint">Mach die Aufgabe in Claude und hake ab, was du erledigt hast. Missionen werden nicht bewertet.</p><fieldset class="opts multi"><legend class="sr-only">Checkliste</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
+    } else if (ex.t === "steps") {
+      inputHtml = `<ol class="parts">${ex.parts.map((p, k) => `<li class="part"><label for="ans${k}" class="plabel"><b>${"abcdefgh"[k]})</b> ${p.q}</label><div class="ansrow"><input id="ans${k}" class="pin" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${k < ex.parts.length - 1 ? "next" : "done"}" placeholder="Antwort">${p.unit ? `<span class="aunit">${p.unit}</span>` : ""}</div></li>`).join("")}</ol>
+        <div class="keys" aria-label="Sonderzeichen"><button data-key="-" aria-label="Minus">−</button><button data-key="," aria-label="Komma">,</button></div>`;
     } else {
       inputHtml = `<label for="ans" class="sr-only">Deine Antwort</label><div class="ansrow"><input id="ans" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${ex.t === "frac" ? "z. B. 3/4" : "Antwort"}">${ex.unit ? `<span class="aunit">${ex.unit}</span>` : ""}</div>
         <div class="keys" aria-label="Sonderzeichen"><button data-key="-" aria-label="Minus">−</button><button data-key="/" aria-label="Bruchstrich">/</button><button data-key="," aria-label="Komma">,</button></div>`;
@@ -573,6 +584,8 @@
         <div id="fb" class="fb" aria-live="polite"></div></section>
       <div id="actions" class="stack">${ex.t === "mission" ? `<button class="btn" data-act="check">Weiter</button><button class="link center block" data-act="check">Später machen</button>` : `<button class="btn" data-act="check" ${ex.t === "mc" || ex.t === "multi" || ex.t === "order" ? "disabled" : ""}>Prüfen</button>
       <button class="link center block" data-act="idk">${s.kind === "klausur" ? "Überspringen" : "Weiß ich nicht"}</button>`}</div>`, ex.t === "num" || ex.t === "frac" ? null : ".q");
+    $app.querySelectorAll(".pin").forEach((p, k, all) => p.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (k < all.length - 1) all[k + 1].focus(); else doCheck(); } }));
+    if (ex.t === "steps") { if (window.matchMedia("(pointer: fine)").matches) $app.querySelector(".pin").focus(); else $app.querySelector(".q").focus({ preventScroll: true }); }
     const inp = document.getElementById("ans");
     if (inp) {
       inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && (inp.tagName !== "TEXTAREA" || e.ctrlKey || e.metaKey)) { e.preventDefault(); doCheck(); } });
@@ -596,6 +609,11 @@
     else if (ex.t === "mc") { if (s.chosen == null) return; res = check(ex, s.chosen); }
     else if (ex.t === "multi") { if (!s.multi || !s.multi.size) return; res = check(ex, [...s.multi]); }
     else if (ex.t === "order") { if (!s.ord || s.ord.length !== ex.lines.length) return; res = check(ex, s.ord); }
+    else if (ex.t === "steps") {
+      const vals = [...$app.querySelectorAll(".pin")].map((p) => p.value);
+      if (vals.some((v) => !v.trim())) { feedback({ invalid: true, msg: "Bitte fülle alle Teile aus. Wenn du einen Teil nicht weißt, tippe auf „Weiß ich nicht“." }); return; }
+      res = check(ex, vals);
+    }
     else {
       const v = document.getElementById("ans").value;
       if (!v.trim()) { feedback({ invalid: true, msg: "Bitte gib zuerst eine Antwort ein." }); return; }
@@ -632,6 +650,7 @@
     // Anzeige
     const inp = document.getElementById("ans");
     if (inp) { inp.readOnly = true; if (!res.idk) inp.classList.add(res.ok ? "ok" : "bad"); }
+    $app.querySelectorAll(".pin").forEach((p, k) => { p.readOnly = true; if (!res.idk && res.parts) p.classList.add(res.parts[k] ? "ok" : "bad"); });
     $app.querySelectorAll(".keys button, .ordline").forEach((b) => (b.disabled = true));
     if (ex.t === "order") { const ol = $app.querySelector(".ordsel"); if (ol) ol.classList.add(res.ok ? "ok" : "bad"); }
     $app.querySelectorAll(".opt").forEach((b, i) => {
@@ -1111,10 +1130,12 @@
   }
 
   // ---------- Ereignisse ----------
+  let lastAns = null;
+  document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("#ans, .pin")) lastAns = e.target; });
   document.addEventListener("click", (e) => {
     const k = e.target.closest("[data-key]");
     if (k && !k.disabled) {
-      const inp = document.getElementById("ans"); if (!inp || inp.readOnly) return;
+      const inp = (lastAns && lastAns.isConnected ? lastAns : null) || document.getElementById("ans") || document.querySelector(".pin"); if (!inp || inp.readOnly) return;
       const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? inp.value.length;
       inp.value = inp.value.slice(0, a) + k.dataset.key + inp.value.slice(b);
       inp.setSelectionRange(a + 1, a + 1);
