@@ -503,3 +503,12 @@ svg.bpmn .pool { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .parts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
 .part .plabel { display: block; margin-bottom: 6px; line-height: 1.45; }
 .part .pin { width: 100%; }
+
+/* Formeln-Dialog in der Lektion */
+.fdlg { border: none; padding: 0; width: min(560px, 100vw); max-width: 100vw; max-height: 85vh; margin: auto auto 0; border-radius: 22px 22px 0 0; background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+@media (min-width: 700px) { .fdlg { margin: auto; border-radius: 22px; } }
+.fdlg::backdrop { background: rgba(0, 0, 0, .45); }
+.fdlg-in { padding: 8px 16px calc(16px + var(--safe-b, 0px)); }
+.fdlg-h { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 1; }
+.fdlg-h h2 { margin: 0; font-size: 1.25rem; }
+.fdlg .fgroup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }

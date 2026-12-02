@@ -552,11 +552,30 @@
     startSession({ kind: "placement", title: "Einstufungstest", items, intro: true, phase: "intro" });
   }
 
+  function formGroupsFor(s) {
+    if (!s || ["klausur", "exam", "placement", "cards"].includes(s.kind)) return [];
+    const ex = s.items && s.items[s.i];
+    const l = lessonById((ex && ex._l) || s.lessonId || s.drillId);
+    const areaId = l ? l.area.id : s.areaId, unitId = l ? l.unit.id : null;
+    const map = { vwl: ["vwl"], bwl: ["bwl"], am: ["info", "mathe"], ti: ["info"], sec: ["info"], cs: ["info"] };
+    let ids = map[areaId] || [];
+    if (areaId === "mathe") ids = ["m5", "m7"].includes(unitId) ? ["stat", "mathe"] : unitId === "mk" ? ["mathe", "stat"] : ["mathe", "stat"];
+    if (areaId === "wi") ids = ["w1", "wk"].includes(unitId) ? ["bwl"] : ["w6", "w7", "w4"].includes(unitId) ? ["info"] : [];
+    return ids.map((id) => (window.CW_FORMELN || []).find((g) => g.id === id)).filter(Boolean);
+  }
+  function openFormeln() {
+    const gs = formGroupsFor(session); if (!gs.length) return;
+    let dlg = document.getElementById("formDlg");
+    if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "formDlg"; dlg.className = "fdlg"; document.body.appendChild(dlg); dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); }); }
+    dlg.innerHTML = `<div class="fdlg-in"><header class="fdlg-h"><h2>Formeln</h2><button class="iconbtn" data-close aria-label="Formeln schließen">${icon("x")}</button></header>${gs.map((g, i) => `<details class="fgroup"${i === 0 ? " open" : ""}><summary><span class="grow">${g.title}</span>${icon("chev", "chev")}</summary><dl class="flist">${g.items.map(([name, f, hint]) => `<dt>${name}</dt><dd><span class="fx">${f}</span>${hint ? `<span class="muted small block">${hint}</span>` : ""}</dd>`).join("")}</dl></details>`).join("")}</div>`;
+    dlg.showModal();
+  }
   function renderSession() {
     const s = session;
     persistSession();
     if (s.kind === "cards") return renderCard();
-    const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span></header>`;
+    const fg = formGroupsFor(s).length;
+    const head = (label, p) => `<header class="shead"><button class="iconbtn" data-act="quit" aria-label="Beenden">${icon("x")}</button><div class="grow">${bar(p, label)}</div><span class="muted small" aria-hidden="true">${label}</span>${fg ? `<button class="iconbtn" data-act="formeln2" aria-label="Formeln anzeigen" title="Formeln">${icon("calc")}</button>` : ""}</header>`;
     if (s.phase === "kintro") {
       const k = KLAUS.find((x) => x.id === s.klausurId);
       return show(`${head("Start", 0)}<section class="card prose"><h2 class="ptitle">Probeklausur ${esc(k.title)}</h2>
@@ -1180,7 +1199,7 @@
     if (!t || t.disabled) return;
     const act = t.dataset.act, id = t.dataset.id;
     // Klicks auf veraltete Sitzungs-Knöpfe (z. B. Doppeltipp nach Ende der Runde) ignorieren
-    const SESSION_ACTS = ["begin", "kbegin", "lnext", "lprev", "opt", "mopt", "check", "idk", "next", "cardFlip", "cardYes", "cardNo", "ordPick", "ordBack", "quit", "quitNow"];
+    const SESSION_ACTS = ["begin", "kbegin", "lnext", "lprev", "opt", "mopt", "check", "idk", "next", "cardFlip", "cardYes", "cardNo", "ordPick", "ordBack", "quit", "quitNow", "formeln2"];
     if (!session && SESSION_ACTS.includes(act)) return;
     switch (act) {
       case "tab": setTab(t.dataset.tab); break;
@@ -1249,6 +1268,7 @@
       case "cardDel": if (confirm("Karte löschen?")) { S.ownCards = (S.ownCards || []).filter((c) => c.id !== id); save(); viewCardsManage(); } break;
       case "glossar": sub = viewGlossar; render(); break;
       case "formeln": sub = viewFormeln; render(); break;
+      case "formeln2": openFormeln(); break;
       case "glossArea": glossArea = id; viewGlossar(); break;
       case "stats": sub = viewStats; render(); break;
       case "subBack": sub = null; render(); break;
