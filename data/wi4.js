@@ -49,7 +49,66 @@
     { id: "h1", k: "msg", x: 120, y: 132 }, { id: "h2", k: "task", x: 190, y: 132, t: "Auftrag|bearbeiten" }, { id: "h3", k: "task", x: 270, y: 132, t: "Ware|liefern" },
   ], [["k1", "k2"], ["k2", "k3"], ["h1", "h2"], ["h2", "h3"], ["k2", "h1", "", "msg"], ["h3", "k3", "", "msg"]], "BPMN mit zwei Pools Kunde und Händler. Kunde: Start, Bestellung senden, Ware annehmen. Händler: Nachrichten-Startereignis, Auftrag bearbeiten, Ware liefern. Gestrichelte Nachrichtenflüsse zwischen den Pools", [{ y: 4, h: 72, t: "Kunde" }, { y: 98, h: 72, t: "Händler" }]);
 
+
+  const D_BAD1 = bpmn([
+    { id: "k1", k: "start", x: 48, y: 34 }, { id: "k2", k: "task", x: 130, y: 34, t: "Bestellung|senden" }, { id: "k3", k: "end", x: 300, y: 34 },
+    { id: "h1", k: "task", x: 200, y: 132, t: "Auftrag|bearbeiten" }, { id: "h2", k: "end", x: 300, y: 132 },
+  ], [["k1", "k2"], ["k2", "h1"], ["h1", "h2"], ["k2", "k3"]], "Zwei Pools Kunde und Händler. Ein durchgezogener Sequenzfluss führt von Bestellung senden im Pool Kunde direkt zu Auftrag bearbeiten im Pool Händler", [{ y: 4, h: 72, t: "Kunde" }, { y: 98, h: 72, t: "Händler" }]);
+  const D_BAD2 = bpmn([
+    { id: "s", k: "start", x: 18, y: 60 }, { id: "a", k: "task", x: 72, y: 60, t: "Antrag|prüfen" }, { id: "g", k: "xor", x: 130, y: 60 },
+    { id: "b", k: "task", x: 200, y: 22, t: "Antrag|annehmen" }, { id: "c", k: "task", x: 200, y: 98, t: "Antrag|ablehnen" }, { id: "e", k: "end", x: 290, y: 22 },
+  ], [["s", "a"], ["a", "g"], ["g", "b", "ja"], ["g", "c", "nein"], ["b", "e"]], "Prozess: Start, Antrag prüfen, exklusives Gateway, ja: Antrag annehmen und Ende, nein: Antrag ablehnen ohne weiteren Fluss");
+  const D_BAD3 = bpmn([
+    { id: "s", k: "start", x: 18, y: 60 }, { id: "a", k: "task", x: 72, y: 60, t: "Auftrag|erfassen" }, { id: "g", k: "and", x: 128, y: 60 },
+    { id: "b", k: "task", x: 188, y: 22, t: "Rechnung|schreiben" }, { id: "c", k: "task", x: 188, y: 98, t: "Ware|packen" }, { id: "j", k: "xor", x: 248, y: 60 }, { id: "e", k: "end", x: 300, y: 60 },
+  ], [["s", "a"], ["a", "g"], ["g", "b"], ["g", "c"], ["b", "j"], ["c", "j"], ["j", "e"]], "Prozess: paralleles Gateway teilt in Rechnung schreiben und Ware packen, zusammengeführt wird mit einem exklusiven Gateway");
   Object.assign(W.gen, {
+
+    bpmnOrder() {
+      const sc = pick([
+        ["Online-Bestellung", ["Startereignis: Bestellung geht ein", "Aufgabe: Bestellung prüfen", "Exklusives Gateway: Ware auf Lager?", "Aufgabe (ja): Ware versenden / (nein): Nachbestellen", "Exklusives Gateway: Zweige zusammenführen", "Endereignis: Bestellung erledigt"]],
+        ["Urlaubsantrag", ["Startereignis: Mitarbeiter stellt Antrag", "Aufgabe: Vorgesetzte prüft Antrag", "Exklusives Gateway: genehmigt?", "Aufgabe (ja): Urlaub im System eintragen / (nein): Ablehnung begründen", "Exklusives Gateway: Zweige zusammenführen", "Endereignis: Mitarbeiter informiert"]],
+        ["Auftragsabwicklung", ["Startereignis: Auftrag erteilt", "Aufgabe: Auftrag erfassen", "Paralleles Gateway: aufteilen", "Aufgaben gleichzeitig: Rechnung schreiben und Ware packen", "Paralleles Gateway: auf beide warten", "Aufgabe: Ware versenden", "Endereignis: Auftrag abgeschlossen"]],
+        ["Reklamation", ["Startereignis: Reklamation geht ein", "Aufgabe: Reklamation erfassen", "Aufgabe: Ware prüfen", "Exklusives Gateway: Mangel bestätigt?", "Aufgabe (ja): Ersatz senden / (nein): Kunde Begründung schicken", "Exklusives Gateway: Zweige zusammenführen", "Endereignis: Reklamation abgeschlossen"]],
+      ]);
+      return { t: "order", plain: true, q: `Bringe die Elemente des BPMN-Prozesses <b>„${sc[0]}“</b> in die richtige Reihenfolge.`, lines: sc[1],
+        sol: `Ein BPMN-Prozess beginnt mit genau einem Startereignis und endet mit einem Endereignis. Ein Gateway, das verzweigt, braucht später meist ein passendes Gateway, das die Zweige wieder zusammenführt (gleicher Typ).<br>Richtige Reihenfolge:<ol>${sc[1].map((x) => `<li>${x}</li>`).join("")}</ol>Tipp: Erst Start und Ende festlegen, dann die Aufgaben dazwischen, zum Schluss die Gateways um die Verzweigung.` };
+    },
+    gatewayPick() {
+      const sc = pick([
+        ["Nach der Prüfung wird ein Antrag entweder genehmigt oder abgelehnt.", 0, "Genau einer von zwei Wegen."],
+        ["Nach Auftragseingang werden Rechnung und Lieferschein gleichzeitig erstellt. Versendet wird erst, wenn beides fertig ist.", 1, "Alle Wege laufen, beim Zusammenführen wird auf alle gewartet."],
+        ["Nach der Bestellung erhält jeder Kunde eine Rechnung, und zusätzlich bekommen Neukunden einen Willkommensgutschein.", 2, "Ein Weg immer, ein weiterer nur unter Bedingung: einer oder mehrere Wege."],
+        ["Je nach Bestellwert wird entweder Standardversand, Expressversand oder Speditionsversand gewählt.", 0, "Genau einer von drei Wegen."],
+        ["Bei einer Störung werden gleichzeitig der Techniker alarmiert, der Kunde informiert und ein Ticket angelegt.", 1, "Alle drei passieren in jedem Fall."],
+        ["Ein Vertrag wird je nach Ergebnis der Prüfung an die Rechtsabteilung, an das Controlling oder an beide weitergegeben.", 2, "Ein oder mehrere Wege, je nach Bedingung."],
+      ]);
+      const opts = ["Exklusives Gateway (X)", "Paralleles Gateway (+)", "Inklusives Gateway (O)"];
+      return { t: "mc", q: `Welches Gateway passt? <i>${sc[0]}</i>`, opts, a: sc[1], fixedOrder: true,
+        sol: `${sc[2]} → <b>${opts[sc[1]]}</b><br>Merkhilfe: X = genau einer, + = alle, O = einer oder mehrere.` };
+    },
+    erCardPick() {
+      const sc = pick([
+        ["Jeder Auftrag gehört zu genau einem Kunden. Ein Kunde kann beliebig viele Aufträge haben, auch keinen.", "Kunde", "Auftrag", "(0,n)", "(1,1)"],
+        ["Jeder Mitarbeiter arbeitet in genau einer Abteilung. Jede Abteilung hat mindestens einen Mitarbeiter.", "Abteilung", "Mitarbeiter", "(1,n)", "(1,1)"],
+        ["Ein Student kann mehrere Module belegen, muss aber nicht. Ein Modul kann von vielen belegt werden, auch von niemandem.", "Student", "Modul", "(0,n)", "(0,n)"],
+        ["Jedes Auto hat höchstens einen Halter. Jeder Halter hat mindestens ein Auto, vielleicht mehrere.", "Halter", "Auto", "(1,n)", "(0,1)"],
+        ["Jede Rechnung hat mindestens eine Position. Jede Position gehört zu genau einer Rechnung.", "Rechnung", "Position", "(1,n)", "(1,1)"],
+      ]);
+      const [txt, A, B, ca, cb] = sc;
+      const right = `${A} ${ca} — ${B} ${cb}`;
+      const swapped = `${A} ${cb} — ${B} ${ca}`;
+      const others = [`${A} (1,1) — ${B} (1,1)`, `${A} (0,1) — ${B} (0,1)`, `${A} (1,n) — ${B} (0,n)`].filter((x) => x !== right && x !== swapped);
+      return { t: "mc", q: `${txt} Wie lauten die Kardinalitäten in (min,max)-Notation (Zahl steht beim Entitätstyp, um den es geht)?`, opts: [right, ...(swapped !== right ? [swapped] : []), ...others].slice(0, 4), a: 0,
+        sol: `Frage für jede Seite: An wie vielen Beziehungen nimmt <b>ein</b> Objekt dieses Typs mindestens und höchstens teil?<br>• Ein ${A}: ${ca}<br>• Ein ${B}: ${cb}<br>Also <b>${right}</b>.${swapped !== right ? " Die vertauschte Variante wäre die Leserichtung der Chen-Notation." : ""}` };
+    },
+    fkWhere() {
+      const sc = pick([["Kunde", "ein Kunde", "einen Kunden", "Auftrag", "Aufträge", "KundenNr"], ["Abteilung", "eine Abteilung", "eine Abteilung", "Mitarbeiter", "Mitarbeiter", "AbteilungsNr"], ["Lieferant", "ein Lieferant", "einen Lieferanten", "Artikel", "Artikel", "LieferantenNr"], ["Rechnung", "eine Rechnung", "eine Rechnung", "Position", "Positionen", "RechnungsNr"], ["Fachbereich", "ein Fachbereich", "einen Fachbereich", "Studiengang", "Studiengänge", "FachbereichsNr"]]);
+      const [one, oneNom, oneAkk, many, manyPl, fk] = sc;
+      const cap = (t) => t[0].toUpperCase() + t.slice(1);
+      return { t: "mc", q: `Zwischen <b>${one}</b> und <b>${many}</b> besteht eine 1:n-Beziehung (${oneNom}, viele ${manyPl}). Wohin kommt der Fremdschlüssel beim Umsetzen in Tabellen?`, opts: [`In die Tabelle ${many} (Spalte ${fk})`, `In die Tabelle ${one}`, "In eine eigene Zwischentabelle", "In beide Tabellen"], a: 0,
+        sol: `Bei 1:n kommt der Fremdschlüssel immer auf die <b>n-Seite</b>. Jede Zeile in ${many} verweist auf genau ${oneAkk}, also passt ein einzelnes Feld <b>${fk}</b>.<br>Andersrum ginge es nicht: ${cap(oneNom)} müsste viele Verweise in einem Feld speichern, das verletzt die 1. Normalform.<br>Eine Zwischentabelle braucht man nur bei n:m.` };
+    },
 
     bpmnRand() {
       const kind = pick(["xor", "and"]), nb = pick([2, 2, 3]);
@@ -161,6 +220,14 @@
           mc("Ein Antrag wird geprüft. Danach wird er entweder genehmigt oder abgelehnt, nie beides. Welches Gateway passt?", ["Exklusives Gateway (X)", "Paralleles Gateway (+)", "Inklusives Gateway (O)", "Kein Gateway"], "Genau ein Weg aus mehreren: exklusiv."),
           mc("Eine Bestellung löst Rechnung, Versand und – nur bei Neukunden – ein Willkommensschreiben aus. Welches Gateway passt für diese Verzweigung am besten?", ["Inklusives Gateway (O)", "Exklusives Gateway (X)", "Paralleles Gateway (+)", "Ereignisbasiertes Gateway"], "Einige Wege immer, einer nur unter einer Bedingung: Einer oder mehrere Wege werden aktiv. Das ist das inklusive Gateway."),
           mc("Darf ein Sequenzfluss von einem Pool in einen anderen Pool führen?", ["Nein, zwischen Pools gibt es nur Nachrichtenflüsse", "Ja, immer", "Nur bei Endereignissen", "Nur mit Gateways"], "Pools sind eigenständige Teilnehmer. Deren Prozesse sind nur über Nachrichten gekoppelt."),
+        ]),
+        L("w5-bauen", "Modelle selbst bauen und prüfen", [
+          { h: "Vom Text zum Modell", html: `<p>In der Klausur bekommst du meist einen Text und sollst daraus ein Modell machen. Bewährtes Vorgehen:</p><ol><li><b>Prozess (BPMN):</b> Start und Ende suchen, dann die Tätigkeiten als Aufgaben in Reihenfolge. Wörter wie „entweder … oder“ deuten auf ein exklusives Gateway, „gleichzeitig“ oder „sowohl … als auch“ auf ein paralleles, „zusätzlich, falls“ auf ein inklusives.</li><li><b>Daten (ER):</b> Hauptwörter werden Kandidaten für Entitätstypen, Verben für Beziehungen. Für jede Beziehung beide Fragen stellen: Wie viele mindestens, wie viele höchstens?</li><li>Am Ende prüfen: Hat jeder Zweig ein Ende? Passen die Gateways zusammen? Fließen zwischen Pools nur Nachrichten?</li></ol>` },
+          { h: "Typische Fehler", html: `<ol><li>Sequenzfluss über Poolgrenzen (richtig: Nachrichtenfluss)</li><li>Ein Zweig endet im Nichts (kein Endereignis, kein Weiterfluss)</li><li>Paralleles Gateway teilt, exklusives führt zusammen (oder umgekehrt)</li><li>ER: Kardinalitäten vertauscht (Chen- und (min,max)-Notation verwechselt)</li><li>ER: n:m-Beziehung ohne eigene Tabelle umgesetzt</li></ol>` },
+        ], ["bpmnOrder", "gatewayPick", "erCardPick", "fkWhere", "bpmnOrder", "gatewayPick", "erCardPick", "fkWhere",
+          mc(`${D_BAD1}Was ist an diesem Modell falsch?`, ["Zwischen zwei Pools darf kein Sequenzfluss laufen, nur ein Nachrichtenfluss", "Ein Pool darf nur eine Aufgabe enthalten", "Endereignisse sind in Pools verboten", "Nichts, das Modell ist korrekt"], "Pools sind eigenständige Teilnehmer. Ihre Prozesse sind nur über Nachrichten (gestrichelt) verbunden. Der durchgezogene Pfeil von „Bestellung senden“ zu „Auftrag bearbeiten“ muss ein Nachrichtenfluss sein, und der Händler-Prozess braucht ein eigenes Startereignis (z. B. Nachrichten-Start)."),
+          mc(`${D_BAD2}Was fehlt in diesem Modell?`, ["Der Zweig „Antrag ablehnen“ endet im Nichts, es fehlt ein Endereignis oder ein Weiterfluss", "Ein zweites Startereignis", "Ein paralleles Gateway am Anfang", "Nichts"], "Jeder Weg muss irgendwo enden. Nach „Antrag ablehnen“ braucht es ein Endereignis oder eine Zusammenführung mit dem anderen Zweig."),
+          mc(`${D_BAD3}Was ist hier problematisch?`, ["Paralleles Gateway teilt, aber ein exklusives Gateway führt zusammen", "Die Aufgaben sind falsch beschriftet", "Es gibt zu viele Endereignisse", "Nichts"], "Nach einem parallelen Split kommen beide Zweige an. Ein exklusives Gateway beim Zusammenführen wartet nicht auf beide, der Prozess würde zweimal weiterlaufen. Richtig ist ein paralleles Gateway zum Synchronisieren."),
         ]),
       ],
     },

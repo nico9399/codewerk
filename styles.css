@@ -512,3 +512,5 @@ svg.bpmn .pool { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .fdlg-h { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 1; }
 .fdlg-h h2 { margin: 0; font-size: 1.25rem; }
 .fdlg .fgroup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
+
+.ordline.plain { white-space: normal; line-height: 1.4; }

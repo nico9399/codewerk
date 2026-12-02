@@ -127,7 +127,7 @@
     if (ex.t === "frac") { const [n, d] = ex.a; return d === 1 ? m(n) : `${m(n)}/${d}`; }
     if (ex.digits) return String(ex.a);
     if (ex.t === "sql") return `<pre class="code"><code>${esc(ex.solution)}</code></pre>`;
-    if (ex.t === "order") return `<pre class="code"><code>${esc(ex.lines.join("\n"))}</code></pre>`;
+    if (ex.t === "order") return ex.plain ? `<ol>${ex.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : `<pre class="code"><code>${esc(ex.lines.join("\n"))}</code></pre>`;
     if (ex.t === "steps") return ex.parts.map((p, k) => `${"abcdefgh"[k]}) ${p.unit === "€" ? eur(p.a) : num(p.a, 4) + (p.unit ? " " + p.unit : "")}`).join("<br>");
     if (ex.unit === "€") return eur(ex.a);
     return num(ex.a, 4) + (ex.unit ? " " + ex.unit : "");
@@ -609,7 +609,7 @@
     } else if (ex.t === "multi") {
       inputHtml = `<p class="hint">Mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
     } else if (ex.t === "order") {
-      inputHtml = `<p class="hint">Tippe die Zeilen in der richtigen Reihenfolge an. Antippen in deiner Lösung legt eine Zeile zurück.</p><div id="ordbox">${ordHtml(ex, [])}</div>`;
+      inputHtml = `<p class="hint">${ex.plain ? "Tippe die Schritte in der richtigen Reihenfolge an. Antippen in deiner Lösung legt einen Schritt zurück." : "Tippe die Zeilen in der richtigen Reihenfolge an. Antippen in deiner Lösung legt eine Zeile zurück."}</p><div id="ordbox">${ordHtml(ex, [])}</div>`;
     } else if (ex.t === "sql") {
       inputHtml = `<details class="schema-d"><summary>Tabellen anzeigen${ex.db === "personal" ? " (Personal-Datenbank)" : ""}</summary>${window.CW_DB.dbs[ex.db || "betrieb"].html}</details><label for="ans" class="sr-only">Deine SQL-Abfrage</label><textarea id="ans" class="sqlin" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="SELECT …"></textarea><p class="hint small">Am PC: Strg + Enter zum Prüfen. SQL-Fehler zählen nicht als falsch.</p>`;
       sqlReady();
@@ -641,8 +641,9 @@
 
   function ordHtml(ex, sel) {
     const left = ex.pool.filter((i) => !sel.includes(i));
-    return `<ol class="ordsel" aria-label="Deine Reihenfolge">${sel.map((i, k) => `<li><button class="ordline" data-act="ordBack" data-k="${k}"><code>${esc(ex.lines[i]) || "&nbsp;"}</code></button></li>`).join("") || '<li class="muted small ordempty">Noch keine Zeile gewählt</li>'}</ol>
-      <div class="ordpool" aria-label="Verfügbare Zeilen">${left.map((i) => `<button class="ordline" data-act="ordPick" data-i="${i}"><code>${esc(ex.lines[i].trim())}</code></button>`).join("")}</div>`;
+    const w = (t) => (ex.plain ? `<span>${esc(t)}</span>` : `<code>${esc(t)}</code>`), pc = ex.plain ? " plain" : "";
+    return `<ol class="ordsel" aria-label="Deine Reihenfolge">${sel.map((i, k) => `<li><button class="ordline${pc}" data-act="ordBack" data-k="${k}">${ex.lines[i] ? w(ex.lines[i]) : "&nbsp;"}</button></li>`).join("") || `<li class="muted small ordempty">Noch ${ex.plain ? "kein Schritt" : "keine Zeile"} gewählt</li>`}</ol>
+      <div class="ordpool" aria-label="Verfügbare ${ex.plain ? "Schritte" : "Zeilen"}">${left.map((i) => `<button class="ordline${pc}" data-act="ordPick" data-i="${i}">${w(ex.lines[i].trim())}</button>`).join("")}</div>`;
   }
   function doCheck(idk) {
     const s = session; const ex = s.items[s.i];
