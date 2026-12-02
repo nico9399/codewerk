@@ -7,7 +7,6 @@
   const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
   const mcF = (q, opts, a, sol) => ({ t: "mc", q, opts, a, sol, fixedOrder: true });
   const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
-  const order = (q, items, sol) => ({ t: "order", q, items, sol });
   const L = (id, title, learn, ex) => ({ id, title, topic: id, learn, ex });
   const pz = (x) => (x < 0 ? "(" + m(x) + ")" : String(x));
   const pct = (v) => num(v) + " %";

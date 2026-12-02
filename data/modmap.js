@@ -21,6 +21,7 @@
     b2: "31001 · Einheiten 3 und 4 (Investition und Finanzierung, Rechnungswesen)",
     b3: "31031 · Einheiten 1 und 2 (Kosten- und Leistungsrechnung)",
     b4: "31031 · Einheit 3 (Produktion und Logistik) und Einheit 4 (Marketing)",
+    w5: "31751 (ER-Modell und BPMN)", w6: "31951 · Einheiten 1, 2, 3, 4 und 5", w7: "31771 · Einheiten 1 bis 6", w8: "Pflichtseminar und Bachelorarbeit (Semester 5 und 6)",
     d1: "63017 (SQL)", d2: "63017 (ER-Modell, Normalisierung) · 31071 · Einheit 6", d3: "63017 (relationale Algebra)",
   };
   const LESSON = {
@@ -39,6 +40,8 @@
     "31101": "31101 hat zwei Teile: Wirtschaftsmathematik und Statistik.",
     "31001": "31001 hat einen BWL-Teil (Einheiten 1–4) und einen VWL-Teil (Einheiten 5–7: VWL I bis III).",
     "31031": "31031 hat vier Einheiten: Kosten- und Leistungsrechnung (1 und 2), Produktion und Logistik (3), Marketing (4).",
+    "31951": "31951 wird mit einem Portfolio geprüft: Gruppenarbeit während des Semesters plus einstündige Klausur.",
+    "31771": "31771 hat sechs Einheiten: Strategie und Governance, Multiprojektmanagement, Bedarfsmanagement, Unternehmensarchitektur, Leistungserbringung, Compliance und Nachhaltigkeit.",
     "31121": "31121 besteht aus zwei Einheiten: 1 Mikroökonomik, 2 Makroökonomik. Es ist deutlich mathematischer als der VWL-Teil von 31001.",
   };
   window.CW_MODINFO = function (mod) {

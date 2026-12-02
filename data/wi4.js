@@ -1,0 +1,242 @@
+// Codewerk – BWL/WI Teil 5–8: Modellierung (31751), Digitale Transformation (31951), Informationsmanagement (31771),
+// Wissenschaftliches Arbeiten (Seminar, Bachelorarbeit). Inhalte nach den öffentlichen Modulbeschreibungen (Stand 02.12.2026).
+(function () {
+  const U = window.U;
+  const { R, pick, shuffle, num, eur } = U;
+  const W = window.CW_AREAS.find((a) => a.id === "wi");
+  const mc = (q, opts, sol) => ({ t: "mc", q, opts, a: 0, sol });
+  const multi = (q, opts, a, sol) => ({ t: "multi", q, opts, a, sol });
+  const order = (q, lines, sol) => ({ t: "order", q, lines, sol });
+  const L = (id, title, learn, ex) => ({ id, title, topic: id, learn, ex });
+
+  // ---------- kleine BPMN-Zeichnungen ----------
+  // nodes: {id, k:"start|end|task|xor|and|or|msg", x, y, t}, edges: [from, to, label, "msg"?], pools: [{y, h, t}]
+  const bpmn = (nodes, edges, aria, pools = []) => {
+    const Wd = 340, maxY = Math.max(...nodes.map((n) => n.y)) + 46, N = {};
+    nodes.forEach((n) => (N[n.id] = n));
+    const box = (n) => (n.k === "task" ? { w: 62, h: 34 } : n.k.match(/xor|and|or/) ? { w: 26, h: 26 } : { w: 22, h: 22 });
+    const port = (n, dir) => { const b = box(n); return dir === "r" ? [n.x + b.w / 2, n.y] : dir === "l" ? [n.x - b.w / 2, n.y] : dir === "t" ? [n.x, n.y - b.h / 2] : [n.x, n.y + b.h / 2]; };
+    let s = `<svg class="bpmn" viewBox="0 0 ${Wd} ${maxY}" role="img" aria-label="${aria}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahd"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="amd"/></marker></defs>`;
+    for (const p of pools) s += `<rect class="pool" x="2" y="${p.y}" width="${Wd - 4}" height="${p.h}" rx="4"/><text class="pt" transform="translate(14 ${p.y + p.h / 2}) rotate(-90)" text-anchor="middle">${p.t}</text><line class="pool" x1="24" x2="24" y1="${p.y}" y2="${p.y + p.h}"/>`;
+    for (const [a, b, lab, kind] of edges) {
+      const A = N[a], B = N[b];
+      let p1, p2, mid = "";
+      if (kind === "msg") { p1 = port(A, A.y < B.y ? "b" : "t"); p2 = port(B, A.y < B.y ? "t" : "b"); }
+      else if (Math.abs(A.y - B.y) < 2) { p1 = port(A, "r"); p2 = port(B, "l"); }
+      else if (A.k.match(/xor|and|or/)) { p1 = port(A, B.y < A.y ? "t" : "b"); p2 = port(B, "l"); mid = ` ${p1[0]},${p2[1]}`; }
+      else { p1 = port(A, "r"); p2 = port(B, B.y < A.y ? "b" : "t"); mid = ` ${p2[0]},${p1[1]}`; }
+      s += `<polyline class="${kind === "msg" ? "mf" : "sf"}" points="${p1[0]},${p1[1]}${mid} ${p2[0]},${p2[1]}" marker-end="url(#${kind === "msg" ? "am" : "ah"})"/>`;
+      if (lab) { const lx = mid ? p1[0] + 6 : (p1[0] + p2[0]) / 2, ly = mid ? (p1[1] + p2[1]) / 2 + (B.y < A.y ? 4 : 0) : p1[1] - 6; s += `<text class="el" x="${lx}" y="${ly}">${lab}</text>`; }
+    }
+    for (const n of nodes) {
+      const b = box(n);
+      if (n.k === "task") s += `<rect class="task" x="${n.x - b.w / 2}" y="${n.y - b.h / 2}" width="${b.w}" height="${b.h}" rx="7"/><text class="tt" x="${n.x}" y="${n.y - (n.t.includes("|") ? 3 : -4)}" text-anchor="middle">${n.t.split("|").map((t, i) => `<tspan x="${n.x}" dy="${i ? 12 : 0}">${t}</tspan>`).join("")}</text>`;
+      else if (n.k === "start" || n.k === "end" || n.k === "msg") s += `<circle class="ev ${n.k}" cx="${n.x}" cy="${n.y}" r="11"/>` + (n.k === "msg" ? `<rect class="env" x="${n.x - 6}" y="${n.y - 4}" width="12" height="8"/><path class="env" d="M${n.x - 6} ${n.y - 4}L${n.x} ${n.y + 1}L${n.x + 6} ${n.y - 4}"/>` : "") + (n.t ? `<text class="et" x="${n.x}" y="${n.y + 24}" text-anchor="middle">${n.t}</text>` : "");
+      else s += `<path class="gw" d="M${n.x} ${n.y - 13}L${n.x + 13} ${n.y}L${n.x} ${n.y + 13}L${n.x - 13} ${n.y}z"/>` + (n.k === "xor" ? `<path class="gs" d="M${n.x - 5} ${n.y - 5}L${n.x + 5} ${n.y + 5}M${n.x + 5} ${n.y - 5}L${n.x - 5} ${n.y + 5}"/>` : n.k === "and" ? `<path class="gs" d="M${n.x} ${n.y - 7}V${n.y + 7}M${n.x - 7} ${n.y}H${n.x + 7}"/>` : `<circle class="gs" cx="${n.x}" cy="${n.y}" r="6"/>`);
+    }
+    return s + "</svg>";
+  };
+  const D_XOR = bpmn([
+    { id: "s", k: "start", x: 18, y: 60 }, { id: "a", k: "task", x: 72, y: 60, t: "Bestand|prüfen" }, { id: "g", k: "xor", x: 130, y: 60 },
+    { id: "b", k: "task", x: 196, y: 22, t: "Ware|versenden" }, { id: "c", k: "task", x: 196, y: 98, t: "Kunde|informieren" }, { id: "j", k: "xor", x: 262, y: 60 }, { id: "e", k: "end", x: 316, y: 60 },
+  ], [["s", "a"], ["a", "g"], ["g", "b", "ja"], ["g", "c", "nein"], ["b", "j"], ["c", "j"], ["j", "e"]], "BPMN: Start, Aufgabe Bestand prüfen, exklusives Gateway: ja Ware versenden, nein Kunde informieren, Zusammenführung, Ende");
+  const D_AND = bpmn([
+    { id: "s", k: "start", x: 18, y: 60 }, { id: "a", k: "task", x: 72, y: 60, t: "Auftrag|erfassen" }, { id: "g", k: "and", x: 128, y: 60 },
+    { id: "b", k: "task", x: 188, y: 22, t: "Rechnung|schreiben" }, { id: "c", k: "task", x: 188, y: 98, t: "Ware|packen" }, { id: "j", k: "and", x: 248, y: 60 }, { id: "d", k: "task", x: 296, y: 60, t: "Versenden" },
+  ], [["s", "a"], ["a", "g"], ["g", "b"], ["g", "c"], ["b", "j"], ["c", "j"], ["j", "d"]], "BPMN: Start, Auftrag erfassen, paralleles Gateway teilt in Rechnung schreiben und Ware packen, paralleles Gateway führt zusammen, Versenden");
+  const D_POOL = bpmn([
+    { id: "k1", k: "start", x: 48, y: 34 }, { id: "k2", k: "task", x: 120, y: 34, t: "Bestellung|senden" }, { id: "k3", k: "task", x: 270, y: 34, t: "Ware|annehmen" },
+    { id: "h1", k: "msg", x: 120, y: 132 }, { id: "h2", k: "task", x: 190, y: 132, t: "Auftrag|bearbeiten" }, { id: "h3", k: "task", x: 270, y: 132, t: "Ware|liefern" },
+  ], [["k1", "k2"], ["k2", "k3"], ["h1", "h2"], ["h2", "h3"], ["k2", "h1", "", "msg"], ["h3", "k3", "", "msg"]], "BPMN mit zwei Pools Kunde und Händler. Kunde: Start, Bestellung senden, Ware annehmen. Händler: Nachrichten-Startereignis, Auftrag bearbeiten, Ware liefern. Gestrichelte Nachrichtenflüsse zwischen den Pools", [{ y: 4, h: 72, t: "Kunde" }, { y: 98, h: 72, t: "Händler" }]);
+
+  Object.assign(W.gen, {
+    erMinMax() {
+      const cases = [
+        ["Mitarbeiter", "(1,1)", "arbeitet in", "(1,n)", "Abteilung", "Jeder Mitarbeiter arbeitet in genau einer Abteilung, jede Abteilung hat mindestens einen Mitarbeiter."],
+        ["Kunde", "(0,n)", "erteilt", "(1,1)", "Auftrag", "Ein Kunde kann keinen oder viele Aufträge erteilen, jeder Auftrag gehört zu genau einem Kunden."],
+        ["Student", "(0,n)", "belegt", "(0,n)", "Modul", "Ein Student kann beliebig viele Module belegen (auch keins), ein Modul kann von beliebig vielen belegt werden."],
+        ["Person", "(0,1)", "besitzt", "(1,1)", "Personalausweis", "Eine Person hat höchstens einen Ausweis, jeder Ausweis gehört zu genau einer Person."],
+      ];
+      const [A, ca, rel, cb, B, right] = pick(cases);
+      const wrong = ["Jedes " + B + " gehört zu beliebig vielen " + A + "-Objekten, mindestens aber zu zwei.", "Die Kardinalitäten sagen nur etwas über die Anzahl der Attribute aus.", `Ein ${A} muss mit genau zwei ${B}-Objekten verbunden sein.`];
+      return mc(`ER-Modell in (min,max)-Notation: <b>${A}</b> ${ca} — ⟨${rel}⟩ — ${cb} <b>${B}</b>. Was bedeutet das?`, [right, ...wrong],
+        `Bei der (min,max)-Notation steht an jedem Entitätstyp, an <b>wie vielen</b> Beziehungen ein einzelnes Objekt dieses Typs mindestens und höchstens teilnimmt.<br>• ${ca} bei ${A}: Ein ${A} nimmt ${ca === "(1,1)" ? "an genau einer" : ca === "(0,1)" ? "an höchstens einer" : ca === "(0,n)" ? "an keiner oder beliebig vielen" : "an mindestens einer"} Beziehung teil.<br>• ${cb} bei ${B}: entsprechend für ${B}.<br>Also: <b>${right}</b><br>Achtung: Die Chen-Notation (1:n) schreibt die Zahlen genau auf der anderen Seite. Lies immer nach, welche Notation verwendet wird.`);
+    },
+    erTables() {
+      const k = pick([["1:n", 2, "Der Fremdschlüssel kommt auf die n-Seite (z. B. Kundennummer in die Auftragstabelle)."], ["n:m", 3, "Für n:m braucht man eine eigene Beziehungstabelle mit beiden Fremdschlüsseln (z. B. Belegung mit Studenten-Nr. und Modul-Nr.)."], ["1:1", 2, "Zwei Tabellen, der Fremdschlüssel in einer davon (oder beides zusammenlegen, wenn es fachlich passt)."]]);
+      return { t: "num", q: `Zwei Entitätstypen sind durch eine <b>${k[0]}</b>-Beziehung ohne eigene Attribute verbunden. Wie viele Tabellen entstehen im relationalen Modell mindestens bei der üblichen Umsetzung?`, a: k[1],
+        sol: `Jeder Entitätstyp wird eine Tabelle (also schon 2). Die Frage ist, was mit der Beziehung passiert.<br>${k[2]}<br>Ergebnis: <b>${k[1]}</b> Tabellen.` };
+    },
+    nutzwert() {
+      const crit = ["Kosten", "Nutzen", "Risiko"], w = shuffle([[50, 30, 20], [40, 40, 20], [30, 50, 20], [20, 50, 30]])[0];
+      const P = ["A", "B"], s = P.map(() => crit.map(() => R(1, 5)));
+      const tot = s.map((r) => r.reduce((acc, v, i) => acc + v * w[i], 0) / 100);
+      if (tot[0] === tot[1]) return W.gen.nutzwert();
+      const best = tot[0] > tot[1] ? 0 : 1;
+      return { t: "num", q: `Nutzwertanalyse für zwei IT-Projekte (Punkte 1–5, höher = besser). Gewichte: Kosten ${w[0]} %, Nutzen ${w[1]} %, Risiko ${w[2]} %. Projekt A: ${s[0].join(" / ")}, Projekt B: ${s[1].join(" / ")}. Welchen Nutzwert hat das bessere Projekt? <span class="muted small">(auf 2 Nachkommastellen)</span>`, a: Math.round(tot[best] * 100) / 100, tol: 0.006,
+        sol: `Nutzwertanalyse: Jede Bewertung wird mit dem Gewicht des Kriteriums malgenommen, dann addiert.<br>${P.map((p, j) => `${p}: ${s[j].map((v, i) => `${v} · ${num(w[i] / 100)}`).join(" + ")} = ${num(tot[j])}`).join("<br>")}<br>Besser ist Projekt ${P[best]} mit <b>${num(tot[best])}</b>.<br>Vorteil: Auch nicht in Geld messbare Kriterien zählen. Nachteil: Gewichte und Punkte sind subjektiv.` };
+    },
+    sla() {
+      const av = pick([99, 99.5, 99.9, 99.95]), days = pick([30, 365]);
+      const mins = days * 24 * 60 * (1 - av / 100);
+      return { t: "num", q: `Ein Dienstleister garantiert im Service Level Agreement ${num(av)} % Verfügbarkeit, rund um die Uhr, bezogen auf ${days === 30 ? "einen Monat mit 30 Tagen" : "ein Jahr mit 365 Tagen"}. Wie viele Minuten Ausfall sind höchstens erlaubt? <span class="muted small">(auf 1 Nachkommastelle)</span>`, a: Math.round(mins * 10) / 10, tol: 0.06, unit: "min",
+        sol: `Verfügbarkeit = Betriebszeit / vereinbarte Zeit. Erlaubter Ausfall = der Rest.<br>1. Vereinbarte Zeit: ${days} · 24 · 60 = ${num(days * 1440)} Minuten<br>2. Erlaubter Ausfallanteil: 100 % − ${num(av)} % = ${num(100 - av)} %<br>3. ${num(days * 1440)} · ${num((100 - av) / 100, 4)} = <b>${num(mins, 1)} Minuten</b>${mins > 120 ? ` (≈ ${num(mins / 60, 1)} Stunden)` : ""}<br>Jede Neun mehr verkleinert den erlaubten Ausfall auf ein Zehntel und kostet meist deutlich mehr.` };
+    },
+    pue() {
+      const it = pick([200, 400, 500, 800, 1000]), f = pick([1.2, 1.3, 1.5, 1.6, 1.8, 2]);
+      return { t: "num", q: `Ein Rechenzentrum verbraucht insgesamt ${num(it * f)} kW, davon entfallen ${it} kW auf die IT-Geräte selbst (Rest: Kühlung, Beleuchtung, USV). Wie hoch ist der PUE-Wert?`, a: f, tol: 0.006,
+        sol: `PUE (Power Usage Effectiveness) = Gesamtenergie des Rechenzentrums / Energie der IT<br>${num(it * f)} / ${it} = <b>${num(f)}</b><br>1,0 wäre ideal (alles geht in die IT). ${f >= 1.8 ? "Dieser Wert ist eher schlecht." : f <= 1.3 ? "Das ist ein guter Wert." : "Das ist ein mittlerer Wert."} Kennzahl der Green IT.` };
+    },
+    hashChain() {
+      const n = R(3, 6), k = R(1, n - 1);
+      return { t: "num", q: `Eine Blockchain hat ${n} Blöcke (Block 1 bis ${n}). Jeder Block enthält den Hash seines Vorgängers. Jemand ändert heimlich eine Transaktion in Block ${k}. Bei wie vielen Blöcken stimmt danach der gespeicherte Vorgänger-Hash nicht mehr, wenn niemand etwas neu berechnet?`, a: 1,
+        sol: `1. Durch die Änderung bekommt Block ${k} einen neuen Hash.<br>2. Block ${k + 1} hat aber noch den <b>alten</b> Hash von Block ${k} gespeichert → passt nicht mehr. Das fällt sofort auf.<br>3. Die Blöcke dahinter verweisen auf Blöcke, deren Inhalt sich nicht geändert hat, ihre Verweise stimmen also noch.<br>Antwort: <b>1</b> Block (Block ${k + 1}).<br>Will der Fälscher das verbergen, muss er Block ${k + 1} anpassen, dadurch ändert sich dessen Hash, also auch Block ${k + 2} … bis zum Ende (${n - k} Blöcke). Bei Proof of Work ist das extrem aufwendig, und die anderen Teilnehmer haben die echte Kette. Darum gilt eine Blockchain als manipulationssicher.` };
+    },
+  });
+
+  W.units.push(
+    {
+      id: "w5", title: "Modellierung: ER und BPMN (31751)", desc: "Konzeptuelle Modellierung, ER-Modell mit (min,max), Geschäftsprozesse mit BPMN", exam: true,
+      lessons: [
+        L("w5-grund", "Grundlagen der Modellierung", [
+          { h: "Was ist ein Modell?", html: `<p>Ein Modell ist eine vereinfachte Abbildung eines Ausschnitts der Wirklichkeit für einen bestimmten Zweck. Es lässt bewusst Details weg.</p><p><b>Konzeptuelle Modelle</b> beschreiben die Fachlichkeit (Was gibt es? Was passiert?), unabhängig davon, wie es später technisch umgesetzt wird. Sie helfen, dass Fachabteilung und IT dasselbe verstehen.</p>` },
+          { h: "Sprachen und Sichten", html: `<table class="mini"><tr><td><b>Datensicht</b></td><td>ER-Modell, UML-Klassendiagramm</td></tr><tr><td><b>Prozesssicht</b></td><td>BPMN, EPK (ereignisgesteuerte Prozesskette), UML-Aktivitätsdiagramm</td></tr><tr><td><b>Organisationssicht</b></td><td>Organigramm</td></tr></table><p>Eine Modellierungssprache hat eine <b>Syntax</b> (welche Symbole, wie verbunden) und eine <b>Semantik</b> (was sie bedeuten).</p>` },
+          { h: "Gute Modelle", html: `<p>Ein Modell ist gut, wenn es <b>richtig</b> (stimmt mit der Realität überein), <b>vollständig</b> für den Zweck, <b>verständlich</b> für die Zielgruppe und <b>syntaktisch korrekt</b> ist. Wer ein Modell bewertet, fragt immer: für wen und wozu?</p>` },
+        ], [
+          mc("Was ist typisch für ein konzeptuelles Datenmodell?", ["Es beschreibt die fachlichen Begriffe und Beziehungen unabhängig von der technischen Umsetzung", "Es enthält den SQL-Code zum Anlegen der Tabellen", "Es beschreibt die Netzwerkverkabelung", "Es ist immer vollständig und detailgetreu"], "Konzeptuell = fachliche Ebene. Tabellen und SQL kommen erst im logischen und physischen Entwurf."),
+          mc("Welche Sprache dient vor allem der Modellierung von Geschäftsprozessen?", ["BPMN", "ER-Modell", "SQL", "HTML"], "BPMN = Business Process Model and Notation. Das ER-Modell beschreibt Daten."),
+          mc("Was beschreibt die Semantik einer Modellierungssprache?", ["Die Bedeutung der Symbole", "Die erlaubten Farben", "Die Dateigröße", "Die Schriftart"], "Syntax = Form (Symbole, Regeln), Semantik = Bedeutung."),
+        ]),
+        L("w5-er", "ER-Modell vertieft", [
+          { h: "Elemente", html: `<table class="mini"><tr><td>Entitätstyp (Rechteck)</td><td>Klasse gleichartiger Objekte, z. B. Kunde</td></tr><tr><td>Beziehungstyp (Raute)</td><td>Zusammenhang, z. B. „erteilt“</td></tr><tr><td>Attribut (Ellipse)</td><td>Eigenschaft, Schlüssel unterstrichen</td></tr><tr><td>schwacher Entitätstyp (doppeltes Rechteck)</td><td>existiert nur mit einem anderen (Rechnungsposition zu Rechnung)</td></tr></table><p><b>Generalisierung/Spezialisierung</b> (is-a): Kunde ist Geschäftskunde oder Privatkunde.</p>` },
+          { h: "(min,max)-Notation", html: `<p>An jeder Seite steht, an wie vielen Beziehungen ein einzelnes Objekt mindestens und höchstens teilnimmt:</p><p class="ex">Kunde (0,n) — erteilt — (1,1) Auftrag<br>Ein Kunde: keine bis viele Aufträge. Ein Auftrag: genau ein Kunde.</p><p>Min 0 = optional, Min 1 = Pflicht.</p><p class="warn">In der Chen-Notation (1:n) stehen die Zahlen auf der jeweils anderen Seite. Nicht verwechseln.</p>` },
+          { h: "Vom ER-Modell zu Tabellen", html: `<ol><li>Jeder Entitätstyp → eigene Tabelle mit Primärschlüssel</li><li>1:n → Fremdschlüssel auf der n-Seite</li><li>n:m → eigene Tabelle mit beiden Fremdschlüsseln (und den Beziehungsattributen)</li><li>1:1 → Fremdschlüssel auf einer Seite</li></ol>` },
+        ], ["erMinMax", "erTables", "erMinMax", "erTables", "erMinMax",
+          mc("Rechnungspositionen existieren nur zusammen mit ihrer Rechnung. Wie modelliert man sie?", ["Als schwachen Entitätstyp", "Als Attribut des Kunden", "Als Generalisierung", "Gar nicht"], "Ein schwacher Entitätstyp ist nur über seinen „Besitzer“ eindeutig identifizierbar."),
+          mc("Was bedeutet die Untergrenze 0 in (0,n)?", ["Die Teilnahme an der Beziehung ist optional", "Die Teilnahme ist Pflicht", "Es gibt höchstens eine Beziehung", "Die Beziehung ist ungültig"], "Min 0: Ein Objekt darf auch ohne Partner existieren."),
+        ]),
+        L("w5-bpmn", "Geschäftsprozesse mit BPMN", [
+          { h: "Grundelemente", html: `<table class="mini"><tr><td>○ dünner Kreis</td><td>Startereignis</td></tr><tr><td>◉ dicker Kreis</td><td>Endereignis</td></tr><tr><td>abgerundetes Rechteck</td><td>Aktivität (Aufgabe)</td></tr><tr><td>◇ Raute</td><td>Gateway (Verzweigung/Zusammenführung)</td></tr><tr><td>durchgezogener Pfeil</td><td>Sequenzfluss (Reihenfolge)</td></tr><tr><td>gestrichelter Pfeil</td><td>Nachrichtenfluss (zwischen Pools)</td></tr></table>` },
+          { h: "Gateways", html: `${D_XOR}<p><b>Exklusives Gateway (X):</b> Genau ein Weg wird genommen.</p>${D_AND}<p><b>Paralleles Gateway (+):</b> Alle Wege laufen, beim Zusammenführen wird auf alle gewartet.</p><p><b>Inklusives Gateway (O):</b> Einer oder mehrere Wege.</p>` },
+          { h: "Pools und Lanes", html: `${D_POOL}<p>Ein <b>Pool</b> steht für einen eigenständigen Teilnehmer (Firma, Kunde). <b>Lanes</b> teilen einen Pool in Rollen oder Abteilungen. Zwischen Pools gibt es nur <b>Nachrichtenflüsse</b> (gestrichelt), keine Sequenzflüsse.</p>` },
+        ], [
+          mc(`${D_XOR}Wie viele Aufgaben werden bei einem Durchlauf dieses Prozesses ausgeführt?`, ["Genau 2", "Genau 3", "Genau 1", "Je nach Fall 2 oder 3"], "Bestand prüfen läuft immer. Am exklusiven Gateway (X) wird genau einer der beiden Wege genommen. Also 1 + 1 = 2 Aufgaben."),
+          mc(`${D_AND}Wann darf „Versenden“ starten?`, ["Wenn Rechnung schreiben und Ware packen beide fertig sind", "Sobald eine der beiden Aufgaben fertig ist", "Direkt nach Auftrag erfassen", "Nie"], "Das parallele Gateway (+) beim Zusammenführen wartet auf alle eingehenden Wege (Synchronisation)."),
+          mc(`${D_POOL}Was bedeuten die gestrichelten Pfeile zwischen Kunde und Händler?`, ["Nachrichtenflüsse zwischen zwei Teilnehmern", "Sequenzflüsse innerhalb eines Prozesses", "Datenbankverbindungen", "Fehlerwege"], "Zwischen Pools fließen nur Nachrichten. Die Reihenfolge innerhalb eines Pools zeigen durchgezogene Sequenzflüsse."),
+          mc("Ein Antrag wird geprüft. Danach wird er entweder genehmigt oder abgelehnt, nie beides. Welches Gateway passt?", ["Exklusives Gateway (X)", "Paralleles Gateway (+)", "Inklusives Gateway (O)", "Kein Gateway"], "Genau ein Weg aus mehreren: exklusiv."),
+          mc("Eine Bestellung löst Rechnung, Versand und – nur bei Neukunden – ein Willkommensschreiben aus. Welches Gateway passt für diese Verzweigung am besten?", ["Inklusives Gateway (O)", "Exklusives Gateway (X)", "Paralleles Gateway (+)", "Ereignisbasiertes Gateway"], "Einige Wege immer, einer nur unter einer Bedingung: Einer oder mehrere Wege werden aktiv. Das ist das inklusive Gateway."),
+          mc("Darf ein Sequenzfluss von einem Pool in einen anderen Pool führen?", ["Nein, zwischen Pools gibt es nur Nachrichtenflüsse", "Ja, immer", "Nur bei Endereignissen", "Nur mit Gateways"], "Pools sind eigenständige Teilnehmer. Deren Prozesse sind nur über Nachrichten gekoppelt."),
+        ]),
+      ],
+    },
+    {
+      id: "w6", title: "Digitale Transformation (31951)", desc: "Industrie 4.0, Wertschöpfung, Smart City, Blockchain und FinTech, Technologieakzeptanz", exam: true,
+      lessons: [
+        L("w6-i40", "Industrie 4.0 und ihre Technologien", [
+          { h: "Vier industrielle Revolutionen", html: `<ol><li>Mechanisierung mit Wasser- und Dampfkraft (Ende 18. Jh.)</li><li>Elektrifizierung und Massenproduktion am Fließband (Ende 19./Anfang 20. Jh.)</li><li>Elektronik und IT, Automatisierung (ab etwa 1970)</li><li>Vernetzung von Maschinen, Produkten und Menschen: cyber-physische Systeme (heute)</li></ol>` },
+          { h: "Schlüsseltechnologien", html: `<table class="mini"><tr><td><b>Cyber-physisches System (CPS)</b></td><td>physisches Objekt mit Sensoren, Software und Netzanbindung</td></tr><tr><td><b>Internet der Dinge (IoT)</b></td><td>vernetzte Alltags- und Industriegeräte</td></tr><tr><td><b>Digitaler Zwilling</b></td><td>virtuelles Abbild einer realen Anlage, das mit echten Daten mitläuft</td></tr><tr><td><b>Cloud und Edge Computing</b></td><td>Rechenleistung zentral oder direkt an der Maschine</td></tr><tr><td><b>KI und Big Data</b></td><td>z. B. vorausschauende Wartung (Predictive Maintenance)</td></tr></table>` },
+          { h: "Exkurs: Sicherheit und Datenschutz", html: `<p>Je mehr vernetzt ist, desto größer die Angriffsfläche. Produktionsanlagen waren früher abgeschottet und sind heute oft erreichbar. Dazu kommen personenbezogene Daten (z. B. Bewegungsdaten von Mitarbeitern), für die die DSGVO gilt.</p>` },
+        ], [
+          order("Bringe die industriellen Revolutionen in die richtige Reihenfolge (älteste zuerst).", ["Dampfmaschine und Mechanisierung", "Elektrifizierung und Fließband", "Elektronik, IT und Automatisierung", "Cyber-physische Systeme und Vernetzung"], "1. Dampf (18. Jh.), 2. Strom und Fließband, 3. Computer und Automatisierung (ab ca. 1970), 4. Vernetzung (Industrie 4.0)."),
+          mc("Ein Hersteller lässt ein virtuelles Modell seiner Turbine mit den Echtzeit-Sensordaten mitlaufen, um Verschleiß vorherzusagen. Wie heißt das Modell?", ["Digitaler Zwilling", "Blockchain", "ERP-System", "Firewall"], "Digitaler Zwilling: virtuelles Abbild, gespeist mit echten Daten. Daraus entsteht z. B. vorausschauende Wartung."),
+          mc("Was ist ein cyber-physisches System?", ["Ein physisches Objekt, das über Sensoren, Software und Netzwerk mit der digitalen Welt verbunden ist", "Ein reines Computerspiel", "Ein Server ohne Netzwerk", "Ein Organigramm"], "Cyber (digital) + physisch: Die Maschine misst, rechnet und kommuniziert."),
+          mc("Was ist Predictive Maintenance?", ["Wartung auf Basis von Datenanalysen, bevor ein Ausfall eintritt", "Wartung erst nach dem Ausfall", "Wartung in festen Intervallen ohne Daten", "Verzicht auf Wartung"], "Sensordaten und Modelle sagen voraus, wann ein Teil voraussichtlich ausfällt."),
+        ]),
+        L("w6-wert", "Wertschöpfung und Anwendungssysteme", [
+          { h: "Wertkette nach Porter (1985)", html: `<table class="mini"><tr><td><b>Primäre Aktivitäten</b></td><td>Eingangslogistik, Operationen (Produktion), Ausgangslogistik, Marketing und Vertrieb, Kundendienst</td></tr><tr><td><b>Unterstützende Aktivitäten</b></td><td>Unternehmensinfrastruktur, Personalwirtschaft, Technologieentwicklung, Beschaffung</td></tr></table><p>Entlang der Kette lassen sich klassische Anwendungssysteme einordnen (SCM, MES, CRM …) und neue digitale Entwicklungen zeigen, z. B. Plattformen, IoT-Services, Onlinekanäle.</p>` },
+          { h: "Was ändert die Digitalisierung?", html: `<ol><li>Neue Geschäftsmodelle: Produkt als Service (Bezahlung pro Nutzung)</li><li>Plattformen verbinden Anbieter und Kunden direkt</li><li>Daten werden selbst zum Wert</li><li>Prozesse werden automatisiert und über Unternehmensgrenzen integriert</li></ol>` },
+        ], [
+          multi("Welche gehören nach Porter zu den primären Aktivitäten?", ["Eingangslogistik", "Marketing und Vertrieb", "Kundendienst", "Personalwirtschaft", "Technologieentwicklung"], [0, 1, 2], "Personalwirtschaft und Technologieentwicklung unterstützen, sie sind nicht direkt Teil des Leistungsflusses."),
+          mc("Ein Kompressorhersteller verkauft keine Kompressoren mehr, sondern berechnet je Kubikmeter Druckluft. Was ist das?", ["Ein digitales Geschäftsmodell nach dem Prinzip „Produkt als Service“", "Eine klassische Preissenkung", "Outsourcing der Buchhaltung", "Eine Blockchain"], "Bezahlt wird die Nutzung, das Gerät bleibt beim Hersteller. Das geht nur mit vernetzter Messung (IoT)."),
+        ]),
+        L("w6-city", "Smart City und Smart Mobility", [
+          { h: "Begriffe", html: `<p><b>Smart City:</b> Eine Stadt nutzt vernetzte Technik und Daten, um Verwaltung, Energie, Wasser, Gebäude und Verkehr effizienter und lebenswerter zu machen.</p><p><b>Smart Mobility:</b> vernetzter Verkehr, z. B. Ampeln, die auf das Verkehrsaufkommen reagieren, Sharing-Angebote, Echtzeit-Fahrpläne.</p><p><b>E-Government:</b> Verwaltungsleistungen online (Anträge, Termine).</p>` },
+          { h: "Chancen und Risiken", html: `<p>Chancen: weniger Staus und Energie, bessere Services, Bürgerbeteiligung.<br>Risiken: Überwachung, Datenschutz, Abhängigkeit von Anbietern, Angriffe auf kritische Infrastruktur, digitale Spaltung.</p><p class="muted small">Im Modul werden diese Themen in Gruppenarbeit an Fällen bearbeitet (problembasiertes Lernen).</p>` },
+        ], [
+          mc("Eine Stadt steuert Ampeln anhand von Echtzeit-Verkehrsdaten, um Staus zu vermeiden. Zu welchem Bereich gehört das?", ["Smart Mobility", "E-Commerce", "FinTech", "Industrie 1.0"], "Proaktive Verkehrssteuerung ist ein Kernbaustein von Smart Mobility."),
+          multi("Welche Risiken werden bei Smart Cities typischerweise diskutiert?", ["Überwachung und Datenschutz", "Cyberangriffe auf Infrastruktur", "Abhängigkeit von einzelnen Anbietern", "Kürzere Wege zum Bürgeramt"], [0, 1, 2], "Kürzere Wege bzw. Online-Anträge sind ein Vorteil, kein Risiko."),
+        ]),
+        L("w6-fin", "Blockchain und FinTech", [
+          { h: "Wie funktioniert eine Blockchain?", html: `<ol><li>Transaktionen werden zu <b>Blöcken</b> gebündelt.</li><li>Jeder Block enthält den <b>Hash</b> (digitalen Fingerabdruck) seines Vorgängers. So entsteht eine Kette.</li><li>Die Kette liegt verteilt bei vielen Teilnehmern, nicht bei einer zentralen Stelle.</li><li>Ein <b>Konsensverfahren</b> legt fest, wer den nächsten Block anhängen darf: z. B. Proof of Work (Bitcoin, Rechenaufwand) oder Proof of Stake (Ethereum seit 2022, Einsatz von Coins).</li></ol><p>Folge: Nachträgliche Änderungen fallen auf und sind praktisch nicht durchsetzbar.</p>` },
+          { h: "FinTech und Banken", html: `<p><b>FinTechs</b> sind junge Firmen, die Finanzleistungen digital neu anbieten: Zahlungen, Kredite, Geldanlage (Robo-Advisor), Kontowechsel per App. Dazu kommen große IT-Konzerne mit eigenen Bezahldiensten.</p><p>Sie greifen besonders die kundennahen, gut digitalisierbaren Teile des Bankgeschäfts an. Klassische Banken haben oft alte Kernbankensysteme, die schwer zu ändern sind.</p>` },
+        ], ["hashChain", "hashChain",
+          mc("Warum gilt eine Blockchain als manipulationssicher?", ["Jeder Block enthält den Hash des Vorgängers, und die Kette liegt verteilt bei vielen Teilnehmern", "Weil sie mit einem Passwort geschützt ist", "Weil eine Bank sie kontrolliert", "Weil sie nur offline existiert"], "Eine Änderung würde alle folgenden Hashes ungültig machen, und die anderen Teilnehmer haben die unveränderte Kette."),
+          mc("Welches Konsensverfahren verwendet Bitcoin?", ["Proof of Work", "Proof of Stake", "Mehrheitsbeschluss der Banken", "Gar keins"], "Bei Proof of Work lösen „Miner“ eine rechenintensive Aufgabe. Ethereum ist 2022 auf Proof of Stake umgestiegen."),
+          mc("Ein Start-up bietet Geldanlage per App mit automatischer Portfolio-Verwaltung an. Wie heißt so ein Angebot?", ["Robo-Advisor (FinTech)", "Kernbankensystem", "Smart City", "ERP"], "Algorithmen übernehmen die Anlageberatung und -verwaltung, typisches FinTech-Angebot."),
+        ]),
+        L("w6-akzeptanz", "Nutzung und Akzeptanz von Informationssystemen", [
+          { h: "Soziotechnische Sicht", html: `<p>Ein Informationssystem besteht aus Technik <b>und</b> Menschen, Aufgaben und Organisation. Ein technisch gutes System scheitert, wenn es nicht zu Arbeitsweise und Bedürfnissen der Nutzer passt. Widerstände sind oft ein Hinweis auf echte Probleme.</p>` },
+          { h: "Technology Acceptance Model (TAM)", html: `<p>Nach Davis (1989) hängt die Absicht, ein System zu nutzen, vor allem ab von:</p><ol><li><b>wahrgenommener Nützlichkeit</b> (Hilft es mir bei der Arbeit?)</li><li><b>wahrgenommener Benutzerfreundlichkeit</b> (Ist es leicht zu bedienen?)</li></ol><p>Spätere Modelle (z. B. UTAUT) ergänzen sozialen Einfluss und unterstützende Rahmenbedingungen.</p>` },
+          { h: "Gestaltungsprinzipien", html: `<ol><li>Nutzer früh einbeziehen (Partizipation)</li><li>Nutzen sichtbar machen, Schulung anbieten</li><li>Technik und Arbeitsorganisation gemeinsam gestalten</li><li>Rückmeldungen nach der Einführung ernst nehmen</li></ol>` },
+        ], [
+          multi("Welche zwei Faktoren stehen im Kern des Technology Acceptance Model?", ["Wahrgenommene Nützlichkeit", "Wahrgenommene Benutzerfreundlichkeit", "Preis der Hardware", "Anzahl der Server"], [0, 1], "Davis (1989): Usefulness und Ease of Use beeinflussen die Nutzungsabsicht."),
+          mc("Ein neues System ist technisch einwandfrei, wird aber kaum genutzt, weil es nicht zu den Abläufen passt. Was zeigt das?", ["Informationssysteme sind soziotechnische Systeme", "Die Technik war schuld", "Schulungen sind unnötig", "Nutzer wollen nie etwas Neues"], "Technik, Menschen und Organisation müssen zusammenpassen. Widerstand ist oft ein Hinweis auf echte Probleme."),
+        ]),
+      ],
+    },
+    {
+      id: "w7", title: "Informationsmanagement (31771)", desc: "Strategie und Governance, Portfolio, Bedarf, Architektur, Leistungserbringung, Compliance und Green IT", exam: true,
+      lessons: [
+        L("w7-strategie", "IT-Strategie und Governance", [
+          { h: "Business-IT-Alignment", html: `<p>Die IT-Strategie muss zur Unternehmensstrategie passen: Was will das Unternehmen erreichen, und welche IT braucht es dafür? Ohne Abstimmung entstehen teure Insellösungen oder die IT bremst das Geschäft.</p>` },
+          { h: "IT-Governance", html: `<p>Regeln, Strukturen und Prozesse, mit denen die IT gesteuert und kontrolliert wird: Wer entscheidet über IT-Investitionen? Wie werden Risiken begrenzt und Gesetze eingehalten?</p><table class="mini"><tr><td><b>COBIT</b></td><td>Rahmenwerk für IT-Governance und -Management</td></tr><tr><td><b>ITIL</b></td><td>Sammlung bewährter Praktiken für das IT-Service-Management</td></tr></table>` },
+          { h: "Organisation der IT", html: `<p>Zentral (eine IT für alle), dezentral (jede Sparte eigene IT) oder hybrid. An der Spitze oft ein <b>CIO</b> (Chief Information Officer).</p>` },
+        ], [
+          mc("Was bezeichnet Business-IT-Alignment?", ["Die Abstimmung der IT-Strategie auf die Unternehmensziele", "Das Ausrichten der Server im Rack", "Ein Programmierstil", "Die Wahl des Betriebssystems"], "Alignment = Ausrichtung. Die IT soll die Geschäftsstrategie unterstützen."),
+          mc("Wofür ist ITIL vor allem bekannt?", ["Bewährte Praktiken für das IT-Service-Management", "Eine Programmiersprache", "Ein Datenbanksystem", "Ein Bilanzierungsstandard"], "ITIL beschreibt Prozesse wie Incident-, Problem- und Change-Management."),
+        ]),
+        L("w7-portfolio", "Multiprojekt- und Bedarfsmanagement", [
+          { h: "Portfoliomanagement", html: `<p>Ein Unternehmen hat mehr Projektideen als Geld und Leute. Das <b>Projektportfolio</b> wählt die Projekte aus, die am meisten zur Strategie beitragen, und balanciert Nutzen, Risiko und Ressourcen.</p><p>Werkzeuge: Nutzwertanalyse, Portfolio-Matrix (Nutzen gegen Risiko), Wirtschaftlichkeitsrechnung.</p><p><b>Programm</b> = Bündel zusammengehöriger Projekte mit gemeinsamem Ziel.</p>` },
+          { h: "Bedarfsmanagement", html: `<p>Sammeln, bewerten und priorisieren, was die Fachbereiche von der IT brauchen (Demand Management). Dazu gehört das <b>Anforderungsmanagement</b>.</p><p class="ex">MoSCoW: Must have, Should have, Could have, Won't have (this time)</p><p><b>Innovationsmanagement</b> sucht gezielt nach neuen Technologien, die dem Geschäft helfen könnten.</p>` },
+        ], ["nutzwert", "nutzwert",
+          mc("Was ist die Aufgabe des IT-Portfoliomanagements?", ["Die Projekte auszuwählen und zu steuern, die am meisten zur Strategie beitragen", "Einzelne Programmzeilen zu prüfen", "Die Hardware zu reparieren", "Die Buchhaltung zu führen"], "Es geht um die Gesamtsicht: Welche Projekte machen wir, welche nicht?"),
+          mc("Was bedeutet das „W“ in MoSCoW?", ["Won't have (this time): wird diesmal bewusst nicht umgesetzt", "Will have: kommt sicher", "Wish: Wunsch ohne Priorität", "Weekly: wöchentlich"], "So ist klar dokumentiert, was ausdrücklich nicht im Umfang ist."),
+        ]),
+        L("w7-architektur", "Unternehmensarchitektur", [
+          { h: "Architekturebenen", html: `<table class="mini"><tr><td><b>Geschäftsarchitektur</b></td><td>Ziele, Prozesse, Organisation</td></tr><tr><td><b>Anwendungs- und Datenarchitektur</b></td><td>welche Systeme, welche Daten, wie sie zusammenhängen</td></tr><tr><td><b>Technologiearchitektur</b></td><td>Server, Netze, Plattformen</td></tr></table><p>Rahmenwerke wie <b>TOGAF</b> helfen, Architekturen systematisch zu entwickeln.</p>` },
+          { h: "Ziele", html: `<p>Hohe <b>Datenqualität</b> (eine Wahrheit statt widersprüchlicher Kopien), <b>Flexibilität</b> (Änderungen schnell umsetzen) und <b>Effizienz</b> (keine doppelten Systeme). Dazu gehört ein gutes <b>Geschäftsprozessmanagement</b>: Prozesse dokumentieren, messen und verbessern.</p>` },
+        ], [
+          mc("In welche Architekturebene gehört die Frage, welche Anwendungssysteme welche Daten austauschen?", ["Anwendungs- und Datenarchitektur", "Geschäftsarchitektur", "Technologiearchitektur", "Gebäudearchitektur"], "Systeme und ihre Datenflüsse sind die Anwendungs- und Datenebene."),
+          mc("Kundendaten liegen in fünf Systemen mit unterschiedlichen Adressen. Welches Architekturziel ist verletzt?", ["Datenqualität", "Technologievielfalt", "Mitarbeiterzufriedenheit", "Lieferzeit"], "Widersprüchliche Kopien derselben Daten sind ein klassisches Datenqualitätsproblem."),
+        ]),
+        L("w7-leistung", "Leistungserbringung: Make-or-buy und Service", [
+          { h: "Selbst machen oder einkaufen?", html: `<table class="mini"><tr><td><b>Eigenentwicklung</b></td><td>passt genau, Know-how bleibt im Haus; aber teuer und langsam</td></tr><tr><td><b>Standardsoftware</b></td><td>schnell verfügbar, erprobt; aber Anpassung an Prozesse nötig</td></tr><tr><td><b>Outsourcing / Cloud</b></td><td>Skaleneffekte, Fachpersonal beim Anbieter; aber Abhängigkeit, Datenschutzfragen</td></tr></table>` },
+          { h: "Service-Management und SLA", html: `<p>Die IT liefert <b>Services</b> (E-Mail, ERP-Betrieb, Support). Ein <b>Service Level Agreement</b> legt fest, was garantiert wird: Verfügbarkeit, Reaktionszeit, Support-Zeiten.</p><p class="ex">99,9 % Verfügbarkeit im Monat (30 Tage) = höchstens 43,2 Minuten Ausfall</p>` },
+        ], ["sla", "sla", "makeBuy",
+          mc("Welcher Nachteil gehört typisch zum IT-Outsourcing?", ["Abhängigkeit vom Dienstleister", "Höhere Fixkosten im eigenen Haus", "Man braucht mehr eigenes Personal", "Es gibt keine Verträge"], "Wechsel sind oft schwierig (Lock-in). Deshalb sind gute Verträge und Ausstiegsregeln wichtig."),
+        ]),
+        L("w7-compliance", "Compliance und Nachhaltigkeit", [
+          { h: "Compliance", html: `<p>Einhaltung von Gesetzen, Verträgen und eigenen Regeln. Für die IT besonders: <b>Datenschutz</b> (DSGVO), <b>Cybersicherheit</b> (z. B. EU-Vorgaben für wichtige Einrichtungen), Aufbewahrungspflichten, Lizenzrecht.</p><p class="muted small">Gesetze ändern sich laufend. Für Klausuren gilt der Stand in deinen Studienheften.</p>` },
+          { h: "Green IT und Kreislaufwirtschaft", html: `<p><b>Green IT:</b> IT umweltfreundlicher betreiben (effiziente Rechenzentren, Virtualisierung, längere Nutzung von Geräten).</p><p class="ex">PUE = Gesamtenergie des Rechenzentrums / Energie der IT-Geräte</p><p><b>Green by IT:</b> IT hilft, anderswo Ressourcen zu sparen (Logistikoptimierung, Videokonferenzen).</p><p>Viele Unternehmen müssen über Nachhaltigkeit berichten. Die IT liefert dafür die Daten.</p>` },
+        ], ["pue", "pue",
+          mc("Was misst der PUE-Wert eines Rechenzentrums?", ["Wie viel der Gesamtenergie tatsächlich bei der IT ankommt", "Die Zahl der Server", "Die Geschwindigkeit des Netzwerks", "Die Zahl der Mitarbeiter"], "PUE = Gesamtenergie / IT-Energie. Je näher an 1, desto weniger geht für Kühlung und Nebenanlagen drauf."),
+          mc("Eine Spedition spart mit einer Tourenplanungssoftware 15 % Kraftstoff. Wie nennt man das?", ["Green by IT", "Green IT im engeren Sinn", "Outsourcing", "Compliance-Verstoß"], "Die IT sorgt dafür, dass außerhalb der IT Ressourcen gespart werden."),
+        ]),
+      ],
+    },
+    {
+      id: "w8", title: "Wissenschaftliches Arbeiten", desc: "Für Seminar und Bachelorarbeit: Fragestellung, Recherche, Zitieren, Aufbau, Methoden, KI", exam: true,
+      lessons: [
+        L("w8-grund", "Fragestellung und Aufbau", [
+          { h: "Was macht eine Arbeit wissenschaftlich?", html: `<p>Eine klare <b>Forschungsfrage</b>, ein nachvollziehbares Vorgehen (Methode), Bezug auf den Stand der Forschung und belegte Aussagen. Jede fremde Idee wird gekennzeichnet.</p><p class="ex">Zu breit: „KI in Unternehmen“<br>Besser: „Welche Faktoren beeinflussen die Akzeptanz von KI-Assistenten bei Sachbearbeitern in mittelständischen Industrieunternehmen?“</p>` },
+          { h: "Typischer Aufbau", html: `<ol><li>Einleitung: Problem, Forschungsfrage, Ziel, Vorgehen</li><li>Grundlagen: Begriffe und Theorien</li><li>Hauptteil: Methode, Ergebnisse, Diskussion</li><li>Fazit: Antwort auf die Frage, Grenzen, Ausblick</li><li>Literaturverzeichnis (und ggf. Anhang)</li></ol>` },
+          { h: "Methoden in der Wirtschaftsinformatik", html: `<table class="mini"><tr><td><b>Literaturreview</b></td><td>systematische Auswertung vorhandener Studien</td></tr><tr><td><b>Fallstudie</b></td><td>tiefe Untersuchung eines oder weniger Fälle</td></tr><tr><td><b>Umfrage / Experiment</b></td><td>quantitativ, mit Statistik ausgewertet</td></tr><tr><td><b>Interviews</b></td><td>qualitativ</td></tr><tr><td><b>Design Science</b></td><td>ein Artefakt (Modell, Prototyp) entwickeln und bewerten</td></tr></table><p>Gütekriterien quantitativer Forschung: <b>Objektivität</b>, <b>Reliabilität</b> (zuverlässig, wiederholbar), <b>Validität</b> (misst, was es messen soll).</p>` },
+        ], [
+          mc("Welche Forschungsfrage ist am besten geeignet?", ["Wie beeinflusst die Einführung eines ERP-Systems die Durchlaufzeit von Aufträgen in kleinen Maschinenbaufirmen?", "Was ist Digitalisierung?", "Alles über ERP-Systeme", "Ist IT gut?"], "Gut ist eine Frage, die eng, beantwortbar und untersuchbar ist. Die anderen sind zu breit oder wertend."),
+          mc("Ein Fragebogen liefert bei Wiederholung unter gleichen Bedingungen sehr ähnliche Ergebnisse. Welches Gütekriterium ist erfüllt?", ["Reliabilität", "Validität", "Objektivität", "Signifikanz"], "Reliabilität = Zuverlässigkeit, Messgenauigkeit. Ob er das Richtige misst, wäre Validität."),
+          mc("Ein Student entwickelt einen Prototyp für eine Lager-App und bewertet ihn mit Nutzern. Welche Methode ist das?", ["Design Science", "Literaturreview", "Reine Umfrage", "Experiment ohne Artefakt"], "Design Science: ein nützliches Artefakt bauen und systematisch evaluieren, typisch in der Wirtschaftsinformatik."),
+        ]),
+        L("w8-quellen", "Recherche, Zitieren, Plagiat", [
+          { h: "Gute Quellen finden", html: `<ol><li>Fachdatenbanken und den Bibliothekskatalog der Hochschule nutzen, dazu Google Scholar</li><li><b>Schneeballsystem:</b> Literaturverzeichnisse guter Quellen auswerten (rückwärts) und schauen, wer sie zitiert (vorwärts)</li><li>Bevorzugt begutachtete Fachartikel (peer review) und Fachbücher</li></ol><p class="warn">Wikipedia, Blogs und KI-Antworten sind zum Einstieg okay, aber keine zitierfähigen Belege für Fachaussagen.</p>` },
+          { h: "Zitieren", html: `<p><b>Direktes Zitat:</b> wörtlich, in Anführungszeichen, mit Seitenangabe.<br><b>Indirektes Zitat:</b> sinngemäß in eigenen Worten, trotzdem mit Quelle.</p><p class="ex">Harvard/APA-Stil im Text: (Davis, 1989, S. 320)</p><p>Welcher Stil gilt, gibt der Lehrstuhl vor. Wichtig ist: einheitlich und vollständig. Literaturverwaltung wie Zotero oder Citavi erleichtert das sehr.</p>` },
+          { h: "Plagiat und KI", html: `<p>Ein <b>Plagiat</b> ist die Übernahme fremder Gedanken oder Texte ohne Kennzeichnung, auch beim Umschreiben. Es führt zum Nichtbestehen und kann weitere Folgen haben.</p><p>Ob und wie KI-Werkzeuge erlaubt sind und wie ihre Nutzung zu kennzeichnen ist, legen Prüfungsamt und Lehrstuhl fest. Vor jeder Arbeit nachlesen. KI-Texte können falsche Fakten und erfundene Quellen enthalten: Alles selbst prüfen.</p>` },
+        ], [
+          mc("Du übernimmst einen Gedanken aus einem Fachartikel und formulierst ihn komplett neu. Was musst du tun?", ["Die Quelle trotzdem angeben (indirektes Zitat)", "Nichts, weil es eigene Worte sind", "Ihn in Anführungszeichen setzen", "Ihn im Anhang verstecken"], "Auch sinngemäß übernommene Gedanken sind fremdes geistiges Eigentum und müssen belegt werden."),
+          mc("Was versteht man unter dem Schneeballsystem bei der Recherche?", ["Über die Literaturverzeichnisse guter Quellen weitere Quellen finden", "Möglichst viele Quellen ohne Prüfung sammeln", "Nur Quellen aus dem Winter verwenden", "Freunde nach Tipps fragen"], "Rückwärts (wen zitiert die Quelle?) und vorwärts (wer zitiert sie?)."),
+          mc("Eine KI nennt dir eine passende Studie mit Autor und Jahr. Was tust du vor dem Zitieren?", ["Die Studie selbst finden, lesen und die Angaben prüfen", "Direkt übernehmen", "Nur das Jahr prüfen", "Als KI-Zitat ohne Prüfung angeben"], "KI-Systeme erfinden manchmal Quellen. Zitiert wird nur, was du selbst gelesen hast."),
+          multi("Welche Quellen eignen sich als Beleg für eine Fachaussage in einer Seminararbeit?", ["Begutachteter Fachartikel", "Fachbuch eines Verlags", "Persönlicher Blogbeitrag ohne Belege", "Unbelegte KI-Antwort"], [0, 1], "Belegt wird mit überprüfbaren, möglichst begutachteten Quellen."),
+        ]),
+      ],
+    },
+  );
+})();

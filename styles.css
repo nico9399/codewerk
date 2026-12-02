@@ -469,3 +469,20 @@ svg.econ .al { font-size: 11px; font-weight: 700; text-anchor: middle; }
 :root { --sup: #B4561B; --k3: #6B4BB8; }
 @media (prefers-color-scheme: dark) { :root { --sup: #F09A5E; --k3: #B79CF4; } }
 svg.econ .pl, svg.econ .ll, svg.econ .tl { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+
+/* BPMN-Zeichnungen */
+svg.bpmn { display: block; width: 100%; max-width: 420px; height: auto; margin: 10px auto 6px; }
+svg.bpmn .task { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+svg.bpmn .tt, svg.bpmn .et, svg.bpmn .el, svg.bpmn .pt { font: 600 10.5px/1 system-ui, -apple-system, sans-serif; fill: var(--ink); }
+svg.bpmn .el { fill: var(--muted); font-size: 10px; }
+svg.bpmn .pt { font-weight: 700; }
+svg.bpmn .ev { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+svg.bpmn .ev.end { stroke-width: 4; }
+svg.bpmn .ev.msg { stroke-width: 1.6; }
+svg.bpmn .env { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+svg.bpmn .gw { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+svg.bpmn .gs { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+svg.bpmn .sf { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg.bpmn .mf { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg.bpmn .ahd { fill: var(--ink); } svg.bpmn .amd { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
+svg.bpmn .pool { fill: none; stroke: var(--line); stroke-width: 1.5; }

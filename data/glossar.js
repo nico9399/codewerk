@@ -1,5 +1,25 @@
 // Codewerk – Glossar (dient auch als Karteikarten-Stapel)
 window.CW_GLOSSAR = [
+  // Modellierung, Digitale Transformation, Informationsmanagement, wissenschaftliches Arbeiten
+  ["wi", "Konzeptuelles Modell", "Fachliche Beschreibung eines Ausschnitts der Realität, unabhängig von der technischen Umsetzung."],
+  ["wi", "(min,max)-Notation", "Kardinalitätsangabe im ER-Modell: an wie vielen Beziehungen ein Objekt mindestens und höchstens teilnimmt."],
+  ["wi", "Schwacher Entitätstyp", "Entitätstyp, der nur zusammen mit einem anderen existiert und identifiziert wird (z. B. Rechnungsposition)."],
+  ["wi", "Exklusives Gateway", "BPMN-Verzweigung (X), bei der genau ein Weg genommen wird."],
+  ["wi", "Paralleles Gateway", "BPMN-Verzweigung (+), bei der alle Wege gleichzeitig laufen; beim Zusammenführen wird auf alle gewartet."],
+  ["wi", "Pool", "BPMN-Element für einen eigenständigen Prozessteilnehmer; zwischen Pools gibt es nur Nachrichtenflüsse."],
+  ["wi", "Industrie 4.0", "Vierte industrielle Revolution: Vernetzung von Maschinen, Produkten und Menschen durch cyber-physische Systeme."],
+  ["wi", "Digitaler Zwilling", "Virtuelles Abbild einer realen Anlage oder eines Produkts, das mit echten Daten mitläuft."],
+  ["wi", "Wertkette", "Porters Modell der primären und unterstützenden Aktivitäten eines Unternehmens."],
+  ["wi", "Blockchain", "Verteilte Kette von Datenblöcken, die über Hashwerte verknüpft sind und per Konsensverfahren fortgeschrieben werden."],
+  ["wi", "Technology Acceptance Model", "Erklärt die Nutzungsabsicht über wahrgenommene Nützlichkeit und Benutzerfreundlichkeit (Davis 1989)."],
+  ["wi", "IT-Governance", "Regeln und Strukturen zur Steuerung und Kontrolle der IT im Sinne der Unternehmensziele."],
+  ["wi", "Service Level Agreement", "Vereinbarung über garantierte Leistungen eines IT-Services, z. B. Verfügbarkeit und Reaktionszeit."],
+  ["wi", "PUE", "Power Usage Effectiveness: Gesamtenergie eines Rechenzentrums geteilt durch die Energie der IT-Geräte."],
+  ["wi", "Nutzwertanalyse", "Bewertung von Alternativen mit gewichteten Kriterien und Punkten."],
+  ["wi", "Forschungsfrage", "Präzise, beantwortbare Frage, an der sich eine wissenschaftliche Arbeit ausrichtet."],
+  ["wi", "Indirektes Zitat", "Sinngemäße Übernahme eines fremden Gedankens in eigenen Worten, mit Quellenangabe."],
+  ["wi", "Reliabilität", "Gütekriterium: Eine Messung liefert bei Wiederholung gleiche Ergebnisse."],
+  ["wi", "Validität", "Gütekriterium: Eine Messung erfasst tatsächlich das, was sie messen soll."],
   // BWL vertieft und Rechnungswesen
   ["bwl", "Optimale Bestellmenge", "Menge, bei der die Summe aus Bestell- und Lagerkosten minimal ist (Andler-Formel)."],
   ["bwl", "Meldebestand", "Lagerbestand, bei dem nachbestellt wird: Tagesverbrauch · Lieferzeit + Sicherheitsbestand."],
