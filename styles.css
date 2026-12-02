@@ -486,3 +486,15 @@ svg.bpmn .sf { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 svg.bpmn .mf { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
 svg.bpmn .ahd { fill: var(--ink); } svg.bpmn .amd { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
 svg.bpmn .pool { fill: none; stroke: var(--line); stroke-width: 1.5; }
+
+/* Formelsammlung */
+.fgroup { padding: 0; margin-bottom: 10px; }
+.fgroup summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 12px 16px; font-weight: 700; }
+.fgroup summary::-webkit-details-marker { display: none; }
+.fgroup summary .chev { transition: transform .2s; }
+.fgroup[open] summary .chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .fgroup summary .chev { transition: none; } }
+.flist { margin: 0; padding: 0 16px 14px; }
+.flist dt { font-weight: 700; margin-top: 12px; }
+.flist dd { margin: 4px 0 0; }
+.flist .fx { display: block; background: var(--surface-2); border-radius: 10px; padding: 8px 10px; line-height: 1.6; overflow-x: auto; }

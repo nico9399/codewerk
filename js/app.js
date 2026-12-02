@@ -356,6 +356,7 @@
       <div class="stack">
         <button class="card row" data-act="stats">${icon("mix", "tint")}<span class="grow"><b>Statistik</b><span class="muted small block">Antworten, Lernzeit, Serien, Fortschritt</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="glossar">${icon("book", "tint")}<span class="grow"><b>Glossar</b><span class="muted small block">${(window.CW_GLOSSAR || []).length} Fachbegriffe mit Suche</span></span>${icon("chev", "chev")}</button>
+        <button class="card row" data-act="formeln">${icon("calc", "tint")}<span class="grow"><b>Formelsammlung</b><span class="muted small block">${(window.CW_FORMELN || []).reduce((s, g) => s + g.items.length, 0)} Formeln für Mathe, Statistik, VWL, BWL, Informatik</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="placement">${icon("target", "tint")}<span class="grow"><b>Einstufungstest ${S.place && S.place.res ? "wiederholen" : "machen"}</b><span class="muted small block">${PL_N} Aufgaben, neue Zahlen</span></span>${icon("chev", "chev")}</button>
         <button class="card row" data-act="export">${icon("save", "tint")}<span class="grow"><b>Sicherung speichern</b><span class="muted small block">Lernstand als Datei sichern</span></span></button>
         <label class="card row" for="importFile">${icon("load", "tint")}<span class="grow"><b>Sicherung laden</b><span class="muted small block">Lernstand aus Datei wiederherstellen</span></span></label>
@@ -1070,6 +1071,20 @@
     q.addEventListener("input", () => { glossQ = q.value; const pos = q.selectionStart; viewGlossar(); const q2 = document.getElementById("gq"); q2.focus(); q2.setSelectionRange(pos, pos); });
   }
 
+  // ---------- Formelsammlung ----------
+  let formQ = "";
+  function viewFormeln() {
+    const txt = (h) => String(h).replace(/<[^>]+>/g, "").toLowerCase();
+    const groups = (window.CW_FORMELN || []).map((g) => ({ ...g, items: g.items.filter((it) => !formQ || txt(it.join(" ") + " " + g.title).includes(formQ.toLowerCase())) })).filter((g) => g.items.length);
+    const n = groups.reduce((s, g) => s + g.items.length, 0);
+    show(`<header class="shead"><button class="iconbtn" data-act="subBack" aria-label="Zurück">${icon("back")}</button><h2 class="grow">Formelsammlung</h2></header>
+      <label for="fq" class="sr-only">Formel suchen</label><input id="fq" class="tinput search" type="search" placeholder="Formel suchen, z. B. Elastizität" value="${esc(formQ)}">
+      <p class="muted small">${n} ${n === 1 ? "Formel" : "Formeln"}. Eigene Zusammenstellung: In der Klausur gilt nur, was der Lehrstuhl erlaubt.</p>
+      ${groups.map((g) => `<details class="card fgroup"${formQ ? " open" : ""}><summary><span class="grow">${g.title}</span><span class="muted small">${g.items.length}</span>${icon("chev", "chev")}</summary><dl class="flist">${g.items.map(([name, f, hint]) => `<dt>${name}</dt><dd><span class="fx">${f}</span>${hint ? `<span class="muted small block">${hint}</span>` : ""}</dd>`).join("")}</dl></details>`).join("") || `<p class="card">Nichts gefunden.</p>`}`);
+    const q = document.getElementById("fq");
+    q.addEventListener("input", () => { formQ = q.value; const pos = q.selectionStart; viewFormeln(); const q2 = document.getElementById("fq"); q2.focus(); q2.setSelectionRange(pos, pos); });
+  }
+
   // ---------- Statistik ----------
   function viewStats() {
     const log = S.log || {}; const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(today(d)); }
@@ -1176,6 +1191,7 @@
       case "cardNo": gradeCard(false); break;
       case "cardDel": if (confirm("Karte löschen?")) { S.ownCards = (S.ownCards || []).filter((c) => c.id !== id); save(); viewCardsManage(); } break;
       case "glossar": sub = viewGlossar; render(); break;
+      case "formeln": sub = viewFormeln; render(); break;
       case "glossArea": glossArea = id; viewGlossar(); break;
       case "stats": sub = viewStats; render(); break;
       case "subBack": sub = null; render(); break;

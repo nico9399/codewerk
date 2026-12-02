@@ -50,6 +50,41 @@
   ], [["k1", "k2"], ["k2", "k3"], ["h1", "h2"], ["h2", "h3"], ["k2", "h1", "", "msg"], ["h3", "k3", "", "msg"]], "BPMN mit zwei Pools Kunde und Händler. Kunde: Start, Bestellung senden, Ware annehmen. Händler: Nachrichten-Startereignis, Auftrag bearbeiten, Ware liefern. Gestrichelte Nachrichtenflüsse zwischen den Pools", [{ y: 4, h: 72, t: "Kunde" }, { y: 98, h: 72, t: "Händler" }]);
 
   Object.assign(W.gen, {
+
+    bpmnRand() {
+      const kind = pick(["xor", "and"]), nb = pick([2, 2, 3]);
+      const pool = shuffle(["Ware|prüfen", "Rechnung|stellen", "Kunde|anrufen", "Ware|packen", "Daten|erfassen", "Angebot|schreiben", "Termin|planen", "Zahlung|buchen", "Mail|senden"]);
+      const lens = Array.from({ length: nb }, () => pick([1, 2]));
+      if (lens.every((x) => x === lens[0]) && kind === "xor") lens[0] = lens[0] === 1 ? 2 : 1;
+      const ys = nb === 2 ? [24, 100] : [18, 62, 106];
+      const nodes = [{ id: "s", k: "start", x: 16, y: 62 }, { id: "t", k: "task", x: 64, y: 62, t: pool[0] }, { id: "g", k: kind, x: 118, y: 62 }, { id: "j", k: kind, x: 300, y: 62 }, { id: "e", k: "end", x: 326, y: 62 }];
+      const edges = [["s", "t"], ["t", "g"], ["j", "e"]];
+      let pi = 1;
+      lens.forEach((len, b) => {
+        const xs = len === 1 ? [212] : [178, 246];
+        xs.forEach((x, i) => { nodes.push({ id: `b${b}${i}`, k: "task", x, y: ys[b], t: pool[pi++] }); if (i) edges.push([`b${b}${i - 1}`, `b${b}${i}`]); });
+        edges.push(["g", `b${b}0`]); edges.push([`b${b}${len - 1}`, "j"]);
+      });
+      const diagram = bpmn(nodes, edges, `BPMN-Prozess: Start, eine Aufgabe, dann ${kind === "xor" ? "exklusives" : "paralleles"} Gateway mit ${nb} Zweigen (${lens.join(", ")} Aufgaben), Zusammenführung, Ende`);
+      const ask = kind === "and" ? "genau" : pick(["mindestens", "höchstens"]);
+      const ans = kind === "and" ? 1 + lens.reduce((x, y) => x + y, 0) : 1 + (ask === "mindestens" ? Math.min(...lens) : Math.max(...lens));
+      return { t: "num", q: `${diagram}Wie viele Aufgaben (Rechtecke) werden bei einem Durchlauf ${ask} ausgeführt?`, a: ans,
+        sol: `Die erste Aufgabe läuft immer: 1.<br>Dann kommt ein <b>${kind === "xor" ? "exklusives Gateway (X)" : "paralleles Gateway (+)"}</b> mit ${nb} Zweigen (${lens.map((l, i) => `Zweig ${i + 1}: ${l} Aufgabe${l > 1 ? "n" : ""}`).join(", ")}).<br>${kind === "xor" ? `Beim X wird genau ein Zweig genommen. ${ask === "mindestens" ? `Am wenigsten Arbeit macht der kürzeste Zweig mit ${Math.min(...lens)}` : `Am meisten Arbeit macht der längste Zweig mit ${Math.max(...lens)}`}.` : `Beim + laufen alle Zweige: ${lens.join(" + ")} = ${lens.reduce((x, y) => x + y, 0)}.`}<br>Gesamt: 1 + ${ans - 1} = <b>${ans}</b>` };
+    },
+    erTablesMulti() {
+      const ents = shuffle(["Kunde", "Auftrag", "Artikel", "Lager", "Lieferant", "Mitarbeiter", "Projekt", "Abteilung"]).slice(0, pick([3, 4]));
+      const rels = [];
+      for (let i = 1; i < ents.length; i++) rels.push([ents[i - 1], ents[i], pick(["1:n", "1:n", "n:m", "1:1"])]);
+      const nm = rels.filter((r) => r[2] === "n:m").length, total = ents.length + nm;
+      return { t: "num", q: `Ein ER-Modell hat die Entitätstypen ${ents.join(", ")} und diese Beziehungen (ohne eigene Attribute): ${rels.map((r) => `${r[0]} – ${r[1]} (${r[2]})`).join("; ")}. Wie viele Tabellen entstehen bei der üblichen Umsetzung?`, a: total,
+        sol: `Regel: Jeder Entitätstyp wird eine Tabelle. 1:n und 1:1 brauchen nur einen Fremdschlüssel, keine neue Tabelle. Jede n:m-Beziehung braucht eine eigene Tabelle.<br>1. Entitätstypen: ${ents.length}<br>2. n:m-Beziehungen: ${nm}${nm ? ` (${rels.filter((r) => r[2] === "n:m").map((r) => `${r[0]}–${r[1]}`).join(", ")})` : ""}<br>3. Tabellen: ${ents.length} + ${nm} = <b>${total}</b>` };
+    },
+    verfSys() {
+      const a = pick([99, 98, 95, 99.5]), b = pick([99, 98, 97, 90]), par = R(0, 1) === 1;
+      const A = a / 100, B = b / 100, v = par ? 1 - (1 - A) * (1 - B) : A * B;
+      return { t: "num", q: `Zwei Komponenten mit ${num(a)} % und ${num(b)} % Verfügbarkeit sind ${par ? "<b>parallel</b> geschaltet (es reicht, wenn eine läuft)" : "<b>in Reihe</b> geschaltet (beide müssen laufen)"}. Wie hoch ist die Gesamtverfügbarkeit in %? <span class="muted small">(auf 2 Nachkommastellen)</span>`, a: Math.round(v * 10000) / 100, tol: 0.011, unit: "%",
+        sol: par ? `Parallel: Das System fällt nur aus, wenn <b>beide</b> ausfallen.<br>1. Ausfallwahrscheinlichkeiten: ${num(1 - A, 3)} und ${num(1 - B, 3)}<br>2. Beide gleichzeitig: ${num(1 - A, 3)} · ${num(1 - B, 3)} = ${num((1 - A) * (1 - B), 5)}<br>3. Verfügbarkeit: 1 − ${num((1 - A) * (1 - B), 5)} = <b>${num(v * 100)} %</b><br>Darum baut man wichtige Systeme redundant: Die Gesamtverfügbarkeit liegt über jeder Einzelkomponente.` : `In Reihe: Das System läuft nur, wenn <b>beide</b> laufen. Unabhängig, also malnehmen.<br>${num(A, 3)} · ${num(B, 3)} = ${num(v, 4)} = <b>${num(v * 100)} %</b><br>Die Kette ist schwächer als ihr schwächstes Glied: Jede weitere Komponente in Reihe senkt die Verfügbarkeit.` };
+    },
     erMinMax() {
       const cases = [
         ["Mitarbeiter", "(1,1)", "arbeitet in", "(1,n)", "Abteilung", "Jeder Mitarbeiter arbeitet in genau einer Abteilung, jede Abteilung hat mindestens einen Mitarbeiter."],
@@ -111,7 +146,7 @@
           { h: "Elemente", html: `<table class="mini"><tr><td>Entitätstyp (Rechteck)</td><td>Klasse gleichartiger Objekte, z. B. Kunde</td></tr><tr><td>Beziehungstyp (Raute)</td><td>Zusammenhang, z. B. „erteilt“</td></tr><tr><td>Attribut (Ellipse)</td><td>Eigenschaft, Schlüssel unterstrichen</td></tr><tr><td>schwacher Entitätstyp (doppeltes Rechteck)</td><td>existiert nur mit einem anderen (Rechnungsposition zu Rechnung)</td></tr></table><p><b>Generalisierung/Spezialisierung</b> (is-a): Kunde ist Geschäftskunde oder Privatkunde.</p>` },
           { h: "(min,max)-Notation", html: `<p>An jeder Seite steht, an wie vielen Beziehungen ein einzelnes Objekt mindestens und höchstens teilnimmt:</p><p class="ex">Kunde (0,n) — erteilt — (1,1) Auftrag<br>Ein Kunde: keine bis viele Aufträge. Ein Auftrag: genau ein Kunde.</p><p>Min 0 = optional, Min 1 = Pflicht.</p><p class="warn">In der Chen-Notation (1:n) stehen die Zahlen auf der jeweils anderen Seite. Nicht verwechseln.</p>` },
           { h: "Vom ER-Modell zu Tabellen", html: `<ol><li>Jeder Entitätstyp → eigene Tabelle mit Primärschlüssel</li><li>1:n → Fremdschlüssel auf der n-Seite</li><li>n:m → eigene Tabelle mit beiden Fremdschlüsseln (und den Beziehungsattributen)</li><li>1:1 → Fremdschlüssel auf einer Seite</li></ol>` },
-        ], ["erMinMax", "erTables", "erMinMax", "erTables", "erMinMax",
+        ], ["erMinMax", "erTables", "erTablesMulti", "erMinMax", "erTablesMulti", "erMinMax",
           mc("Rechnungspositionen existieren nur zusammen mit ihrer Rechnung. Wie modelliert man sie?", ["Als schwachen Entitätstyp", "Als Attribut des Kunden", "Als Generalisierung", "Gar nicht"], "Ein schwacher Entitätstyp ist nur über seinen „Besitzer“ eindeutig identifizierbar."),
           mc("Was bedeutet die Untergrenze 0 in (0,n)?", ["Die Teilnahme an der Beziehung ist optional", "Die Teilnahme ist Pflicht", "Es gibt höchstens eine Beziehung", "Die Beziehung ist ungültig"], "Min 0: Ein Objekt darf auch ohne Partner existieren."),
         ]),
@@ -119,7 +154,7 @@
           { h: "Grundelemente", html: `<table class="mini"><tr><td>○ dünner Kreis</td><td>Startereignis</td></tr><tr><td>◉ dicker Kreis</td><td>Endereignis</td></tr><tr><td>abgerundetes Rechteck</td><td>Aktivität (Aufgabe)</td></tr><tr><td>◇ Raute</td><td>Gateway (Verzweigung/Zusammenführung)</td></tr><tr><td>durchgezogener Pfeil</td><td>Sequenzfluss (Reihenfolge)</td></tr><tr><td>gestrichelter Pfeil</td><td>Nachrichtenfluss (zwischen Pools)</td></tr></table>` },
           { h: "Gateways", html: `${D_XOR}<p><b>Exklusives Gateway (X):</b> Genau ein Weg wird genommen.</p>${D_AND}<p><b>Paralleles Gateway (+):</b> Alle Wege laufen, beim Zusammenführen wird auf alle gewartet.</p><p><b>Inklusives Gateway (O):</b> Einer oder mehrere Wege.</p>` },
           { h: "Pools und Lanes", html: `${D_POOL}<p>Ein <b>Pool</b> steht für einen eigenständigen Teilnehmer (Firma, Kunde). <b>Lanes</b> teilen einen Pool in Rollen oder Abteilungen. Zwischen Pools gibt es nur <b>Nachrichtenflüsse</b> (gestrichelt), keine Sequenzflüsse.</p>` },
-        ], [
+        ], ["bpmnRand", "bpmnRand", "bpmnRand",
           mc(`${D_XOR}Wie viele Aufgaben werden bei einem Durchlauf dieses Prozesses ausgeführt?`, ["Genau 2", "Genau 3", "Genau 1", "Je nach Fall 2 oder 3"], "Bestand prüfen läuft immer. Am exklusiven Gateway (X) wird genau einer der beiden Wege genommen. Also 1 + 1 = 2 Aufgaben."),
           mc(`${D_AND}Wann darf „Versenden“ starten?`, ["Wenn Rechnung schreiben und Ware packen beide fertig sind", "Sobald eine der beiden Aufgaben fertig ist", "Direkt nach Auftrag erfassen", "Nie"], "Das parallele Gateway (+) beim Zusammenführen wartet auf alle eingehenden Wege (Synchronisation)."),
           mc(`${D_POOL}Was bedeuten die gestrichelten Pfeile zwischen Kunde und Händler?`, ["Nachrichtenflüsse zwischen zwei Teilnehmern", "Sequenzflüsse innerhalb eines Prozesses", "Datenbankverbindungen", "Fehlerwege"], "Zwischen Pools fließen nur Nachrichten. Die Reihenfolge innerhalb eines Pools zeigen durchgezogene Sequenzflüsse."),
@@ -202,7 +237,7 @@
         L("w7-leistung", "Leistungserbringung: Make-or-buy und Service", [
           { h: "Selbst machen oder einkaufen?", html: `<table class="mini"><tr><td><b>Eigenentwicklung</b></td><td>passt genau, Know-how bleibt im Haus; aber teuer und langsam</td></tr><tr><td><b>Standardsoftware</b></td><td>schnell verfügbar, erprobt; aber Anpassung an Prozesse nötig</td></tr><tr><td><b>Outsourcing / Cloud</b></td><td>Skaleneffekte, Fachpersonal beim Anbieter; aber Abhängigkeit, Datenschutzfragen</td></tr></table>` },
           { h: "Service-Management und SLA", html: `<p>Die IT liefert <b>Services</b> (E-Mail, ERP-Betrieb, Support). Ein <b>Service Level Agreement</b> legt fest, was garantiert wird: Verfügbarkeit, Reaktionszeit, Support-Zeiten.</p><p class="ex">99,9 % Verfügbarkeit im Monat (30 Tage) = höchstens 43,2 Minuten Ausfall</p>` },
-        ], ["sla", "sla", "makeBuy",
+        ], ["sla", "verfSys", "sla", "verfSys", "makeBuy", "itTco",
           mc("Welcher Nachteil gehört typisch zum IT-Outsourcing?", ["Abhängigkeit vom Dienstleister", "Höhere Fixkosten im eigenen Haus", "Man braucht mehr eigenes Personal", "Es gibt keine Verträge"], "Wechsel sind oft schwierig (Lock-in). Deshalb sind gute Verträge und Ausstiegsregeln wichtig."),
         ]),
         L("w7-compliance", "Compliance und Nachhaltigkeit", [
