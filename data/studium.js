@@ -33,13 +33,10 @@ window.CW_STUDY = {
     ["bestanden", "Bestanden"],
   ],
   deadlines: [
-    { date: "2026-11-30", title: "Bewerbungsfrist Aufstiegsstipendium" },
     { date: "2026-12-01", to: "2027-01-31", title: "Einschreibung Sommersemester 2027" },
-    { date: "2027-02-15", to: "2027-03-13", title: "Auswahlgespräche Aufstiegsstipendium (voraussichtlich)" },
     { date: "2027-03-31", title: "Letzter Tag für die Modulbelegung" },
     { date: "2027-04-01", title: "Semesterstart Sommersemester 2027" },
     { date: "2027-04-15", title: "Gebührenbescheid erwartet (April/Mai, 2 Wochen Zahlungsfrist)" },
-    { date: "2027-04-30", title: "Entscheidung Aufstiegsstipendium (voraussichtlich Ende April)" },
   ],
   probe: { a: { ects: 40, sem: 4 }, b: { ects: 60, sem: 6 } },
 };
