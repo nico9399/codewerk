@@ -286,7 +286,7 @@
       ["Maximumprinzip", "Minimumprinzip", "Kein ökonomisches Prinzip", "Ökologisches Prinzip"],
       "Mittel fest (50.000 €), Ergebnis maximieren: Maximumprinzip."),
     mc("Mehr Gewinn durch Billigmaterial, aber mehr Reklamationen. Was ist das?",
-      ["Ein Zielkonflikt (Gewinn gegen Qualität)", "Eine Zielharmonie", "Ein Sachziel", "Kein Problem"],
+      ["Ein Zielkonflikt (Gewinn gegen Qualität)", "Eine Zielharmonie (beides steigt mit)", "Eine Zielneutralität (keine Wirkung)", "Ein Konflikt zwischen Sach- und Formalziel ohne Folgen"],
       "Wenn ein Ziel auf Kosten eines anderen geht, spricht man von Zielkonflikt."),
   ]);
   add("w2-was", [
@@ -294,18 +294,18 @@
       ["Wissen", "Daten", "Zeichen", "Ein Prozess"],
       "Vernetzte Information, aus der man eine Handlung ableitet: Wissen."),
     mc("Womit beschäftigt sich die Wirtschaftsinformatik hauptsächlich?",
-      ["Mit Informationssystemen in Unternehmen", "Mit dem Bau von Computerchips", "Nur mit Buchhaltung", "Mit Maschinenwartung"],
+      ["Mit Informationssystemen in Wirtschaft und Verwaltung", "Mit der Entwicklung von Hardware für Unternehmen", "Mit der Programmierung von Buchhaltungssoftware", "Mit der Optimierung von Rechenzentren"],
       "Planung, Entwicklung, Einführung und Nutzung von Informationssystemen."),
     mc("„4711“ ohne weitere Angabe. Was ist das?",
-      ["Zeichen bzw. Daten ohne Bedeutung", "Wissen", "Information", "Ein Geschäftsprozess"],
+      ["Daten ohne Bedeutung (nur Zeichen)", "Eine Information über einen Artikel", "Wissen über den Lagerbestand", "Eine Information, weil es eine Zahl ist"],
       "Ohne Kontext (Artikelnummer? Preis?) fehlt die Bedeutung. Erst mit Bedeutung wird es Information."),
   ]);
   add("w2-prozesse", [
     mc("Welches BPMN-Symbol steht für den Start eines Prozesses?",
-      ["Kreis (Startereignis)", "Raute", "Rechteck", "Bahn"],
+      ["Kreis mit dünnem Rand (Startereignis)", "Kreis mit dickem Rand (Endereignis)", "Kreis mit Doppelrand (Zwischenereignis)", "Raute mit Kreis (ereignisbasiertes Gateway)"],
       "Ereignisse (Start, Ende) sind Kreise. Ein Endereignis hat einen dicken Rand."),
     mc("Ein Auftrag wird ausgedruckt, im Lager abgetippt und dann gebucht. Was ist die Schwachstelle?",
-      ["Medienbruch mit doppelter Erfassung", "Zu wenig Papier", "Zu viele Mitarbeiter", "Keine"],
+      ["Medienbruch mit doppelter Erfassung", "Fehlende Zugriffsrechte im Lager", "Ein fehlendes Gateway im Prozess", "Zu späte Buchung im Rechnungswesen"],
       "Abtippen kostet Zeit und erzeugt Fehler. Lösung: durchgängig digitale Erfassung."),
   ]);
   add("w2-erp", [
@@ -321,18 +321,18 @@
       ["Vertraulichkeit", "Verfügbarkeit", "Integrität", "Keines"],
       "Unbefugte haben Zugriff auf Daten: Vertraulichkeit ist verletzt."),
     mc("Warum sollte man die Wiederherstellung von Backups testen?",
-      ["Weil ein Backup nur zählt, wenn es sich im Notfall auch zurückspielen lässt", "Weil Backups sonst verfallen", "Weil es Spaß macht", "Muss man nicht"],
+      ["Ein Backup zählt nur, wenn es sich im Notfall zurückspielen lässt", "Ungetestete Backups veralten nach der gesetzlichen Frist", "Nur getestete Backups erfüllen die Vorgaben der DSGVO", "Beim Test wird die Sicherung zusätzlich verschlüsselt"],
       "Viele merken erst im Ernstfall, dass das Backup unvollständig oder defekt ist."),
   ]);
   add("w2-projekte", [
     mc("Der Kunde will mehr Funktionen, aber Termin und Budget bleiben gleich. Was zeigt das magische Dreieck?",
-      ["Das geht meist zulasten der Qualität oder klappt nicht", "Kein Problem", "Das Projekt wird billiger", "Die Kosten sinken automatisch"],
+      ["Das geht meist zulasten der Qualität oder gelingt nicht", "Das Team arbeitet effizienter, Qualität bleibt gleich", "Nur die Kosten steigen, der Termin hält", "Die Leistung sinkt automatisch auf den alten Umfang"],
       "Leistung, Zeit und Kosten hängen zusammen. Mehr Leistung braucht mehr Zeit oder Geld."),
     mc("Was kennzeichnet ein Projekt?",
-      ["Einmalig, zeitlich begrenzt und mit klarem Ziel", "Eine Daueraufgabe ohne Ende", "Tägliche Routine", "Etwas ohne Ziel"],
+      ["Einmalig, zeitlich begrenzt und mit klarem Ziel", "Wiederkehrend, mit festem Team und Budget", "Dauerhaft, mit eigener Abteilung", "Einmalig, aber ohne festes Ende"],
       "Die tägliche Produktion ist kein Projekt, die Einführung einer neuen Maschine schon."),
     mc("In welcher Situation passt das Wasserfallmodell gut?",
-      ["Die Anforderungen sind von Anfang an klar und ändern sich kaum", "Alles ist unklar", "Der Kunde will jede Woche etwas Neues", "Nie"],
+      ["Die Anforderungen sind früh klar und ändern sich kaum", "Der Kunde möchte früh Teilergebnisse sehen", "Die Technik ist neu und noch unerprobt", "Das Team ist klein und arbeitet eng zusammen"],
       "Wasserfall lebt von festen Anforderungen. Bei Unsicherheit ist agil besser."),
   ]);
 
@@ -342,7 +342,7 @@
       ["class Gabelstapler : Fahrzeug", "class Gabelstapler extends Fahrzeug", "class Gabelstapler inherits Fahrzeug", "class Fahrzeug : Gabelstapler"],
       "In C# steht die Oberklasse nach dem Doppelpunkt. extends ist Java."),
     mc("Mit welchen Schlüsselwörtern überschreibt man in C# eine Methode der Oberklasse?",
-      ["virtual in der Oberklasse, override in der Unterklasse", "new und delete", "static und void", "public und private"],
+      ["virtual in der Oberklasse, override in der Unterklasse", "override in der Oberklasse, virtual in der Unterklasse", "abstract in der Unterklasse, new in der Oberklasse", "base in der Oberklasse, this in der Unterklasse"],
       "Die Oberklasse erlaubt das Überschreiben mit virtual, die Unterklasse macht es mit override."),
   ]);
 
@@ -361,15 +361,15 @@
     sql("Erhöhe den Preis aller Artikel der Kategorie <b>Pumpen</b> um 5 %.",
       "UPDATE artikel SET preis = preis * 1.05 WHERE kategorie = 'Pumpen'", "preis * 1.05 erhöht um 5 %. Ohne WHERE würden alle Artikel teurer.", { verify: "SELECT artikel_id, ROUND(preis, 2) FROM artikel ORDER BY artikel_id" }),
     mc("Was solltest du vor einem UPDATE oder DELETE auf echten Daten tun?",
-      ["Die WHERE-Bedingung erst mit einem SELECT prüfen", "Nichts", "Den Server neu starten", "Alle Indizes löschen"],
+      ["Die WHERE-Bedingung erst mit einem SELECT prüfen", "Die betroffene Spalte mit einem Index versehen", "Die Abfrage zuerst mit DISTINCT ausführen", "Den Befehl in eine View schreiben"],
       "SELECT mit derselben WHERE-Bedingung zeigt vorher, welche Zeilen betroffen sind."),
   ]);
   add("d2-relational", [
     mc("Darf ein Primärschlüssel NULL oder doppelt vorkommen?",
-      ["Nein, er muss eindeutig und vorhanden sein", "Ja, beides", "Nur doppelt", "Nur NULL"],
+      ["Nein, er muss eindeutig und vorhanden sein", "Er darf doppelt sein, aber nicht NULL", "Er darf NULL sein, aber nicht doppelt", "Beides ist erlaubt, wenn ein Index besteht"],
       "Ein Primärschlüssel identifiziert jede Zeile eindeutig, also nie leer und nie doppelt."),
     mc("Was sichert die referenzielle Integrität?",
-      ["Ein Fremdschlüssel verweist nur auf existierende Datensätze", "Dass Tabellen schnell sind", "Dass alle Spalten Text sind", "Dass es keine Primärschlüssel gibt"],
+      ["Fremdschlüssel verweisen nur auf existierende Datensätze", "Jeder Datensatz hat einen eindeutigen Primärschlüssel", "Jede Spalte enthält nur Werte des richtigen Typs", "Gleiche Daten werden nicht mehrfach gespeichert"],
       "Ein Auftrag darf zum Beispiel nicht auf einen Kunden verweisen, den es nicht gibt."),
   ]);
   add("d2-er", [
@@ -385,15 +385,15 @@
   ]);
   add("d2-normal", [
     mc("Was ist das Hauptziel der Normalisierung?",
-      ["Redundanz vermeiden und damit Anomalien verhindern", "Tabellen größer machen", "Mehr Spalten anlegen", "Daten verschlüsseln"],
+      ["Redundanz vermeiden und damit Anomalien verhindern", "Abfragen durch weniger Joins beschleunigen", "Speicherplatz durch Komprimierung sparen", "Fremdschlüssel durch Primärschlüssel ersetzen"],
       "Jede Information soll nur an einer Stelle stehen."),
     mc("In einer Tabelle steht bei jedem Auftrag die Kundenadresse. Der Kunde zieht um. Welches Problem droht?",
-      ["Änderungsanomalie: Die Adresse muss überall geändert werden, sonst ist sie widersprüchlich", "Keins", "Löschanomalie", "Die Tabelle wird kleiner"],
+      ["Änderungsanomalie: Die Adresse muss überall geändert werden", "Einfügeanomalie: Der neue Kunde kann nicht angelegt werden", "Löschanomalie: Mit dem Auftrag geht der Kunde verloren", "Referenzanomalie: Der Fremdschlüssel wird ungültig"],
       "Redundante Daten führen beim Ändern leicht zu Widersprüchen."),
   ]);
   add("d2-uml", [
     mc("Was bedeutet ein „+“ vor einer Methode im UML-Klassendiagramm?",
-      ["öffentlich (public)", "privat", "geschützt", "statisch"],
+      ["öffentlich (public)", "privat (private)", "geschützt (protected)", "paketweit (package)"],
       "+ public, − private, # protected."),
     mc("Ein Lager hat Regale, die Regale existieren aber auch ohne dieses Lager weiter. Welche Beziehung?",
       ["Aggregation (leere Raute)", "Komposition (gefüllte Raute)", "Vererbung", "Keine"],

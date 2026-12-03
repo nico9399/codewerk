@@ -42,7 +42,7 @@
       ], ["raOp", "raCount",
         sql(`Übersetze in SQL: ${pi}<sub>name, auftrag_id</sub>(kunden ${join} auftraege)`, "SELECT DISTINCT k.name, a.auftrag_id FROM kunden k JOIN auftraege a ON k.kunde_id = a.kunde_id", "Gemeinsames Attribut ist kunde_id. Der Verbund wird zum JOIN … ON, die Projektion zur SELECT-Liste."),
         sql(`Übersetze in SQL: ${pi}<sub>name</sub>(${sig}<sub>status = 'offen'</sub>(kunden ${join} auftraege))`, "SELECT DISTINCT k.name FROM kunden k JOIN auftraege a ON k.kunde_id = a.kunde_id WHERE a.status = 'offen'", "Erst verbinden, dann nach Status filtern, dann nur den Namen ausgeben."),
-        mc(`Welcher Ausdruck ist gleichwertig zu R ${join}<sub>R.a = S.a</sub> S?`, [`${sig}<sub>R.a = S.a</sub>(R × S)`, `${pi}<sub>a</sub>(R) × S`, "R ∪ S", "R − S"], "Ein Verbund ist ein gefiltertes kartesisches Produkt."),
+        mc(`Welcher Ausdruck ist gleichwertig zu R ${join}<sub>R.a = S.a</sub> S?`, [`${sig}<sub>R.a = S.a</sub>(R × S)`, `${pi}<sub>a</sub>(R × S)`, `${sig}<sub>R.a = S.a</sub>(R ∪ S)`, `${pi}<sub>R.a</sub>(R) ∩ ${pi}<sub>S.a</sub>(S)`], "Ein Verbund ist ein gefiltertes kartesisches Produkt."),
       ]),
       L("d3-mengen", "Mengenoperationen und Kalkül", [
         { h: "Mengenoperationen", html: `<p>Bei Relationen mit <b>gleichem Schema</b>:<br><b>R ∪ S</b> Vereinigung → UNION<br><b>R ∩ S</b> Durchschnitt → INTERSECT<br><b>R − S</b> Differenz → EXCEPT</p>` },
@@ -50,8 +50,8 @@
       ], ["raCount", "raCount",
         sql("Welche artikel_id gehören zur Kategorie <b>Pumpen</b> <b>oder</b> liegen unter ihrem Mindestbestand? Nutze UNION.", "SELECT artikel_id FROM artikel WHERE kategorie = 'Pumpen' UNION SELECT artikel_id FROM artikel WHERE bestand < mindestbestand", "UNION vereinigt zwei Ergebnisse mit gleicher Spaltenzahl und entfernt Duplikate. (Hier ginge auch ein WHERE mit OR.)"),
         sql("Welche kunde_id kommen in <b>kunden</b> vor, aber nicht in <b>auftraege</b>? Nutze EXCEPT.", "SELECT kunde_id FROM kunden EXCEPT SELECT kunde_id FROM auftraege", "EXCEPT ist die Differenz R − S: alle Kunden-IDs ohne Auftrag."),
-        mc("Was beschreibt der Relationenkalkül im Unterschied zur Algebra?", ["Was gesucht ist (deklarativ), nicht wie man es berechnet", "Nur Sortierungen", "Nur Zahlen", "Die Hardware"], "Die Algebra ist prozedural, der Kalkül deklarativ."),
-        mc("Was ist Voraussetzung für R ∪ S?", ["R und S haben dasselbe Schema (gleiche Attribute)", "R und S sind gleich groß", "S ist leer", "Nichts"], "Man spricht von vereinigungsverträglichen Relationen."),
+        mc("Was beschreibt der Relationenkalkül im Unterschied zur Algebra?", ["Was gesucht ist (deklarativ), nicht wie man es berechnet", "Wie das Ergebnis Schritt für Schritt berechnet wird", "Welche Indizes eine Abfrage benutzen soll", "Wie Tabellen physisch gespeichert werden"], "Die Algebra ist prozedural, der Kalkül deklarativ."),
+        mc("Was ist Voraussetzung für R ∪ S?", ["R und S haben dasselbe Schema (gleiche Attribute)", "R und S haben gleich viele Tupel", "R und S haben keinen gemeinsamen Schlüssel", "R und S enthalten keine gleichen Tupel"], "Man spricht von vereinigungsverträglichen Relationen."),
       ]),
     ],
   });

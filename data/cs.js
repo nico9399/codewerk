@@ -112,19 +112,19 @@
     },
     csFixMc() {
       return pick([
-        mc(`Warum lässt sich dieser Code nicht übersetzen?${code(`int x = 5\nConsole.WriteLine(x);`)}`, ["Nach int x = 5 fehlt das Semikolon", "Console schreibt man klein", "int gibt es nicht", "x ist zu klein"], "In C# endet jede Anweisung mit ;"),
-        mc(`Was ist falsch?${code(`int zahl = "12";`)}`, ["Ein Text (string) kann nicht direkt in einen int gespeichert werden", "Die Zahl ist zu groß", "Es fehlt ein Komma", "Nichts"], "C# ist streng typisiert. Umwandeln mit int.Parse(\"12\")."),
-        mc(`Dieser Code stürzt ab. Warum?${code(`int[] a = { 1, 2, 3 };\nConsole.WriteLine(a[3]);`)}`, ["Index 3 gibt es nicht, gültig sind 0 bis 2", "Arrays dürfen nur 2 Elemente haben", "WriteLine kann keine Arrays", "Es fehlt ein Semikolon"], "IndexOutOfRangeException: Der höchste Index ist Length − 1."),
-        mc(`Diese Schleife endet nie. Warum?${code(`int i = 0;\nwhile (i < 10)\n{\n    Console.WriteLine(i);\n}`)}`, ["i wird nie erhöht", "while gibt es in C# nicht", "10 ist zu groß", "Console.WriteLine bremst"], "Ohne i++ bleibt die Bedingung immer wahr: Endlosschleife."),
-        mc(`Was ist das Problem?${code(`if (x = 5)\n{\n    Console.WriteLine("fünf");\n}`)}`, ["= ist eine Zuweisung, zum Vergleichen braucht man ==", "if braucht kein Klammerpaar", "fünf darf kein Umlaut haben", "Nichts"], "Vergleich mit ==, Zuweisung mit =."),
+        mc(`Warum lässt sich dieser Code nicht übersetzen?${code(`int x = 5\nConsole.WriteLine(x);`)}`, ["Nach int x = 5 fehlt das Semikolon", "Vor x fehlt das Schlüsselwort var", "WriteLine braucht einen String, keinen int", "x muss vor der Zuweisung deklariert werden"], "In C# endet jede Anweisung mit ;"),
+        mc(`Was ist falsch?${code(`int zahl = "12";`)}`, ["Ein string kann nicht direkt in einem int gespeichert werden", "Nichts, C# wandelt \"12\" automatisch in 12 um", "Zahlen in Anführungszeichen braucht man nur bei double", "Der Code läuft, wirft aber zur Laufzeit eine Exception"], "C# ist streng typisiert. Umwandeln mit int.Parse(\"12\")."),
+        mc(`Dieser Code stürzt ab. Warum?${code(`int[] a = { 1, 2, 3 };\nConsole.WriteLine(a[3]);`)}`, ["Index 3 gibt es nicht, gültig sind 0 bis 2", "a[3] gibt 0 aus, weil das Element leer ist", "Der Compiler meldet den Fehler schon beim Übersetzen", "Arrays muss man vor dem Zugriff mit new anlegen"], "IndexOutOfRangeException: Der höchste Index ist Length − 1."),
+        mc(`Diese Schleife endet nie. Warum?${code(`int i = 0;\nwhile (i < 10)\n{\n    Console.WriteLine(i);\n}`)}`, ["i wird nie erhöht", "Die Bedingung muss i <= 10 heißen", "while prüft erst am Ende, deshalb läuft es weiter", "i ist außerhalb der Schleife deklariert"], "Ohne i++ bleibt die Bedingung immer wahr: Endlosschleife."),
+        mc(`Was ist das Problem?${code(`if (x = 5)\n{\n    Console.WriteLine("fünf");\n}`)}`, ["= ist eine Zuweisung, zum Vergleichen braucht man ==", "Nichts, x = 5 ist wahr, also wird „fünf“ ausgegeben", "Es fehlt ein else-Zweig, ohne den if nicht übersetzt", "Die Bedingung braucht doppelte Klammern: if ((x = 5))"], "Vergleich mit ==, Zuweisung mit =."),
       ]);
     },
     csTypeMc() {
       return pick([
-        mc("Welcher Datentyp passt für einen Preis wie 19,99 €?", ["decimal (oder double)", "int", "bool", "char"], "Für Geld nimmt man in C# meist decimal, weil es genau rechnet. double geht auch, hat aber kleine Rundungsfehler."),
-        mc("Welcher Datentyp passt für „Ist der Artikel auf Lager?“", ["bool", "string", "int", "double"], "Ja/Nein-Werte sind bool (true/false)."),
-        mc("Welcher Datentyp passt für einen Artikelnamen?", ["string", "int", "bool", "char"], "Texte sind string, ein einzelnes Zeichen wäre char."),
-        mc("Welcher Datentyp passt für eine Stückzahl?", ["int", "string", "bool", "char"], "Ganze Zahlen sind int."),
+        mc("Welcher Datentyp passt für einen Preis wie 19,99 €?", ["decimal (oder double)", "int (in Cent gerechnet ist das am üblichsten)", "float", "string mit Formatierung"], "Für Geld nimmt man in C# meist decimal, weil es genau rechnet. double geht auch, hat aber kleine Rundungsfehler."),
+        mc("Welcher Datentyp passt für „Ist der Artikel auf Lager?“", ["bool", "int (0 oder 1)", "string (\"ja\"/\"nein\")", "char ('j'/'n')"], "Ja/Nein-Werte sind bool (true/false)."),
+        mc("Welcher Datentyp passt für einen Artikelnamen?", ["string", "char[] (Zeichenarray)", "char", "object"], "Texte sind string, ein einzelnes Zeichen wäre char."),
+        mc("Welcher Datentyp passt für eine Stückzahl?", ["int", "double", "decimal", "long (immer nötig bei Mengen)"], "Ganze Zahlen sind int."),
       ]);
     },
     csBigO() {
@@ -173,7 +173,7 @@
           { h: "Brücke von VBA", html: `<table class="mini"><tr><td><b>VBA</b></td><td><b>C#</b></td></tr><tr><td>Dim x As Integer</td><td>int x;</td></tr><tr><td>If … Then … End If</td><td>if (…) { … }</td></tr><tr><td>For i = 1 To 10 … Next</td><td>for (int i = 1; i &lt;= 10; i++) { … }</td></tr><tr><td>MsgBox "Hi"</td><td>Console.WriteLine("Hi");</td></tr><tr><td>' Kommentar</td><td>// Kommentar</td></tr></table>` },
         ], [
           mc("Womit endet in C# jede Anweisung?", ["Mit einem Semikolon ;", "Mit einem Punkt", "Mit End", "Mit einer neuen Zeile"], "Das Semikolon trennt Anweisungen."),
-          mc("Was ist das C#-Gegenstück zu VBA „MsgBox“ in einer Konsolenanwendung?", ["Console.WriteLine", "Print.Box", "echo", "System.Out"], "Console.WriteLine gibt Text in der Konsole aus."),
+          mc("Was ist das C#-Gegenstück zu VBA „MsgBox“ in einer Konsolenanwendung?", ["Console.WriteLine", "Console.Print", "MessageBox.Write", "System.Out.Println"], "Console.WriteLine gibt Text in der Konsole aus."),
           "csFixMc",
           mission("<b>Praxis-Mission:</b> Richte C# am PC ein. Installiere Visual Studio Code und das .NET SDK und bring „Hallo Welt“ zum Laufen. Lass dich von Claude begleiten, wenn etwas hakt.", ["VS Code installiert", ".NET SDK installiert", "Projekt mit dotnet new console erstellt", "dotnet run zeigt „Hello, World!“", "Text geändert und neu gestartet"]),
         ]),
@@ -221,9 +221,9 @@
           { h: "Bauplan und Exemplar", html: `<p>Eine <b>Klasse</b> ist ein Bauplan, ein <b>Objekt</b> ein konkretes Exemplar davon.</p>${code(`Artikel a = new Artikel();\na.Name = "Pumpe";\na.Einlagern(5);\n\nclass Artikel\n{\n    public string Name;\n    public int Bestand;\n\n    public void Einlagern(int menge)\n    {\n        Bestand += menge;\n    }\n}`)}<p class="muted small">Bei Programmen ohne Main-Methode (Top-Level-Anweisungen) müssen Klassen <b>nach</b> den Anweisungen stehen oder in einer eigenen Datei, sonst meldet der Compiler einen Fehler.</p>` },
           { h: "Kapselung", html: `<p>Daten sollten nicht beliebig von außen geändert werden. Mit <b>private</b> und <b>Properties</b> schützt man sie:</p>${code(`private int bestand;\npublic int Bestand\n{\n    get { return bestand; }\n}`)}<p>So kann der Bestand nur über Methoden wie Einlagern geändert werden.</p>` },
         ], ["csObject", "csObject",
-          mc("Was ist der Unterschied zwischen Klasse und Objekt?", ["Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar", "Es gibt keinen", "Ein Objekt enthält mehrere Klassen", "Klassen sind nur für Zahlen"], "Aus einer Klasse kann man beliebig viele Objekte erzeugen."),
+          mc("Was ist der Unterschied zwischen Klasse und Objekt?", ["Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar", "Das Objekt ist der Bauplan, die Klasse ein konkretes Exemplar", "Eine Klasse fasst mehrere Objekte zu einer Liste zusammen", "Klassen enthalten Methoden, Objekte nur Daten"], "Aus einer Klasse kann man beliebig viele Objekte erzeugen."),
           mc("Wofür steht das Schlüsselwort new?", ["Es erzeugt ein neues Objekt", "Es löscht ein Objekt", "Es startet das Programm", "Es kommentiert Code aus"], "new Artikel() legt ein neues Artikel-Objekt im Speicher an."),
-          mc("Was bedeutet Kapselung?", ["Interne Daten schützen und nur über definierte Methoden ändern", "Code in Kapseln speichern", "Programme verschlüsseln", "Alle Felder öffentlich machen"], "Kapselung verhindert ungültige Zustände, z. B. negativen Bestand."),
+          mc("Was bedeutet Kapselung?", ["Interne Daten schützen und nur über definierte Methoden ändern", "Eine Klasse von einer anderen erben lassen", "Mehrere Methoden mit gleichem Namen anbieten", "Daten in eine eigene Datei auslagern"], "Kapselung verhindert ungültige Zustände, z. B. negativen Bestand."),
           "csObject"]),
         L("c4-vererbung", "Vererbung und Schnittstellen", [
           { h: "Vererbung", html: `${code(`class Fahrzeug\n{\n    public int Raeder;\n}\n\nclass Gabelstapler : Fahrzeug\n{\n    public int Hubhoehe;\n}`)}<p>Gabelstapler <b>erbt</b> alles von Fahrzeug und ergänzt eigene Felder. „Ein Gabelstapler <b>ist ein</b> Fahrzeug.“</p>` },
@@ -232,7 +232,7 @@
           mc("Welche Beziehung beschreibt Vererbung?", ["„ist ein“", "„hat ein“", "„kennt ein“", "„löscht ein“"], "Ein Gabelstapler ist ein Fahrzeug."),
           mc("Was legt ein Interface fest?", ["Welche Methoden eine Klasse anbieten muss", "Wie die Methoden intern funktionieren", "Die Farbe der Oberfläche", "Die Datenbank"], "Interfaces sind Verträge über das Was, nicht das Wie."),
           multi("Was erbt eine Unterklasse von ihrer Oberklasse?", ["Öffentliche Felder", "Öffentliche Methoden", "Sie kann eigene Felder ergänzen", "Nichts"], [0, 1, 2], "Die Unterklasse übernimmt und erweitert."),
-          mc("Ein Lager „hat“ viele Artikel. Ist das Vererbung?", ["Nein, das ist eine Beziehung „hat ein“ (Komposition / Assoziation)", "Ja", "Nur in VBA", "Nur bei Interfaces"], "Vererbung nur bei „ist ein“."),
+          mc("Ein Lager „hat“ viele Artikel. Ist das Vererbung?", ["Nein, das ist eine „hat ein“-Beziehung (Komposition / Assoziation)", "Ja, Artikel erben vom Lager", "Ja, das Lager erbt von Artikel", "Nein, das ist eine Schnittstelle"], "Vererbung nur bei „ist ein“."),
         ]),
       ],
     },
@@ -243,14 +243,14 @@
           { h: "Eine Methode ruft sich selbst auf", html: `${code(`static int Fak(int n)\n{\n    if (n <= 1) return 1;      // Abbruchfall\n    return n * Fak(n - 1);    // rekursiver Aufruf\n}`)}<p>Jede Rekursion braucht einen <b>Abbruchfall</b>, sonst läuft sie endlos (Stack Overflow).</p>` },
           { h: "Dynamische Programmierung", html: `<p>Manche Rekursionen berechnen dieselben Werte immer wieder (z. B. Fibonacci). Speichert man Zwischenergebnisse, wird es viel schneller.</p><p>Laut Modulbeschreibung ein Schwerpunkt in GdI 2.</p>` },
         ], ["csRecFak", "csRecFib", "csRecFak", "csRecFib",
-          mc("Was passiert bei einer Rekursion ohne Abbruchfall?", ["Sie ruft sich endlos auf, bis der Speicher überläuft", "Sie endet sofort", "Sie gibt 0 zurück", "Nichts"], "Ohne Abbruchfall: Stack Overflow."),
+          mc("Was passiert bei einer Rekursion ohne Abbruchfall?", ["Sie ruft sich immer wieder auf, bis der Stack überläuft", "Sie endet nach dem ersten Aufruf mit dem Wert 0", "Der Compiler erkennt das und meldet einen Fehler", "Sie läuft endlos, ohne dass Speicher verbraucht wird"], "Ohne Abbruchfall: Stack Overflow."),
           "csRecFak"]),
         L("c5-suchen", "Suchen, Sortieren und Laufzeit", [
           { h: "Suchen", html: `<p><b>Lineare Suche:</b> jedes Element nacheinander prüfen, O(n).</p><p><b>Binäre Suche:</b> nur bei sortierten Daten; Mitte prüfen, Hälfte verwerfen, O(log n). Bei 1 Million Einträgen etwa 20 Schritte.</p>` },
           { h: "Sortieren", html: `<p><b>Bubble Sort:</b> Nachbarn vergleichen und tauschen, einfach, aber O(n²).</p><p><b>Merge Sort / Quick Sort:</b> teilen und herrschen, meist O(n log n).</p>` },
           { h: "O-Notation", html: `<table class="mini"><tr><td>O(1)</td><td>konstant</td></tr><tr><td>O(log n)</td><td>logarithmisch</td></tr><tr><td>O(n)</td><td>linear</td></tr><tr><td>O(n log n)</td><td>gute Sortierverfahren</td></tr><tr><td>O(n²)</td><td>quadratisch</td></tr></table>` },
         ], ["csBigO", "csBinSearch", "csBigO", "csWhile", "csBinSearch", "csBigO",
-          mc("Warum funktioniert die binäre Suche nur auf sortierten Daten?", ["Nur dann weiß man, in welcher Hälfte der Wert liegen muss", "Weil sie sonst zu schnell ist", "Weil unsortierte Daten verboten sind", "Sie funktioniert immer"], "Die Entscheidung links/rechts setzt Sortierung voraus."),
+          mc("Warum funktioniert die binäre Suche nur auf sortierten Daten?", ["Nur dann weiß man, in welcher Hälfte der Wert liegen muss", "Nur dann sind die Indizes der Elemente fortlaufend", "Nur dann gibt es keine doppelten Werte", "Nur dann ist die Mitte genau berechenbar"], "Die Entscheidung links/rechts setzt Sortierung voraus."),
           "csBinSearch"]),
       ],
     },

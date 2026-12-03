@@ -62,7 +62,7 @@
       const kind = R(0, 2);
       if (kind === 0) { const c = R(1, 9), p = pick([2, 3]); const ans = simp(c, p - 1); return { t: "frac", simplest: true, q: `Berechne ∫<sub>1</sub><sup>∞</sup> ${c}/x${p === 2 ? "²" : "³"} dx.`, a: ans, sol: `Ein uneigentliches Integral hat eine Grenze ∞. Man rechnet mit einer Zahl b statt ∞ und schaut, wohin das Ergebnis für b → ∞ geht.<br>1. Umschreiben: ${c}/x${p === 2 ? "²" : "³"} = ${c} · x<sup>−${p}</sup><br>2. Stammfunktion (Exponent + 1, durch neuen Exponenten teilen): ${c} · x<sup>−${p - 1}</sup> / (−${p - 1}) = ${p === 2 ? `−${c}/x` : `−${c}/(2x²)`}<br>3. Obere Grenze b → ∞: der Bruch wird beliebig klein → 0<br>4. Untere Grenze 1 einsetzen: ${p === 2 ? `−${c}` : `−${c}/2`}<br>Wert = 0 − (${p === 2 ? `−${c}` : `−${c}/2`}) = <b>${F(ans[0], ans[1])}</b>` }; }
       if (kind === 1) { const k = R(2, 9); return { t: "frac", simplest: true, q: `Berechne ∫<sub>0</sub><sup>∞</sup> e<sup>−${k}x</sup> dx.`, a: [1, k], sol: `1. Stammfunktion: (e<sup>−${k}x</sup>)' = −${k} · e<sup>−${k}x</sup>, darum ist F(x) = −e<sup>−${k}x</sup> / ${k} (Probe: ableiten ergibt e<sup>−${k}x</sup>).<br>2. Obere Grenze → ∞: e<sup>−${k}x</sup> wird beliebig klein → F geht gegen 0<br>3. Untere Grenze 0: e⁰ = 1, also F(0) = −1/${k}<br>Wert = 0 − (−1/${k}) = <b>${F(1, k)}</b>` }; }
-      const opts = ["divergiert (∞)", "1", "0", "ln 2"];
+      const opts = ["divergiert (∞)", "konvergiert gegen 1", "konvergiert gegen 0", "konvergiert gegen ln 2"];
       return { t: "mc", q: "Was ergibt ∫<sub>1</sub><sup>∞</sup> 1/x dx?", opts, a: 0, sol: "1. Stammfunktion von 1/x ist ln x.<br>2. ln b − ln 1 = ln b − 0. Für b → ∞ wächst ln b ohne Grenze (langsam, aber immer weiter).<br>Also <b>divergiert</b> das Integral: Die Fläche ist unendlich groß.<br>Merke: ∫ 1/x<sup>p</sup> von 1 bis ∞ ist nur für p &gt; 1 endlich (z. B. 1/x² ergibt 1)." };
     },
     lagrange() {
@@ -77,7 +77,7 @@
     lpModel() {
       const p1 = R(20, 60), p2 = R(20, 60), h1 = R(1, 4), h2 = R(1, 4), H = R(40, 120), c1 = h1 === 1 ? "" : h1, c2 = h2 === 1 ? "" : h2;
       return mcU(`Ein Betrieb fertigt Pumpen (x Stück, Deckungsbeitrag ${p1} €) und Ventile (y Stück, ${p2} €). Eine Pumpe braucht ${h1} h, ein Ventil ${h2} h an einer Maschine mit ${H} h Kapazität. Welches Modell passt?`,
-        `max ${p1}x + ${p2}y unter ${c1}x + ${c2}y ≤ ${H}, x, y ≥ 0`, [`min ${p1}x + ${p2}y unter ${c1}x + ${c2}y ≥ ${H}`, `max ${c1}x + ${c2}y unter ${p1}x + ${p2}y ≤ ${H}`, `max ${p1}x + ${p2}y unter x + y = ${H}`],
+        `max ${p1}x + ${p2}y unter ${c1}x + ${c2}y ≤ ${H}, x, y ≥ 0`, [`min ${p1}x + ${p2}y unter ${c1}x + ${c2}y ≥ ${H}, x, y ≥ 0`, `max ${c1}x + ${c2}y unter ${p1}x + ${p2}y ≤ ${H}, x, y ≥ 0`, `max ${p1}x + ${p2}y unter ${c1}x + ${c2}y = ${H}, x, y ≥ 0`],
         "Zielfunktion: Deckungsbeitrag maximieren. Nebenbedingung: Maschinenstunden höchstens Kapazität. Mengen nicht negativ.");
     },
   });
@@ -92,13 +92,13 @@
       L("m8-vektor", "Vektoren und Skalarprodukt", "lgs", [
         { h: "Rechnen mit Vektoren", html: `<p>Vektoren addiert man komponentenweise. Das <b>Skalarprodukt</b> ist die Summe der Produkte der Komponenten:<br>(1, 2, 3) · (4, 0, −1) = 4 + 0 − 3 = 1</p><p>Skalarprodukt = 0 ⇔ die Vektoren stehen <b>senkrecht</b> aufeinander.</p><p>Ökonomisch: Mengenvektor · Preisvektor = Gesamtumsatz.</p>` },
       ], ["dotProd", "orthoK", "dotProd", "orthoK", "dotProd", "orthoK",
-        mc("Mengenvektor (10, 5) Stück, Preisvektor (3, 8) €. Was berechnet das Skalarprodukt?", ["Den Gesamtumsatz: 70 €", "Die Gesamtmenge", "Den Durchschnittspreis", "Nichts Sinnvolles"], "10·3 + 5·8 = 30 + 40 = 70 €."),
+        mc("Mengenvektor (10, 5) Stück, Preisvektor (3, 8) €. Was berechnet das Skalarprodukt?", ["Den Gesamtumsatz: 70 €", "Den Durchschnittspreis: 7 €", "Den Gesamtumsatz: 110 €", "Die Gesamtmenge: 15 Stück"], "10·3 + 5·8 = 30 + 40 = 70 €."),
       ]),
       L("m8-inverse", "Inverse Matrix", "lgs", [
         { h: "Was ist die Inverse?", html: `<p>A<sup>−1</sup> ist die Matrix mit A · A<sup>−1</sup> = E (Einheitsmatrix). Sie existiert genau dann, wenn det(A) ≠ 0.</p><p>Damit löst man Ax = b als x = A<sup>−1</sup>b.</p>` },
         { h: "2×2-Formel", html: `<p>A = ${mat([["a", "b"], ["c", "d"]])} → A<sup>−1</sup> = 1/(ad − bc) · ${mat([["d", "−b"], ["−c", "a"]])}</p><p>Merkhilfe: Diagonale tauschen, Nebendiagonale mit Minus, durch die Determinante teilen.</p><p>Größere Matrizen invertiert man mit dem Gauß-Jordan-Verfahren: [A | E] umformen zu [E | A<sup>−1</sup>].</p>` },
       ], ["inv2", "inv2", "inv2", "inv2",
-        mc("Wann ist eine quadratische Matrix invertierbar?", ["Wenn ihre Determinante ungleich 0 ist", "Wenn alle Einträge positiv sind", "Immer", "Wenn sie symmetrisch ist"], "det(A) = 0 bedeutet: Zeilen sind linear abhängig, eine Inverse gibt es nicht."),
+        mc("Wann ist eine quadratische Matrix invertierbar?", ["Wenn ihre Determinante ungleich 0 ist", "Wenn alle Einträge ungleich 0 sind", "Wenn sie symmetrisch ist", "Wenn ihre Diagonale keine Nullen hat"], "det(A) = 0 bedeutet: Zeilen sind linear abhängig, eine Inverse gibt es nicht."),
       ]),
       L("m8-lp", "Lineare Optimierung", "lgs", [
         { h: "Modellieren", html: `<p>Ein lineares Optimierungsmodell hat drei Teile:<br>1. <b>Entscheidungsvariablen</b> (z. B. Stückzahlen x, y)<br>2. <b>Zielfunktion</b> (z. B. Deckungsbeitrag maximieren)<br>3. <b>Nebenbedingungen</b> (Kapazitäten, Nichtnegativität)</p>` },
@@ -112,7 +112,7 @@
         { h: "Ohne Nebenbedingung", html: `<p>Notwendig: alle partiellen Ableitungen = 0. Hinreichend: Hesse-Matrix prüfen (positiv definit → Minimum, negativ definit → Maximum).</p>` },
         { h: "Lagrange-Methode", html: `<p>Optimiere f(x, y) unter g(x, y) = c:</p><p>1. Λ = f − λ(g − c) aufstellen<br>2. ∂Λ/∂x = 0, ∂Λ/∂y = 0, Nebenbedingung erfüllen<br>3. Gleichungssystem lösen</p><p>λ hat eine ökonomische Bedeutung: Wie stark ändert sich der optimale Zielwert, wenn c um 1 steigt (Schattenpreis).</p>` },
       ], ["lagrange", "amCrit", "lagrange", "amCrit", "lagrange", "lagrange",
-        mc("Was gibt der Lagrange-Multiplikator λ ökonomisch an (grob)?", ["Wie sich der optimale Zielwert ändert, wenn die Nebenbedingung um 1 gelockert wird", "Die Anzahl der Variablen", "Den Gewinn", "Die Steigung der Nebenbedingung"], "Deshalb heißt λ auch Schattenpreis."),
+        mc("Was gibt der Lagrange-Multiplikator λ ökonomisch an (grob)?", ["Wie sich der optimale Zielwert ändert, wenn die Nebenbedingung um 1 gelockert wird", "Wie stark sich die Zielfunktion ändert, wenn eine Variable um 1 steigt", "Um wie viel die Nebenbedingung im Optimum überschritten wird", "Das Verhältnis der Grenznutzen der beiden Güter im Optimum"], "Deshalb heißt λ auch Schattenpreis."),
       ]),
     ],
   });

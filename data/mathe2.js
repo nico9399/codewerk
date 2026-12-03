@@ -62,7 +62,7 @@
     },
     linMeaning() {
       const fix = pick([200, 500, 1000]), v = pick([3, 5, 8]);
-      return mcU(`Die Kostenfunktion lautet K(x) = ${v}x + ${fix}. Was bedeutet die ${v}?`, "Variable Kosten je Stück (Steigung)", ["Fixkosten", "Gesamtkosten", "Gewinn je Stück"],
+      return mcU(`Die Kostenfunktion lautet K(x) = ${v}x + ${fix}. Was bedeutet die ${v}?`, "Variable Kosten je Stück", ["Fixkosten je Stück", "Durchschnittskosten je Stück", "Grenzgewinn je Stück"],
         `Die Steigung sagt, um wie viel die Kosten pro zusätzlichem Stück steigen: ${v} € je Stück. ${fix} € sind die Fixkosten (y-Achsenabschnitt).`);
     },
 

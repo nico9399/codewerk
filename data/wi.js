@@ -74,9 +74,9 @@
           { h: "Unternehmensziele", html: `<ol><li><b>Sachziele:</b> was produziert wird (z. B. Pumpen herstellen)</li><li><b>Formalziele:</b> Erfolg in Zahlen (Gewinn, Rentabilität, Liquidität)</li><li><b>Soziale und ökologische Ziele:</b> Arbeitsplätze, Nachhaltigkeit</li></ol><p>Ziele können sich ergänzen oder widersprechen (Zielkonflikt).</p>` },
         ], [
           mc("Ein Betrieb will 1.000 Teile mit möglichst geringen Kosten herstellen. Welches Prinzip ist das?", ["Minimumprinzip", "Maximumprinzip", "Ökologisches Prinzip", "Kein ökonomisches Prinzip"], "Festes Ziel (1.000 Teile), minimaler Einsatz: Minimumprinzip."),
-          mc("Was ist ein Formalziel?", ["Eine hohe Eigenkapitalrentabilität", "Pumpen herstellen", "Ein neues Logo", "Mehr Parkplätze"], "Formalziele messen den Erfolg in Zahlen."),
+          mc("Was ist ein Formalziel?", ["Eine hohe Eigenkapitalrentabilität", "Die Herstellung von Industriepumpen", "Die Einführung eines neuen Produkts", "Ein Marktanteil von 20 % bei Pumpen"], "Formalziele messen den Erfolg in Zahlen."),
           multi("Welche Produktionsfaktoren gibt es in der klassischen BWL?", ["Arbeit", "Betriebsmittel", "Werkstoffe", "Glück"], [0, 1, 2], "Arbeit, Betriebsmittel und Werkstoffe (nach Gutenberg), dazu der dispositive Faktor (Leitung)."),
-          mc("Warum ist „maximaler Ertrag mit minimalem Aufwand“ falsch formuliert?", ["Man kann nicht gleichzeitig beides ausreizen; eins muss fest sein", "Weil Aufwand verboten ist", "Weil Ertrag nicht messbar ist", "Das ist richtig formuliert"], "Das ökonomische Prinzip hält immer eine Größe fest."),
+          mc("Warum ist „maximaler Ertrag mit minimalem Aufwand“ falsch formuliert?", ["Beides lässt sich nicht gleichzeitig ausreizen; eine Größe muss fest sein", "Ertrag und Aufwand werden in verschiedenen Einheiten gemessen", "Es beschreibt das Minimumprinzip, nicht das Maximumprinzip", "Es ist korrekt, so lautet das ökonomische Prinzip allgemein"], "Das ökonomische Prinzip hält immer eine Größe fest."),
         ]),
         L("w1-kennzahlen", "Produktivität, Wirtschaftlichkeit, Rentabilität", [
           { h: "Drei Erfolgskennzahlen", html: `<table class="mini"><tr><td><b>Produktivität</b></td><td>Ausbringung ÷ Einsatz (Mengen)</td></tr><tr><td><b>Wirtschaftlichkeit</b></td><td>Ertrag ÷ Aufwand (Werte)</td></tr><tr><td><b>Rentabilität</b></td><td>Gewinn ÷ Kapital · 100 %</td></tr></table>` },
@@ -88,7 +88,7 @@
           { h: "Deckungsbeitrag", html: `<p class="ex">Stück-DB = Preis − variable Stückkosten<br>Gesamt-DB = Stück-DB · Menge<br>Gewinn = Gesamt-DB − Fixkosten</p><p>Ein Produkt mit positivem DB trägt zur Deckung der Fixkosten bei, selbst wenn es allein keinen Gewinn bringt.</p>` },
         ], ["db", "db", "breakEven",
           mc("Welche Kosten sind typischerweise fix?", ["Miete für die Halle", "Rohstoffe je Stück", "Verpackung je Stück", "Strom je Maschinenstunde"], "Die Miete fällt an, egal wie viel produziert wird."),
-          mc("Ein Produkt hat einen Stück-DB von −2 €. Was bedeutet das?", ["Jedes verkaufte Stück erhöht den Verlust", "Es ist sehr profitabel", "Die Fixkosten sind gedeckt", "Es hat keinen Einfluss"], "Negativer DB: Der Preis deckt nicht einmal die variablen Kosten."),
+          mc("Ein Produkt hat einen Stück-DB von −2 €. Was bedeutet das?", ["Jedes verkaufte Stück erhöht den Verlust", "Das Produkt deckt seine Fixkosten nicht", "Das Produkt macht Verlust, trägt aber zu den Fixkosten bei", "Erst ab einer bestimmten Menge entsteht Gewinn"], "Negativer DB: Der Preis deckt nicht einmal die variablen Kosten."),
           "db", "breakEven"]),
         L("w1-bilanz", "Bilanz und Buchführung", [
           { h: "Die Bilanz", html: `<table class="mini"><tr><td><b>Aktiva</b><br>Wo ist das Geld?</td><td><b>Passiva</b><br>Woher kommt das Geld?</td></tr><tr><td>Anlagevermögen<br>Umlaufvermögen</td><td>Eigenkapital<br>Fremdkapital</td></tr></table><p>Beide Seiten sind immer gleich groß: Aktiva = Passiva.</p>` },
@@ -99,8 +99,8 @@
           { h: "Angebot und Nachfrage", html: `<p>Steigt der Preis, sinkt meist die <b>Nachfrage</b> und steigt das <b>Angebot</b>.</p><p>Das <b>Marktgleichgewicht</b> liegt dort, wo Angebot = Nachfrage.</p>` },
           { h: "Wichtige Größen", html: `<table class="mini"><tr><td>BIP</td><td>Wert aller Waren und Dienstleistungen eines Landes in einem Jahr</td></tr><tr><td>Inflation</td><td>allgemeiner Anstieg des Preisniveaus</td></tr><tr><td>Leitzins</td><td>Zins der Zentralbank, beeinflusst Kredite und Inflation</td></tr></table>` },
         ], ["gleichgewicht", "inflation", "gleichgewicht",
-          mc("Der Preis liegt über dem Gleichgewichtspreis. Was entsteht?", ["Ein Angebotsüberschuss", "Ein Nachfrageüberschuss", "Gar nichts", "Inflation"], "Zu hoher Preis: Anbieter wollen mehr verkaufen, als nachgefragt wird."),
-          mc("Was misst das Bruttoinlandsprodukt (BIP)?", ["Den Wert aller in einem Land erzeugten Waren und Dienstleistungen", "Die Zahl der Arbeitslosen", "Den Leitzins", "Die Staatsschulden"], "Das BIP ist das wichtigste Maß für die Wirtschaftsleistung."),
+          mc("Der Preis liegt über dem Gleichgewichtspreis. Was entsteht?", ["Ein Angebotsüberschuss", "Ein Nachfrageüberschuss", "Ein neues Gleichgewicht", "Eine Verschiebung der Angebotskurve"], "Zu hoher Preis: Anbieter wollen mehr verkaufen, als nachgefragt wird."),
+          mc("Was misst das Bruttoinlandsprodukt (BIP)?", ["Den Wert aller im Inland erzeugten Waren und Dienstleistungen", "Den Wert aller von Inländern weltweit erzeugten Waren", "Die Summe aller Umsätze inländischer Unternehmen", "Den Wert aller im Inland verkauften Waren inkl. Importe"], "Das BIP ist das wichtigste Maß für die Wirtschaftsleistung."),
           "inflation"]),
       ],
     },
@@ -112,7 +112,7 @@
           { h: "Daten, Information, Wissen", html: `<table class="mini"><tr><td><b>Zeichen</b></td><td>4, 2, €</td></tr><tr><td><b>Daten</b></td><td>„42 €“</td></tr><tr><td><b>Information</b></td><td>„Artikel 4711 kostet 42 €“ (Daten mit Bedeutung)</td></tr><tr><td><b>Wissen</b></td><td>„Bei 42 € sind wir teurer als die Konkurrenz, also Rabatt prüfen“ (vernetzte Information)</td></tr></table>` },
           { h: "Typische Aufgaben", html: `<ol><li>Geschäftsprozesse analysieren und verbessern</li><li>Software auswählen und einführen (z. B. ein ERP)</li><li>Daten modellieren und auswerten</li><li>IT-Projekte steuern</li></ol><p>Deine VARIO- und SQL-Erfahrung ist genau dieser Bereich, nur von der Anwenderseite.</p>` },
         ], [
-          mc("Was gehört zu einem Informationssystem im Sinne der WI?", ["Menschen, Aufgaben und Technik zusammen", "Nur die Software", "Nur die Hardware", "Nur die Datenbank"], "Die WI betrachtet das soziotechnische System als Ganzes."),
+          mc("Was gehört zu einem Informationssystem im Sinne der WI?", ["Menschen, Aufgaben und Technik zusammen", "Die Software mit ihrer Datenbank", "Hardware, Software und Netzwerk", "Die Daten und ihre Verarbeitungsregeln"], "Die WI betrachtet das soziotechnische System als Ganzes."),
           mc("„Lagerbestand Artikel 4711: 12 Stück“. Was ist das?", ["Information", "Nur Zeichen", "Wissen", "Ein Prozess"], "Daten mit Bedeutung und Kontext sind Information."),
           multi("Welche Aufgaben sind typisch für Wirtschaftsinformatiker?", ["Geschäftsprozesse analysieren", "ERP-Systeme einführen", "Maschinen in der Werkhalle warten", "Daten modellieren"], [0, 1, 3], "Maschinenwartung ist Technik/Instandhaltung, nicht WI."),
         ]),
@@ -122,7 +122,7 @@
           { h: "Prozesse verbessern", html: `<p>Typische Schwachstellen: Medienbrüche (Papier → abtippen), Wartezeiten, doppelte Datenerfassung, unklare Zuständigkeiten.</p><p>Hier setzt Digitalisierung an, z. B. mit einem ERP-System.</p>` },
         ], [
           mc("Welches BPMN-Symbol steht für eine Verzweigung (z. B. „Ware vorrätig?“)?", ["Raute (Gateway)", "Kreis (Ereignis)", "Rechteck (Aufgabe)", "Pfeil"], "Gateways verzweigen oder führen den Prozess zusammen."),
-          mc("Was ist ein Medienbruch?", ["Daten wechseln das Medium, z. B. Papier wird abgetippt", "Ein kaputter Bildschirm", "Ein Streit in der Abteilung", "Ein Stromausfall"], "Medienbrüche kosten Zeit und erzeugen Fehler."),
+          mc("Was ist ein Medienbruch?", ["Daten wechseln das Medium, z. B. Papier wird abgetippt", "Daten werden in zwei Systemen getrennt gespeichert", "Ein Prozess wechselt die Abteilung", "Daten werden ohne Verschlüsselung übertragen"], "Medienbrüche kosten Zeit und erzeugen Fehler."),
           multi("Was gehört zu einem Geschäftsprozess?", ["Ein Auslöser (Start)", "Eine Folge von Aktivitäten", "Ein Ergebnis mit Wert für einen Kunden", "Zufällige Einzelaktionen ohne Ziel"], [0, 1, 2], "Prozesse sind zielgerichtet und wiederholbar."),
           mc("Im BPMN-Diagramm zeigen „Bahnen“ (Lanes) …", ["wer eine Aufgabe ausführt", "wie lange eine Aufgabe dauert", "wie viel sie kostet", "welche Farbe sie hat"], "Lanes ordnen Aufgaben Rollen oder Abteilungen zu."),
         ]),
@@ -131,9 +131,9 @@
           { h: "Weitere Systeme", html: `<table class="mini"><tr><td><b>CRM</b></td><td>Kundenbeziehungen (Kontakte, Angebote, Service)</td></tr><tr><td><b>SCM</b></td><td>Lieferkette über Firmengrenzen</td></tr><tr><td><b>BI</b></td><td>Business Intelligence: Daten auswerten, Berichte, Dashboards</td></tr><tr><td><b>MES</b></td><td>Fertigung steuern und erfassen</td></tr></table>` },
           { h: "Integration", html: `<p>Der große Vorteil eines ERP: <b>Daten nur einmal erfassen</b>. Ein Kundenauftrag löst automatisch Materialbedarf, Fertigungsauftrag und Rechnung aus.</p><p>Herausforderungen: hohe Kosten, aufwendige Einführung, Anpassung der Prozesse.</p>` },
         ], [
-          mc("Was ist der Kernvorteil eines ERP-Systems?", ["Eine gemeinsame Datenbasis für alle Kernprozesse", "Es ist immer kostenlos", "Es ersetzt alle Mitarbeiter", "Es läuft ohne Strom"], "Integration: Daten einmal erfassen, überall nutzen."),
+          mc("Was ist der Kernvorteil eines ERP-Systems?", ["Eine gemeinsame Datenbasis für alle Kernprozesse", "Jede Abteilung erhält eine eigene, optimierte Datenbank", "Es kann ohne Anpassung in jedem Betrieb eingesetzt werden", "Es ersetzt Auswertungen in BI-Systemen vollständig"], "Integration: Daten einmal erfassen, überall nutzen."),
           mc("Welches System dient vor allem der Pflege von Kundenbeziehungen?", ["CRM", "MES", "SCM", "Compiler"], "Customer Relationship Management."),
-          mc("Ein Vertriebsleiter will monatliche Umsatz-Dashboards. Welcher Systemtyp passt?", ["Business Intelligence (BI)", "MES", "Textverarbeitung", "Firewall"], "BI-Systeme werten Daten aus und stellen sie dar."),
+          mc("Ein Vertriebsleiter will monatliche Umsatz-Dashboards. Welcher Systemtyp passt?", ["Business Intelligence (BI)", "Customer Relationship Management (CRM)", "Enterprise Resource Planning (ERP)", "Supply Chain Management (SCM)"], "BI-Systeme werten Daten aus und stellen sie dar."),
           multi("Typische ERP-Module sind …", ["Materialwirtschaft / Lager", "Finanzbuchhaltung", "Produktionsplanung", "Bildbearbeitung"], [0, 1, 2], "Bildbearbeitung gehört nicht zum ERP."),
         ]),
         L("w2-sicherheit", "IT-Sicherheit und Datenschutz", [
@@ -143,7 +143,7 @@
         ], [
           mc("Ein Server fällt aus, niemand kann Aufträge erfassen. Welches Schutzziel ist verletzt?", ["Verfügbarkeit", "Vertraulichkeit", "Integrität", "Keines"], "Die Daten sind nicht nutzbar, wenn sie gebraucht werden."),
           mc("Jemand ändert unbemerkt Preise in der Datenbank. Welches Schutzziel ist verletzt?", ["Integrität", "Verfügbarkeit", "Vertraulichkeit", "Keines"], "Integrität: Daten müssen korrekt und unverändert sein."),
-          mc("Was bedeutet das Minimalprinzip bei Zugriffsrechten?", ["Jeder bekommt nur die Rechte, die er für seine Aufgabe braucht", "Alle bekommen Adminrechte", "Niemand bekommt Rechte", "Rechte werden zufällig vergeben"], "Weniger Rechte, weniger Schaden bei Fehlern oder Angriffen."),
+          mc("Was bedeutet das Minimalprinzip bei Zugriffsrechten?", ["Jeder bekommt nur die Rechte, die er für seine Aufgabe braucht", "Jeder bekommt die Rechte seiner gesamten Abteilung", "Rechte werden erst vergeben, wenn ein Fehler auftritt", "Jeder bekommt Leserechte für alles, Schreibrechte nur für sich"], "Weniger Rechte, weniger Schaden bei Fehlern oder Angriffen."),
           multi("Welche Grundsätze gehören zur DSGVO?", ["Zweckbindung", "Datenminimierung", "Speicherbegrenzung", "Möglichst viele Daten sammeln"], [0, 1, 2], "Die DSGVO verlangt das Gegenteil von „möglichst viele Daten“."),
         ]),
         L("w2-projekte", "IT-Projekte und Informationsmanagement", [
@@ -153,7 +153,7 @@
         ], [
           mc("Was gehört zum magischen Dreieck des Projektmanagements?", ["Leistung, Zeit, Kosten", "Hardware, Software, Netzwerk", "Chef, Team, Kunde", "Planung, Pause, Party"], "Diese drei Größen beeinflussen sich gegenseitig."),
           mc("Die Anforderungen an eine App ändern sich oft. Welches Vorgehen passt eher?", ["Agil, in kurzen Zyklen mit Feedback", "Wasserfall mit festem Plan für 2 Jahre", "Gar nicht planen", "Erst nach Fertigstellung testen"], "Agile Methoden sind für veränderliche Anforderungen gemacht."),
-          mc("Was ist ein Sprint in Scrum?", ["Ein kurzer, fester Entwicklungszyklus", "Ein Wettrennen im Büro", "Die letzte Projektphase", "Ein Fehlerbericht"], "Sprints dauern meist 1–4 Wochen und liefern ein nutzbares Teilergebnis."),
+          mc("Was ist ein Sprint in Scrum?", ["Ein kurzer, fester Entwicklungszyklus", "Die Planungsphase vor dem Projektstart", "Ein tägliches 15-Minuten-Treffen", "Die Liste aller offenen Anforderungen"], "Sprints dauern meist 1–4 Wochen und liefern ein nutzbares Teilergebnis."),
         ]),
       ],
     },

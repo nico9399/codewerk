@@ -36,7 +36,7 @@
     seqMc() {
       return pick([
         { t: "mc", q: "Welche Folge ist geometrisch?", opts: ["3, 6, 12, 24", "3, 6, 9, 12", "1, 4, 9, 16", "2, 3, 5, 8"], a: 0, sol: "Geometrische Folge: Von Glied zu Glied wird immer mit derselben Zahl malgenommen (konstanter Quotient).<br>3, 6, 12, 24: 6 : 3 = 2, 12 : 6 = 2, 24 : 12 = 2 → immer ×2 → <b>geometrisch</b><br>3, 6, 9, 12: immer +3 → arithmetisch. 1, 4, 9, 16 sind Quadratzahlen, 2, 3, 5, 8 ist eine Fibonacci-artige Folge." },
-        { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge", "Quadratzahlen", "Konstante Folge"], a: 0, sol: "Beim Zinseszins wird jedes Jahr mit demselben Faktor q = 1 + p/100 malgenommen: K₀, K₀·q, K₀·q², … Ein konstanter Faktor von Glied zu Glied ist genau die Definition einer geometrischen Folge. (Arithmetisch wäre: jedes Jahr derselbe Betrag dazu, das ist einfacher Zins ohne Zinseszins.)" },
+        { t: "mc", q: "Zinseszins entspricht welcher Folge?", opts: ["Geometrische Folge mit q = 1 + p/100", "Arithmetische Folge mit d = p/100", "Geometrische Folge mit q = p/100", "Arithmetische Folge mit d = K₀ · p/100"], a: 0, sol: "Beim Zinseszins wird jedes Jahr mit demselben Faktor q = 1 + p/100 malgenommen: K₀, K₀·q, K₀·q², … Ein konstanter Faktor von Glied zu Glied ist genau die Definition einer geometrischen Folge. (Arithmetisch wäre: jedes Jahr derselbe Betrag dazu, das ist einfacher Zins ohne Zinseszins.)" },
       ]);
     },
     integPoly() {
