@@ -231,7 +231,7 @@
         ], [
           mc("Welche Beziehung beschreibt Vererbung?", ["„ist ein“", "„hat ein“", "„kennt ein“", "„löscht ein“"], "Ein Gabelstapler ist ein Fahrzeug."),
           mc("Was legt ein Interface fest?", ["Welche Methoden eine Klasse anbieten muss", "Wie die Methoden intern funktionieren", "Die Farbe der Oberfläche", "Die Datenbank"], "Interfaces sind Verträge über das Was, nicht das Wie."),
-          multi("Was erbt eine Unterklasse von ihrer Oberklasse?", ["Öffentliche Felder", "Öffentliche Methoden", "Sie kann eigene Felder ergänzen", "Nichts"], [0, 1, 2], "Die Unterklasse übernimmt und erweitert."),
+          multi("Was gilt für eine Unterklasse in C#?", ["Sie kann öffentliche Methoden der Oberklasse nutzen", "Sie kann direkt auf private Felder der Oberklasse zugreifen", "Sie kann eigene Felder und Methoden ergänzen", "Sie kann von mehreren Klassen gleichzeitig erben", "Sie kann eine virtual-Methode mit override überschreiben"], [0, 2, 4], "Eine Unterklasse erbt die öffentlichen (und protected) Mitglieder, kann <b>ergänzen</b> und <b>virtual-Methoden überschreiben</b>.<br>Private Felder sind für sie nicht direkt zugänglich, und C# erlaubt nur <b>eine</b> Oberklasse (mehrere Interfaces sind möglich)."),
           mc("Ein Lager „hat“ viele Artikel. Ist das Vererbung?", ["Nein, das ist eine „hat ein“-Beziehung (Komposition / Assoziation)", "Ja, Artikel erben vom Lager", "Ja, das Lager erbt von Artikel", "Nein, das ist eine Schnittstelle"], "Vererbung nur bei „ist ein“."),
         ]),
       ],

@@ -65,18 +65,22 @@
     },
     regexMatch() {
       const P = [
-        ["a*b", ["b", "ab", "aaab", "ba", "abb", "aa"]],
-        ["(ab)+", ["ab", "abab", "aba", "ba", "abba", "ababab"]],
-        ["a(b|c)*", ["a", "abc", "acb", "ba", "abca", "c"]],
-        ["b+a?", ["b", "bba", "a", "baa", "bbb", "ab"]],
-        ["[0-9]{3}", ["123", "12", "1234", "007", "a12", "999"]],
-        ["(a|b)*bb", ["bb", "abb", "abab", "babb", "b", "bba"]],
+        ["a*b", ["b", "ab", "aaab", "ba", "abb", "aa", "aab", "bb"]],
+        ["(ab)+", ["ab", "abab", "aba", "ba", "abba", "ababab", "", "aabb"]],
+        ["a(b|c)*", ["a", "abc", "acb", "ba", "abca", "c", "accc", "aab"]],
+        ["b+a?", ["b", "bba", "a", "baa", "bbb", "ab", "bbbba", "bab"]],
+        ["[0-9]{3}", ["123", "12", "1234", "007", "a12", "999", "1 2", "000"]],
+        ["(a|b)*bb", ["bb", "abb", "abab", "babb", "b", "bba", "aabb", "bbab"]],
+        ["(0|1)*0", ["0", "10", "110", "01", "1", "100", "0110", "111"]],
+        ["a?b?c", ["c", "ac", "bc", "abc", "ab", "bac", "aac", "abcc"]],
       ];
-      const [p, cands] = pick(P), re = new RegExp(`^(?:${p})$`), opts = shuffle(cands.slice()).slice(0, 4);
+      const [p, cands] = pick(P), re = new RegExp(`^(?:${p})$`);
+      let opts, k = 0;
+      do opts = shuffle(cands.slice()).slice(0, 5); while (++k < 50 && ((x) => x === 0 || x === 5)(opts.filter((s) => re.test(s)).length));
       const a = opts.map((s, i) => (re.test(s) ? i : -1)).filter((i) => i >= 0);
       if (!a.length) return CS.gen.regexMatch();
-      return { t: "multi", q: `Regulärer Ausdruck: <code>${p}</code><br>Welche Wörter passen <b>vollständig</b> darauf?`, opts, a, fixedOrder: true,
-        sol: `* = beliebig oft (auch 0-mal), + = mindestens einmal, ? = höchstens einmal, | = oder, [0-9] = eine Ziffer, {3} = genau 3-mal.<br>Passend: ${a.map((i) => opts[i]).join(", ")}` };
+      return { t: "multi", q: `Regulärer Ausdruck: <code>${p}</code><br>Welche Wörter passen <b>vollständig</b> darauf?`, opts: opts.map((o) => (o === "" ? "(leeres Wort)" : o)), a, fixedOrder: true,
+        sol: `* = beliebig oft (auch 0-mal), + = mindestens einmal, ? = höchstens einmal, | = oder, [0-9] = eine Ziffer, {3} = genau 3-mal.<br>Passend: ${a.map((i) => opts[i] === "" ? "(leeres Wort)" : opts[i]).join(", ")}` };
     },
   });
 

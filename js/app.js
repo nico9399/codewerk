@@ -608,7 +608,7 @@
     if (ex.t === "mc") {
       inputHtml = `<fieldset class="opts"><legend class="sr-only">Antwort auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="opt" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</fieldset>`;
     } else if (ex.t === "multi") {
-      inputHtml = `<p class="hint">Mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
+      inputHtml = `<p class="hint">Eine oder mehrere Antworten können richtig sein.</p><fieldset class="opts multi"><legend class="sr-only">Alle richtigen Antworten auswählen</legend>${ex.opts.map((o, i) => `<button class="opt" data-act="mopt" data-i="${i}" aria-pressed="false"><span class="box" aria-hidden="true"></span><span>${o}</span></button>`).join("")}</fieldset>`;
     } else if (ex.t === "order") {
       inputHtml = `<p class="hint">${ex.plain ? "Tippe die Schritte in der richtigen Reihenfolge an. Antippen in deiner Lösung legt einen Schritt zurück." : "Tippe die Zeilen in der richtigen Reihenfolge an. Antippen in deiner Lösung legt eine Zeile zurück."}</p><div id="ordbox">${ordHtml(ex, [])}</div>`;
     } else if (ex.t === "sql") {

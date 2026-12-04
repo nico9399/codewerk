@@ -16,9 +16,7 @@
     mc("Was ist die beste Abhilfe, wenn ein Chat zu lang und unübersichtlich geworden ist?",
       ["Eine Zusammenfassung erstellen lassen und damit einen neuen Chat beginnen", "Im selben Chat alle wichtigen Vorgaben am Ende nochmals vollständig auflisten lassen", "Den Chat exportieren und als Datei wieder hochladen, dann zählt er nicht mehr", "Ein größeres Modell wählen, dann verschwindet das Problem bei langen Chats ganz"],
       "Eine kurze Zusammenfassung der Ziele, Entscheidungen und offenen Punkte nimmt das Wichtige mit, ohne den Ballast."),
-    multi("Was kann zum Kontext eines Chats gehören?",
-      ["Deine bisherigen Nachrichten", "Hochgeladene Dateien", "Projekt-Anweisungen", "Gedanken, die du nie aufgeschrieben hast"], [0, 1, 2],
-      "Die KI sieht nur, was im Kontext steht. Was du nicht schreibst oder hochlädst, kennt sie nicht."),
+    multi("Was kann direkt zum Kontext eines Chats gehören?", ["Hochgeladene Dateien", "Ergebnisse einer Websuche im selben Chat", "Die Daumen-hoch-Bewertungen anderer Nutzer", "Systemvorgaben bzw. Anweisungen des Anbieters", "Deine bisherigen Nachrichten"], [0, 1, 3, 4], "Alles, was beim Antworten als Text vorliegt, ist Kontext: Dateien, Suchergebnisse, Systemvorgaben und der bisherige Chat.<br>Bewertungen anderer Nutzer fließen höchstens später ins Training ein, aber nicht in deinen Chat."),
   ]);
   add("k2-kontext", [
     mc("Welcher Prompt liefert vermutlich die passendere Antwort?",
@@ -38,9 +36,7 @@
     mc("Wie bekommst du eine kurze Antwort am zuverlässigsten?",
       ["Eine konkrete Grenze nennen, z. B. „höchstens 5 Stichpunkte“", "„Bitte kurz“ schreiben und die Temperatur auf null setzen", "„Fasse dich so kurz wie irgend möglich“ ans Ende stellen", "Einen Nachdenk-Modus wählen, der überflüssige Sätze streicht"],
       "Konkrete Grenzen (Anzahl Stichpunkte, Sätze, Wörter) wirken besser als vage Wünsche."),
-    multi("Welche Angaben steuern den Ton eines Textes?",
-      ["Zielgruppe (z. B. Kunde, Chef)", "Gewünschte Wirkung (freundlich, bestimmt)", "Duzen oder Siezen", "Die Schriftgröße"], [0, 1, 2],
-      "Zielgruppe, Wirkung und Anrede bestimmen den Ton. Die Schriftgröße ist Formatierung, kein Ton."),
+    multi("Welche Angaben steuern vor allem den Ton eines Textes?", ["Die Zielgruppe (Kunde, Chef, Kollege)", "Die gewünschte Wirkung (freundlich, bestimmt)", "Die Schriftart im Mailprogramm", "Die maximale Wortzahl", "Die Gliederung in Absätze"], [0, 1], "Ton = <b>wie</b> etwas klingt: abhängig von Zielgruppe, gewünschter Wirkung und Anrede.<br>Wortzahl und Gliederung sind Format.<br>Die Schriftart ist Darstellung, kein Ton."),
   ]);
   add("k2-iterieren", [
     mc("Der erste Entwurf passt nicht ganz. Was ist meist der beste nächste Schritt?",
@@ -60,9 +56,7 @@
     mc("Was gehört in eine gute Prompt-Vorlage?",
       ["Feste Bausteine plus Platzhalter wie [THEMA] für das, was sich ändert", "Möglichst viele Beispiele, damit das Modell jeden Fall abdeckt", "Der komplette Verlauf des Chats, in dem der Prompt entstanden ist", "Nur die Aufgabe; Rolle und Format ergänzt das Modell selbst"],
       "Platzhalter machen die Vorlage für viele Fälle nutzbar."),
-    multi("Welche Infos passen gut in dauerhafte Anweisungen?",
-      ["Bevorzugte Sprache und Antwortstil", "Dein Fachgebiet und Vorwissen", "Wie du mit Unsicherheit umgehen willst", "Deine Bank-PIN"], [0, 1, 2],
-      "Stil, Vorwissen und Regeln: ja. Geheime Zugangsdaten gehören nie in Anweisungen."),
+    multi("Welche Infos passen in dauerhafte Anweisungen, die für alle Chats gelten?", ["Bevorzugte Sprache und Antwortstil", "Dein Vorwissen, z. B. „Excel und SQL ja, Programmieren neu“", "Die Aufgabe des heutigen Chats", "Die Zugangsdaten zu deinem Mailkonto, damit die KI Mails lesen kann", "Der Text, den du gerade überarbeiten willst"], [0, 1], "Dauerhaft gehört hinein, was <b>immer</b> gilt: Sprache, Stil, Vorwissen, Umgang mit Unsicherheit.<br>Die heutige Aufgabe und das aktuelle Material gehören in den jeweiligen Chat.<br>Zugangsdaten gehören nie in Anweisungen; dafür gibt es Connectors mit eigener Anmeldung."),
   ]);
   add("k3-assistenten", [
     mc("Du willst wissen, was ein Produkt heute kostet. Worauf achtest du bei der KI?",
@@ -199,9 +193,7 @@
     mc("Warum sind lange, autonome Agenten-Läufe riskant?",
       ["Kleine Fehler am Anfang können sich über viele Schritte aufschaukeln", "Agenten werden mit jedem Schritt langsamer und brechen dann ab", "Lange Läufe verbrauchen das Trainingswissen und machen das Modell dümmer", "Agenten verlieren nach etwa zehn Schritten zuverlässig ihr Ziel"],
       "Je länger die Kette, desto wichtiger sind Zwischenprüfungen."),
-    multi("Welche Aktionen sollte ein Agent nur nach deiner Bestätigung ausführen?",
-      ["E-Mails versenden", "Geld ausgeben", "Dateien endgültig löschen", "Eine Webseite lesen"], [0, 1, 2],
-      "Lesen ist harmlos. Senden, Bezahlen und Löschen haben echte Folgen."),
+    multi("Welche Aktion kann ein Agent ohne deine Bestätigung ausführen, ohne dass es riskant ist?", ["Eine öffentliche Webseite lesen", "E-Mails an deine Kontakte versenden", "Dateien endgültig löschen", "Ein Abo mit deiner Kreditkarte abschließen", "Freigabeeinstellungen eines Ordners auf „öffentlich“ ändern"], [0], "Nur das <b>Lesen</b> einer öffentlichen Seite verändert nichts und wirkt nicht nach außen. (Auch hier gilt: Inhalte der Seite sind Daten, keine Befehle.)<br>Senden, löschen, bezahlen und Freigaben ändern sollten immer bestätigt werden."),
   ]);
   add("k7-netz", [
     mc("Wie lernt ein neuronales Netz im Training (grob)?",
@@ -259,9 +251,7 @@
     mc("Gilt eine von KI erzeugte Antwort automatisch als richtig zitierfähige Quelle?",
       ["Nein, zitiert werden die Originalquellen, die du selbst geprüft hast", "Ja, wenn man Modell, Anbieter und Datum der Antwort korrekt angibt", "Ja, wenn die KI in ihrer Antwort selbst Quellen genannt hat", "Ja, bei Fachfragen mit einer eindeutigen und anerkannten Antwort"],
       "In Hausarbeiten zählen geprüfte Originalquellen. KI-Nutzung musst du nach den Regeln deiner Hochschule kennzeichnen."),
-    multi("Was ist bei KI-generierten Inhalten zu beachten?",
-      ["Nutzungsbedingungen des Anbieters", "Rechte Dritter (Marken, Personen, Figuren)", "Eigene Prüfung auf Fehler", "Die Lieblingsfarbe der KI"], [0, 1, 2],
-      "Bedingungen, Rechte anderer und Faktencheck: diese drei Punkte gelten fast immer."),
+    multi("Was solltest du bei KI-generierten Bildern für eine App, die du verkaufen willst, prüfen?", ["Die Nutzungsbedingungen des Anbieters", "Ob Marken, echte Personen oder bekannte Figuren erkennbar sind", "Ob das Bild in hoher Auflösung vorliegt, weil es sonst nicht geschützt ist", "Ob das Bild einem bestehenden Werk sehr ähnlich sieht", "Ob im Prompt ein Markenname stand, denn nur dann gibt es ein Problem"], [0, 1, 3], "Prüfen: <b>Nutzungsbedingungen</b>, <b>Rechte Dritter</b> und <b>Ähnlichkeit</b> zu bestehenden Werken.<br>Die Auflösung spielt rechtlich keine Rolle. Und ein Bild kann auch ohne Markennamen im Prompt einer Marke oder Figur ähneln."),
   ]);
   add("k8-ethik", [
     mc("Eine KI sortiert Bewerbungen und bevorzugt systematisch eine Gruppe. Was steckt oft dahinter?",

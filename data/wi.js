@@ -75,7 +75,7 @@
         ], [
           mc("Ein Betrieb will 1.000 Teile mit möglichst geringen Kosten herstellen. Welches Prinzip ist das?", ["Minimumprinzip", "Maximumprinzip", "Ökologisches Prinzip", "Kein ökonomisches Prinzip"], "Festes Ziel (1.000 Teile), minimaler Einsatz: Minimumprinzip."),
           mc("Was ist ein Formalziel?", ["Eine hohe Eigenkapitalrentabilität", "Die Herstellung von Industriepumpen", "Die Einführung eines neuen Produkts", "Ein Marktanteil von 20 % bei Pumpen"], "Formalziele messen den Erfolg in Zahlen."),
-          multi("Welche Produktionsfaktoren gibt es in der klassischen BWL?", ["Arbeit", "Betriebsmittel", "Werkstoffe", "Glück"], [0, 1, 2], "Arbeit, Betriebsmittel und Werkstoffe (nach Gutenberg), dazu der dispositive Faktor (Leitung)."),
+          multi("Welche Produktionsfaktoren unterscheidet Gutenberg?", ["Ausführende Arbeit", "Betriebsmittel", "Werkstoffe", "Dispositiver Faktor (Leitung, Planung, Organisation)", "Kapital als eigener Elementarfaktor"], [0, 1, 2, 3], "Gutenberg: Elementarfaktoren <b>ausführende Arbeit, Betriebsmittel, Werkstoffe</b> sowie der <b>dispositive Faktor</b>.<br>„Kapital“ ist ein Faktor der VWL (Boden, Arbeit, Kapital), kein eigener Elementarfaktor bei Gutenberg."),
           mc("Warum ist „maximaler Ertrag mit minimalem Aufwand“ falsch formuliert?", ["Beides lässt sich nicht gleichzeitig ausreizen; eine Größe muss fest sein", "Ertrag und Aufwand werden in verschiedenen Einheiten gemessen", "Es beschreibt das Minimumprinzip, nicht das Maximumprinzip", "Es ist korrekt, so lautet das ökonomische Prinzip allgemein"], "Das ökonomische Prinzip hält immer eine Größe fest."),
         ]),
         L("w1-kennzahlen", "Produktivität, Wirtschaftlichkeit, Rentabilität", [
@@ -114,7 +114,7 @@
         ], [
           mc("Was gehört zu einem Informationssystem im Sinne der WI?", ["Menschen, Aufgaben und Technik zusammen", "Die Software mit ihrer Datenbank", "Hardware, Software und Netzwerk", "Die Daten und ihre Verarbeitungsregeln"], "Die WI betrachtet das soziotechnische System als Ganzes."),
           mc("„Lagerbestand Artikel 4711: 12 Stück“. Was ist das?", ["Information", "Nur Zeichen", "Wissen", "Ein Prozess"], "Daten mit Bedeutung und Kontext sind Information."),
-          multi("Welche Aufgaben sind typisch für Wirtschaftsinformatiker?", ["Geschäftsprozesse analysieren", "ERP-Systeme einführen", "Maschinen in der Werkhalle warten", "Daten modellieren"], [0, 1, 3], "Maschinenwartung ist Technik/Instandhaltung, nicht WI."),
+          multi("Welche Aufgaben sind typisch für Wirtschaftsinformatiker?", ["Geschäftsprozesse analysieren und verbessern", "Netzwerkkabel im Büro verlegen und anschließen", "Maschinen in der Werkhalle mechanisch warten", "Datenmodelle für Anwendungen entwerfen", "Betriebssysteme und Compiler entwickeln"], [0, 3], "WI verbindet <b>Betrieb und IT</b>: Prozesse, ERP, Datenmodelle.<br>Mechanische Wartung ist Instandhaltung; Betriebssysteme und Compiler sind Kernthemen der (Kern-)Informatik.<br>Kabel verlegen ist Elektro- bzw. Netzwerktechnik."),
         ]),
         L("w2-prozesse", "Geschäftsprozesse", [
           { h: "Was ist ein Geschäftsprozess?", html: `<p>Eine Folge von Aktivitäten, die einen Wert für einen Kunden erzeugt, mit klarem Start und Ende.</p><p class="ex">Auftragsabwicklung: Auftrag eingehen → Verfügbarkeit prüfen → Fertigen → Versenden → Rechnung</p>` },
@@ -123,7 +123,7 @@
         ], [
           mc("Welches BPMN-Symbol steht für eine Verzweigung (z. B. „Ware vorrätig?“)?", ["Raute (Gateway)", "Kreis (Ereignis)", "Rechteck (Aufgabe)", "Pfeil"], "Gateways verzweigen oder führen den Prozess zusammen."),
           mc("Was ist ein Medienbruch?", ["Daten wechseln das Medium, z. B. Papier wird abgetippt", "Daten werden in zwei Systemen getrennt gespeichert", "Ein Prozess wechselt die Abteilung", "Daten werden ohne Verschlüsselung übertragen"], "Medienbrüche kosten Zeit und erzeugen Fehler."),
-          multi("Was gehört zu einem Geschäftsprozess?", ["Ein Auslöser (Start)", "Eine Folge von Aktivitäten", "Ein Ergebnis mit Wert für einen Kunden", "Zufällige Einzelaktionen ohne Ziel"], [0, 1, 2], "Prozesse sind zielgerichtet und wiederholbar."),
+          multi("Was gehört zu einem Geschäftsprozess?", ["Ein auslösendes Ereignis", "Eine Folge von Aktivitäten", "Ein Ergebnis mit Wert für einen (internen oder externen) Kunden", "Eine feste Zuordnung zu genau einer Abteilung", "Eine Abbildung in einem IT-System"], [0, 1, 2], "Ein Geschäftsprozess hat <b>Auslöser, Aktivitätenfolge und ein Ergebnis mit Kundenwert</b>.<br>Er läuft oft gerade <b>quer</b> durch mehrere Abteilungen und muss nicht IT-gestützt sein."),
           mc("Im BPMN-Diagramm zeigen „Bahnen“ (Lanes) …", ["wer eine Aufgabe ausführt", "wie lange eine Aufgabe dauert", "wie viel sie kostet", "welche Farbe sie hat"], "Lanes ordnen Aufgaben Rollen oder Abteilungen zu."),
         ]),
         L("w2-erp", "ERP und betriebliche Anwendungssysteme", [
@@ -134,7 +134,7 @@
           mc("Was ist der Kernvorteil eines ERP-Systems?", ["Eine gemeinsame Datenbasis für alle Kernprozesse", "Jede Abteilung erhält eine eigene, optimierte Datenbank", "Es kann ohne Anpassung in jedem Betrieb eingesetzt werden", "Es ersetzt Auswertungen in BI-Systemen vollständig"], "Integration: Daten einmal erfassen, überall nutzen."),
           mc("Welches System dient vor allem der Pflege von Kundenbeziehungen?", ["CRM", "MES", "SCM", "Compiler"], "Customer Relationship Management."),
           mc("Ein Vertriebsleiter will monatliche Umsatz-Dashboards. Welcher Systemtyp passt?", ["Business Intelligence (BI)", "Customer Relationship Management (CRM)", "Enterprise Resource Planning (ERP)", "Supply Chain Management (SCM)"], "BI-Systeme werten Daten aus und stellen sie dar."),
-          multi("Typische ERP-Module sind …", ["Materialwirtschaft / Lager", "Finanzbuchhaltung", "Produktionsplanung", "Bildbearbeitung"], [0, 1, 2], "Bildbearbeitung gehört nicht zum ERP."),
+          multi("Welche Module sind typisch für ein ERP-System?", ["Materialwirtschaft und Lager", "Finanzbuchhaltung", "3D-Konstruktion von Bauteilen (CAD)", "Bildbearbeitung", "Quellcodeverwaltung für Entwickler"], [0, 1], "ERP deckt die <b>betrieblichen Kernprozesse</b> ab: Material, Finanzen, Produktion, Vertrieb, Personal.<br>Bildbearbeitung und Quellcodeverwaltung sind eigene Werkzeuge.<br>CAD ist ein eigenes System, das oft per Schnittstelle an das ERP angebunden wird."),
         ]),
         L("w2-sicherheit", "IT-Sicherheit und Datenschutz", [
           { h: "Die drei Schutzziele", html: `<table class="mini"><tr><td><b>Vertraulichkeit</b></td><td>Nur Befugte sehen die Daten</td></tr><tr><td><b>Integrität</b></td><td>Daten sind korrekt und unverändert</td></tr><tr><td><b>Verfügbarkeit</b></td><td>Systeme und Daten sind nutzbar, wenn man sie braucht</td></tr></table>` },
@@ -144,7 +144,7 @@
           mc("Ein Server fällt aus, niemand kann Aufträge erfassen. Welches Schutzziel ist verletzt?", ["Verfügbarkeit", "Vertraulichkeit", "Integrität", "Keines"], "Die Daten sind nicht nutzbar, wenn sie gebraucht werden."),
           mc("Jemand ändert unbemerkt Preise in der Datenbank. Welches Schutzziel ist verletzt?", ["Integrität", "Verfügbarkeit", "Vertraulichkeit", "Keines"], "Integrität: Daten müssen korrekt und unverändert sein."),
           mc("Was bedeutet das Minimalprinzip bei Zugriffsrechten?", ["Jeder bekommt nur die Rechte, die er für seine Aufgabe braucht", "Jeder bekommt die Rechte seiner gesamten Abteilung", "Rechte werden erst vergeben, wenn ein Fehler auftritt", "Jeder bekommt Leserechte für alles, Schreibrechte nur für sich"], "Weniger Rechte, weniger Schaden bei Fehlern oder Angriffen."),
-          multi("Welche Grundsätze gehören zur DSGVO?", ["Zweckbindung", "Datenminimierung", "Speicherbegrenzung", "Möglichst viele Daten sammeln"], [0, 1, 2], "Die DSGVO verlangt das Gegenteil von „möglichst viele Daten“."),
+          multi("Welche gehören zu den Grundsätzen der DSGVO (Art. 5)?", ["Zweckbindung", "Datenminimierung", "Speicherbegrenzung", "Rechenschaftspflicht", "Datensparsamkeit nur für Behörden, nicht für Unternehmen"], [0, 1, 2, 3], "Art. 5 DSGVO nennt u. a. <b>Zweckbindung, Datenminimierung, Speicherbegrenzung</b> und die <b>Rechenschaftspflicht</b> (man muss die Einhaltung nachweisen können).<br>Die Grundsätze gelten für Unternehmen genauso wie für Behörden."),
         ]),
         L("w2-projekte", "IT-Projekte und Informationsmanagement", [
           { h: "Projektmanagement", html: `<p>Ein Projekt ist einmalig, zeitlich begrenzt und hat ein klares Ziel.</p><p>Das <b>magische Dreieck</b>: Leistung, Zeit, Kosten. Ändert man eines, beeinflusst das die anderen.</p>` },

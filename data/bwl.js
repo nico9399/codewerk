@@ -216,7 +216,7 @@
           { h: "Fertigungstypen und Organisation", html: `<p><b>Nach Menge:</b> Einzelfertigung (Schiff), Serienfertigung (Autos in Varianten), Massenfertigung (Schrauben).</p><p><b>Nach Anordnung:</b> Werkstattfertigung (gleiche Maschinen zusammen, flexibel), Fließfertigung (Maschinen in Arbeitsfolge, schnell und billig bei großen Mengen), Gruppenfertigung (Mischform).</p>` },
           { h: "Kosten und Beschäftigung", html: `<p><b>Fixkosten</b> fallen unabhängig von der Menge an, <b>variable Kosten</b> steigen mit der Menge. Mit steigender Menge sinken die fixen Kosten je Stück (Fixkostendegression).</p>` },
         ], [
-          multi("Welche gehören nach Gutenberg zu den Elementarfaktoren?", ["Ausführende Arbeit", "Betriebsmittel", "Werkstoffe", "Planung und Organisation"], [0, 1, 2], "Planung, Organisation, Leitung und Kontrolle bilden den dispositiven Faktor."),
+          multi("Welche gehören nach Gutenberg zu den Elementarfaktoren?", ["Ausführende Arbeit", "Betriebsmittel", "Werkstoffe", "Planung und Organisation", "Geschäfts- und Betriebsleitung"], [0, 1, 2], "Elementarfaktoren: <b>ausführende Arbeit, Betriebsmittel, Werkstoffe</b>.<br>Leitung, Planung und Organisation bilden den <b>dispositiven</b> Faktor."),
           mc("Ein Hersteller fertigt Tausende gleicher Schrauben am Band. Welche Kombination passt?", ["Massenfertigung in Fließfertigung", "Einzelfertigung in Werkstattfertigung", "Serienfertigung als Baustelle", "Einzelfertigung am Fließband"], "Riesige Mengen eines gleichen Produkts: Massenfertigung. Die Maschinen stehen in Reihenfolge der Arbeitsschritte: Fließfertigung."),
           mc("Was bedeutet Fixkostendegression?", ["Mit steigender Menge sinken die Fixkosten je Stück", "Mit steigender Menge sinken die Fixkosten insgesamt", "Mit steigender Menge sinken die variablen Kosten je Stück", "Die Fixkosten sinken mit der Zeit durch Abschreibung"], "Die Fixkosten bleiben insgesamt gleich, verteilen sich aber auf mehr Stück."),
           "gozinto",
@@ -315,7 +315,7 @@
           mc("Ein Kino verlangt montags weniger als am Wochenende. Wie heißt das?", ["Zeitliche Preisdifferenzierung", "Penetrationsstrategie", "Kostenorientierte Preisbildung", "Produktelimination"], "Gleiches Produkt, unterschiedlicher Preis je nach Zeitpunkt."),
           mc("Eine Firma wertet die Statistiken des Statistischen Bundesamts aus. Welche Marktforschung ist das?", ["Sekundärforschung", "Primärforschung", "Panelforschung", "Testmarkt"], "Die Daten gibt es schon, sie wurden für einen anderen Zweck erhoben."),
           mc("Ein Hersteller verkauft über den eigenen Onlineshop direkt an Endkunden. Welche Distribution ist das?", ["Direkter Absatz", "Indirekter Absatz über den Großhandel", "Indirekter Absatz über den Einzelhandel", "Franchising"], "Keine Zwischenhändler, also direkter Absatz."),
-          multi("Welche Elemente gehören zum Marketing-Mix?", ["Produktpolitik", "Preispolitik", "Distributionspolitik", "Kommunikationspolitik", "Bilanzpolitik"], [0, 1, 2, 3], "Die vier P. Bilanzpolitik gehört zum Rechnungswesen."),
+          multi("Welche Elemente gehören zum klassischen Marketing-Mix (4 P)?", ["Produktpolitik", "Preispolitik", "Distributionspolitik", "Kommunikationspolitik", "Personalpolitik (People)"], [0, 1, 2, 3], "Die klassischen 4 P: <b>Product, Price, Place, Promotion</b>.<br>„People“ gehört zum erweiterten Dienstleistungs-Mix (7 P), nicht zu den klassischen 4 P."),
         ]),
       ],
     },

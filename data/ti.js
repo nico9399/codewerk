@@ -205,7 +205,7 @@
           mc("Welche Reihenfolge hat der Befehlszyklus?", ["Holen, Decodieren, Ausführen", "Ausführen, Holen, Decodieren", "Decodieren, Speichern, Löschen", "Laden, Drucken, Ausführen"], "Fetch, Decode, Execute, dann der nächste Befehl."),
           mc("Welche Einheit führt Rechnungen und Vergleiche aus?", ["Rechenwerk (ALU)", "Steuerwerk", "Register", "Speicherwerk"], "ALU = Arithmetic Logic Unit."),
           mc("Was ist der von-Neumann-Flaschenhals?", ["Der gemeinsame, begrenzte Weg zwischen CPU und Speicher", "Die begrenzte Zahl der Register in der CPU", "Die getrennten Speicher für Daten und Befehle", "Die begrenzte Taktfrequenz des Steuerwerks"], "Die CPU wartet oft auf Daten aus dem Speicher. Caches helfen dagegen."),
-          multi("Was gehört zur CPU?", ["Rechenwerk", "Steuerwerk", "Register", "Tastatur"], [0, 1, 2], "Register sind kleine, sehr schnelle Speicher direkt in der CPU. Die Tastatur ist Eingabe."),
+          multi("Welche Bestandteile gehören nach von Neumann zur CPU?", ["Rechenwerk", "Steuerwerk", "Register", "Arbeitsspeicher", "Ein-/Ausgabewerk"], [0, 1, 2], "Die CPU besteht aus <b>Rechenwerk, Steuerwerk und Registern</b>.<br>Arbeitsspeicher (Speicherwerk) und Ein-/Ausgabewerk sind eigene Komponenten der Von-Neumann-Architektur, über den Bus verbunden."),
         ]),
         L("t3-ebenen", "Abstraktion: vom Gatter zur App", [
           { h: "Schichten", html: `<p>Ein Rechner ist in <b>Abstraktionsebenen</b> aufgebaut. Jede Ebene nutzt die darunter, ohne deren Details zu kennen:</p><p>Transistoren → Gatter → Schaltwerke → CPU und Maschinenbefehle → Betriebssystem → Programmiersprache → Anwendung</p>` },
