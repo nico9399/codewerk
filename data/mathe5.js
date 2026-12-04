@@ -98,7 +98,7 @@
         { h: "Was ist die Inverse?", html: `<p>A<sup>−1</sup> ist die Matrix mit A · A<sup>−1</sup> = E (Einheitsmatrix). Sie existiert genau dann, wenn det(A) ≠ 0.</p><p>Damit löst man Ax = b als x = A<sup>−1</sup>b.</p>` },
         { h: "2×2-Formel", html: `<p>A = ${mat([["a", "b"], ["c", "d"]])} → A<sup>−1</sup> = 1/(ad − bc) · ${mat([["d", "−b"], ["−c", "a"]])}</p><p>Merkhilfe: Diagonale tauschen, Nebendiagonale mit Minus, durch die Determinante teilen.</p><p>Größere Matrizen invertiert man mit dem Gauß-Jordan-Verfahren: [A | E] umformen zu [E | A<sup>−1</sup>].</p>` },
       ], ["inv2", "inv2", "inv2", "inv2",
-        mc("Wann ist eine quadratische Matrix invertierbar?", ["Wenn ihre Determinante ungleich 0 ist", "Wenn alle Einträge ungleich 0 sind", "Wenn sie symmetrisch ist", "Wenn ihre Diagonale keine Nullen hat"], "det(A) = 0 bedeutet: Zeilen sind linear abhängig, eine Inverse gibt es nicht."),
+        mc("Wann ist eine quadratische Matrix invertierbar?", ["Wenn ihre Determinante ungleich 0 ist", "Wenn kein Eintrag 0 ist", "Wenn sie symmetrisch ist", "Wenn ihre Diagonale keine Nullen hat"], "det(A) = 0 bedeutet: Zeilen sind linear abhängig, eine Inverse gibt es nicht."),
       ]),
       L("m8-lp", "Lineare Optimierung", "lgs", [
         { h: "Modellieren", html: `<p>Ein lineares Optimierungsmodell hat drei Teile:<br>1. <b>Entscheidungsvariablen</b> (z. B. Stückzahlen x, y)<br>2. <b>Zielfunktion</b> (z. B. Deckungsbeitrag maximieren)<br>3. <b>Nebenbedingungen</b> (Kapazitäten, Nichtnegativität)</p>` },

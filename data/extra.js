@@ -239,9 +239,7 @@
     mc("„Bei 42 € sind wir teurer als die Konkurrenz, also Rabatt prüfen.“ Was ist das?",
       ["Wissen", "Daten", "Zeichen", "Ein Prozess"],
       "Vernetzte Information, aus der man eine Handlung ableitet: Wissen."),
-    mc("Womit beschäftigt sich die Wirtschaftsinformatik hauptsächlich?",
-      ["Mit Informationssystemen in Wirtschaft und Verwaltung", "Mit der Entwicklung von Hardware für Unternehmen", "Mit der Programmierung von Buchhaltungssoftware", "Mit der Optimierung von Rechenzentren"],
-      "Planung, Entwicklung, Einführung und Nutzung von Informationssystemen."),
+    { t: "multi", q: "Welche Aussagen zur Wirtschaftsinformatik stimmen?", opts: ["Sie befasst sich mit Informationssystemen in Wirtschaft und Verwaltung", "Sie ist ein reines Teilgebiet der BWL ohne technische Inhalte", "Sie verbindet betriebswirtschaftliche Fragen mit Informatik", "Sie ersetzt die Fachabteilungen bei der Gestaltung der Abläufe", "Ihr Schwerpunkt liegt auf der Entwicklung von Computerhardware"], a: [0, 2], sol: "WI ist eine <b>Schnittstellendisziplin</b> zwischen BWL und Informatik mit Themen wie Prozessen, ERP und Datenmodellen.<br>Sie hat durchaus technische Inhalte, aber Hardwareentwicklung ist kein Schwerpunkt.<br>Falsch: WI arbeitet mit den Fachabteilungen, nicht an ihrer Stelle." },
     mc("„4711“ ohne weitere Angabe. Was ist das?",
       ["Daten ohne Bedeutung (nur Zeichen)", "Eine Information über einen Artikel", "Wissen über den Lagerbestand", "Eine Information, weil es eine Zahl ist"],
       "Ohne Kontext (Artikelnummer? Preis?) fehlt die Bedeutung. Erst mit Bedeutung wird es Information."),
@@ -272,11 +270,9 @@
   ]);
   add("w2-projekte", [
     mc("Der Kunde will mehr Funktionen, aber Termin und Budget bleiben gleich. Was zeigt das magische Dreieck?",
-      ["Das geht meist zulasten der Qualität oder gelingt nicht", "Das Team arbeitet effizienter, Qualität bleibt gleich", "Nur die Kosten steigen, der Termin hält", "Die Leistung sinkt automatisch auf den alten Umfang"],
+      ["Das geht meist zulasten der Qualität oder gelingt nicht", "Das Team arbeitet effizienter, Qualität bleibt gleich", "Nur die Kosten steigen, der Termin hält", "Der Umfang fällt von selbst auf den alten Stand zurück"],
       "Leistung, Zeit und Kosten hängen zusammen. Mehr Leistung braucht mehr Zeit oder Geld."),
-    mc("Was kennzeichnet ein Projekt?",
-      ["Einmalig, zeitlich begrenzt und mit klarem Ziel", "Wiederkehrend, mit festem Team und Budget", "Dauerhaft, mit eigener Abteilung", "Einmalig, aber ohne festes Ende"],
-      "Die tägliche Produktion ist kein Projekt, die Einführung einer neuen Maschine schon."),
+    { t: "multi", q: "Was kennzeichnet ein Projekt?", opts: ["Es ist einmalig", "Es hat einen festen Anfang und ein festes Ende", "Es hat ein klar definiertes Ziel", "Es wird von einer dauerhaften Abteilung als Routine erledigt", "Es wiederholt sich jedes Jahr in gleicher Form"], a: [0, 1, 2], sol: "Projekte sind <b>einmalig, befristet und zielgerichtet</b> (oft mit eigenem Budget und Team).<br>Wiederkehrende Routinearbeit ist Linienarbeit, kein Projekt." },
     mc("In welcher Situation passt das Wasserfallmodell gut?",
       ["Die Anforderungen sind früh klar und ändern sich kaum", "Der Kunde möchte früh Teilergebnisse sehen", "Die Technik ist neu und noch unerprobt", "Das Team ist klein und arbeitet eng zusammen"],
       "Wasserfall lebt von festen Anforderungen. Bei Unsicherheit ist agil besser."),
@@ -330,9 +326,7 @@
       "Eins zu eins: auf beiden Seiten genau ein Partner."),
   ]);
   add("d2-normal", [
-    mc("Was ist das Hauptziel der Normalisierung?",
-      ["Redundanz vermeiden und damit Anomalien verhindern", "Abfragen durch weniger Joins beschleunigen", "Speicherplatz durch Komprimierung sparen", "Fremdschlüssel durch Primärschlüssel ersetzen"],
-      "Jede Information soll nur an einer Stelle stehen."),
+    { t: "multi", q: "Welche Aussagen zur Normalisierung stimmen?", opts: ["Sie soll Redundanz vermeiden", "Sie verhindert Änderungs-, Einfüge- und Löschanomalien", "Normalisierte Tabellen brauchen oft mehr Joins", "Die 3. NF setzt die 2. NF voraus", "Normalisierung macht Abfragen immer schneller"], a: [0, 1, 2, 3], sol: "Normalisierung baut aufeinander auf (1. → 2. → 3. NF), vermeidet <b>Redundanz und Anomalien</b> und führt oft zu mehr Joins.<br>Deshalb macht sie Abfragen nicht automatisch schneller; manchmal denormalisiert man bewusst." },
     mc("In einer Tabelle steht bei jedem Auftrag die Kundenadresse. Der Kunde zieht um. Welches Problem droht?",
       ["Änderungsanomalie: Die Adresse muss überall geändert werden", "Einfügeanomalie: Der neue Kunde kann nicht angelegt werden", "Löschanomalie: Mit dem Auftrag geht der Kunde verloren", "Referenzanomalie: Der Fremdschlüssel wird ungültig"],
       "Redundante Daten führen beim Ändern leicht zu Widersprüchen."),
